@@ -67,7 +67,7 @@ docker compose down         # stop it; the world is saved
 
 The image holds no Minecraft, Java or mods. The release folder is mounted into the container, and the
 same installer downloads everything into it on first start, so the world and `backups/` live in that
-folder exactly as with a native run. Open 25565/tcp (game) and 24454/udp (voice chat) in the firewall.
+folder exactly as with a native run. Open 25565/tcp (Java players) and 19132/udp (Bedrock players) in the firewall.
 
 ## Run it online (hosting company or VPS)
 

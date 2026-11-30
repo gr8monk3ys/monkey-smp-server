@@ -1,9 +1,11 @@
 MONKEY SMP - how to run the server
 ==================================
 
-A modded Minecraft (Java 26.2) factions server: parties, allies, land claims, PvP, new
-structures, mobs and magic. You need: a computer with Windows 10 or 11, macOS, or Linux,
-16 GB of RAM or more (24-32 GB if you also play on it), and about 10 GB of free disk space.
+Monkey SMP Season 1: a free economy and lifesteal server (Paper, Minecraft 26.2) that
+Java and Bedrock players join with no mods: a shop and auction house, hearts you win and
+lose in PvP, land claims, ranks and cosmetics, and a live map. You need: a computer with
+Windows 10 or 11, macOS, or Linux, 8 GB of RAM or more (16 GB if you also play on it),
+and about 5 GB of free disk space.
 You do NOT need to install Java or anything else - this folder takes care of it.
 
 On Windows, start with section 1. On a Mac or Linux, start with section 2.
@@ -14,7 +16,7 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
   a) Put this whole folder somewhere permanent, like Documents (not Downloads).
   b) Double-click  "Start Server.bat".
      - If Windows says "Windows protected your PC", click "More info" then "Run anyway".
-     - It downloads about 500 MB the first time (Java, the server and its 142 mods),
+     - It downloads about 500 MB the first time (Java, the server and its plugins),
        and the first start builds the world, so give it 5-10 minutes.
   c) It asks you two things:
      - Do you agree to the Minecraft EULA?  Type  YES  and press Enter.
@@ -44,7 +46,7 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
        - Mac only: type  cd  and a space, drag this folder onto the Terminal window,
          and press Enter.
        - Type  sh start.sh  and press Enter.
-     - The first time it downloads about 500 MB (Java, the server and its 142 mods), plus
+     - The first time it downloads about 500 MB (Java, the server and its plugins), plus
        about 70 MB for PowerShell, the tool that runs the setup, if your computer doesn't
        have it. The first start also builds the world, so give it 5-10 minutes.
      - If the Mac asks whether Terminal may use files in your Documents folder, click Allow.
@@ -67,10 +69,10 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
 
 4. LETTING FRIENDS JOIN
 -----------------------
-  Only people on the guest list (the "whitelist") can join.
-  Add someone: double-click "Add Player.bat" and type their Minecraft username.
-     (Mac or Linux:  sh add-player.sh THEIRNAME
-      or anywhere: type  whitelist add THEIRNAME  in the server window)
+  The server is public: anyone with the address can join. To keep it to people you
+  choose, turn on the guest list (the "whitelist"): type  whitelist on  in the server
+  window, then add each player with "Add Player.bat" (Mac or Linux:
+  sh add-player.sh THEIRNAME , or anywhere:  whitelist add THEIRNAME ).
 
   Friends in the same house: they join with your computer's local address.
      Windows: it is the "IPv4 Address" shown when you run  ipconfig  in a Command Prompt.
@@ -85,13 +87,6 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
        local address 127.0.0.1, local port 25565.
     4. It gives you an address like  something.joinmc.link  - send that to friends.
     5. playit must be running (along with the server) whenever people play.
-    Voice chat (optional, needs one more tunnel):
-    6. In playit.gg add a second tunnel: type "UDP" (or "Custom UDP"),
-       local address 127.0.0.1, local port 24454. Note the address and port it gives you.
-    7. Stop the server, open  server\config\voicechat\voicechat-server.properties  in
-       a text editor (Notepad, TextEdit), set  voice_host=THAT-ADDRESS:THAT-PORT
-       (e.g. 147.185.221.10:51234), save, and start the server again.
-       Without this, everything works except voice chat.
 
 
 5. WHAT FRIENDS NEED (everyone, including you)
@@ -103,7 +98,7 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
       your server address and port 19132. Over playit.gg, Bedrock needs one more tunnel:
       type "UDP" (or "Custom UDP"), local address 127.0.0.1, local port 19132; they type
       the address and port it gives you.
-  Remember to add each player to the guest list (section 4).
+  If you turned on the guest list, add each player to it (section 4).
 
 
 6. BACKUPS
@@ -130,7 +125,7 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
   lp user NAME parent set moderator    give someone the moderator rank
       ranks: default, builder, moderator, admin
   kick NAME / ban NAME          remove a troublemaker
-  ledger rollback source:NAME range:20 after:1h   undo griefing (Ledger)
+  co rollback u:NAME t:1h r:20  undo griefing (CoreProtect)
   stop                          save and shut down
 
   In game, players claim land on the map (press M, right-click chunks) and use
@@ -166,8 +161,8 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
           OWNER=YourMinecraftName
       then run  docker compose up -d . Watch it with  docker compose logs -f , stop it
       with  docker compose down . The world and backups stay in this folder.
-    - Open these ports in the server's firewall: 25565 TCP (the game) and 24454 UDP
-      (voice chat).
+    - Open these ports in the server's firewall: 25565 TCP (Java players) and 19132 UDP
+      (Bedrock players).
 
   A Minecraft hosting company:
     a) Stop the server if it is running.
@@ -182,17 +177,14 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
 
 10. BEFORE A BIG GROUP JOINS (10 or more players)
 -------------------------------------------------
-  How many: about 10 players at full speed on a typical home PC. The limit is the CPU,
-     not memory: on a 2017 Intel i7-8700K, 10 players ran at full speed and 25 at about
-     two thirds speed. For 25, rent a host with a fast, current CPU.
-     When the server falls behind it automatically lowers how many mobs spawn and how
-     far things tick, and raises them again later ( /servercore status  shows it).
+  How many: the limit is the CPU, not memory. For a big group, rent a host with a fast,
+     current CPU, and check  spark tps  while they play.
   Memory: the server picks it from the computer's RAM (8 GB with 32 GB, 5 GB with 16 GB).
      8 GB is plenty. To choose yourself on Windows, set it once in a Command Prompt:
         setx MONKEY_MEMORY_GB 8
      then start the server from a new window. On a Mac or Linux, start it with:
         MONKEY_MEMORY_GB=8 sh start.sh
-  Player slots: 30 (max-players in server\server.properties).
+  Player slots: 60 (max-players in server\server.properties).
   Build the world ahead of time. New land is the main cause of lag when many people
   explore at once. With nobody online, type in the server window:
         chunky radius 5000

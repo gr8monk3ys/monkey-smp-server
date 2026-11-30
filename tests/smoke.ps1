@@ -194,6 +194,22 @@ try {
         $plugins = (Invoke-Monkey @('rcon', 'plugins')) -join "`n"
         Write-Host $plugins
         if ($plugins -notmatch "Server Plugins \($($addOns.Count)\)") { $failures.Add('not every plugin loaded') }
+        # Each player feature's command, by the plugin that registers it: a command missing from /help means
+        # its plugin enabled without it. Reported, not failed: a plugin can rename a command in an update.
+        $features = [ordered]@{
+            'balance' = 'essentialsx'; 'pay' = 'essentialsx'; 'home' = 'essentialsx'; 'tpa' = 'essentialsx'
+            'spawn' = 'essentialsx-spawn'; 'shop' = 'economyshopgui'; 'ah' = 'donut-auction'
+            'lifestealz' = 'lifestealz'; 'trust' = 'griefprevention'; 'luckperms' = 'luckperms'
+            'tags' = 'deluxetags'; 'ultracosmetics' = 'ultracosmetics'; 'bluemap' = 'bluemap'; 'npc' = 'fancynpcs'
+            'tebex' = 'tebex'; 'coreprotect' = 'coreprotect'; 'pvp' = 'pvpmanager'
+        }
+        $pinned = @($addOns | ForEach-Object { $_.slug })
+        $missing = @(foreach ($c in $features.Keys) {
+            if ($pinned -notcontains $features[$c]) { continue }
+            $help = (Invoke-Monkey @('rcon', "help $c")) -join ' '
+            if ($help -match 'No help for') { "/$c ($($features[$c]))" }
+        })
+        Write-Host "--- feature commands: $(if ($missing.Count) { 'missing ' + ($missing -join ', ') } else { 'all registered' })"
     }
     $seed = (Invoke-Monkey @('rcon', 'seed')) -join ''
     if ($seed -notmatch [regex]::Escape("[$($manifest.world.seed)]")) { $failures.Add("world seed is not the pinned one: $seed") }

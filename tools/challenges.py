@@ -61,7 +61,7 @@ FOUNDER_MINUTES = 10   # online this long in the launch weekend sets the founder
 TEST_PLAY = ("rw.challenges", "rw.launch", "rw.launchtime")
 
 SOLO, FACTION, EXPLORE = "solo", "faction", "explore"
-KINDS = {SOLO: "Solo", FACTION: "Faction", EXPLORE: "Explore"}
+KINDS = {SOLO: "Solo", FACTION: "Group", EXPLORE: "Explore"}  # FACTION: Season I's name, shown as Group
 NAME_MAX = 30   # a challenge's name, so its menu line fits one line of chat
 
 LOGS = ["oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log", "mangrove_log",

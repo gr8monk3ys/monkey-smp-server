@@ -37,8 +37,8 @@ PRODID = "-//Monkey SMP//Season 1 calendar//EN"
 # The events' revision: bump both when an event moves or its words change, so a phone that has the old file takes the
 # new one (calendars rank by SEQUENCE). PUBLISHED, for DTSTAMP, is not the clock: the file has to come out the same
 # every time.
-SEQUENCE = 1
-PUBLISHED = dt.datetime(2026, 11, 30, tzinfo=calendar.UTC)
+SEQUENCE = 2
+PUBLISHED = dt.datetime(2026, 11, 30, 23, 0, tzinfo=calendar.UTC)  # launch moved to 30 Jan
 LENGTH = "PT1H"
 DESCRIPTION = "The launch, the Saturday events and the finale of Monkey SMP Season 1, in your own time zone."
 EVENT_TIME = dt.time(18, 0)   # Saturday's event, Pacific (the launch itself is at 5 PM)

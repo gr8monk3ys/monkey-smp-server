@@ -88,7 +88,7 @@ For each package in store-packages.md:
       parents ("Under 18? Ask a parent before you buy.").
 - [ ] Make sure every price is visible without signing in, so players see it before they join.
 
-## 10. Launch day (6 Feb)
+## 10. Launch day (30 Jan)
 
 - [ ] Enable the new packages, check the store loads, and watch the first purchases arrive in game (`/tebex info`,
       the console log).

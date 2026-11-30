@@ -59,7 +59,7 @@ from events import STATE
 # in a Season I world.
 ACTS = {
     # The relaunch season (docs/relaunch/season-1.md; its weeks 3, 6 and 9, as the tools count from week 0): opens
-    # from 6000 to 8000 on 20 February and to 10000 on 13 March 2027, and closes in to 3000 from 3 April.
+    # from 6000 to 8000 on 13 February and to 10000 on 6 March 2027, and closes in to 3000 from 27 March.
     2: ((2, 8000), (5, 10000), (8, 3000)),
 }
 BOSS_ACTS = {2: (2,)}         # the acts (by number) that raise the border boss: the Edgewalker comes with 10000

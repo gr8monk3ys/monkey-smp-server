@@ -1,6 +1,6 @@
 # What the most successful Minecraft servers do, and what Monkey SMP should take from them
 
-*Researched 25 Nov 2026 for the Season 1 relaunch (Saturday 6 Feb 2027). Player counts are status pings from
+*Researched 25 Nov 2026 for the Season 1 relaunch (then planned for Saturday 6 Feb 2027; now 30 Jan). Player counts are status pings from
 public trackers, which a server can fake, so treat them as rough. Revenue figures for Minecraft servers are almost
 never published; every money number here is either a store price, a company's own claim, or a third party's model,
 and is marked as such. Fan wikis are used for game rules because the servers themselves don't document them; they

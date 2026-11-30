@@ -1,6 +1,6 @@
 # Season 1 trailer: what to record on the beta server
 
-For Lorenzo or a builder, during the closed beta (about 25 Jan to 3 Feb). This turns the trailer brief
+For Lorenzo or a builder, during the closed beta (about 18 to 27 Jan; footage due 23 Jan). This turns the trailer brief
 (`docs/relaunch/marketing/trailer.md`, PR #211) into takes you can tick off in two or three sessions. Once the files
 exist, the trailer is cut to the same 100 BPM music and text cards as the teaser (`marketing/season1/teaser.py`).
 

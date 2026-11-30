@@ -1,7 +1,7 @@
 # Launch announcement drafts
 
-Drafts for Lorenzo. Nothing here is posted. Dates assume Season I ends 23 Jan, the closed beta runs about 25 Jan to
-3 Feb, and Season 1 opens Saturday 6 Feb 2027 at 5 PM Pacific (8 PM Eastern). Swap in the real addresses, links and
+Drafts for Lorenzo. Nothing here is posted. Dates assume Season I ends 23 Jan, the closed beta runs about 18 to
+27 Jan on the new host, and Season 1 opens Saturday 30 Jan 2027 at 5 PM Pacific (8 PM Eastern). Swap in the real addresses, links and
 store date once they're settled.
 
 ## 1. Discord, to current players first (before any public post)
@@ -19,15 +19,15 @@ store date once they're settled.
 > **What this means for you:**
 > - Pass renewals stop when Season I ends, so nobody pays for a server that's closing.
 > - Every Season I player gets a **Founder** cosmetic on the new server, for good.
-> - You're invited to the **closed beta** from about 25 January. React with 🐒 if you want in.
+> - You're invited to the **closed beta** from about 18 January. React with 🐒 if you want in.
 >
-> Season 1 opens **Saturday 6 February, 5 PM Pacific / 8 PM Eastern.** Thank you for playing Season I with us.
+> Season 1 opens **Saturday 30 January, 5 PM Pacific / 8 PM Eastern.** Thank you for playing Season I with us.
 
 (Emoji are a suggestion for Discord's style; drop them if you'd rather not.)
 
-## 2. Discord, public announcement (about two weeks out)
+## 2. Discord, public announcement (about one week out)
 
-> **@everyone Season 1 starts Saturday 6 February, 5 PM Pacific.**
+> **@everyone Season 1 starts Saturday 30 January, 5 PM Pacific.**
 >
 > Survive, trade, steal hearts. Monkey SMP is a free economy lifesteal SMP for Java and Bedrock.
 >
@@ -47,12 +47,12 @@ store date once they're settled.
 ## 4. TikTok and Shorts (vertical, 15 to 30 s, the trailer cut-down)
 
 Post 1, announcement:
-> Caption: Everyone starts broke. Then the hearts start disappearing. 🐒❤️ Monkey SMP Season 1, Sat 6 Feb. Free on
+> Caption: Everyone starts broke. Then the hearts start disappearing. 🐒❤️ Monkey SMP Season 1, Sat 30 Jan. Free on
 > Java + Bedrock, no mods. #minecraft #lifesteal #minecraftsmp #minecraftserver #bedrock
 
 Post 2, the Bedrock angle:
 > On-screen text: "POV: your friend on a phone just stole your heart"
-> Caption: Java and Bedrock, same world. Monkey SMP Season 1 opens 6 Feb. Free. #minecraft #lifesteal #crossplay
+> Caption: Java and Bedrock, same world. Monkey SMP Season 1 opens 30 Jan. Free. #minecraft #lifesteal #crossplay
 
 Post 3, countdown (launch week, one a day):
 > On-screen text: "3 days until everyone starts with nothing"
@@ -70,7 +70,7 @@ by address, so the Discord's "Where did you hear about us?" question (discord.md
 Title: **Monkey SMP Season 1 Trailer | Free Economy Lifesteal SMP (Java + Bedrock)**
 
 Description:
-> Survive, trade, steal hearts. Season 1 opens Saturday 6 February 2027 at 5 PM Pacific / 8 PM Eastern.
+> Survive, trade, steal hearts. Season 1 opens Saturday 30 January 2027 at 5 PM Pacific / 8 PM Eastern.
 >
 > Monkey SMP is a free survival economy server with lifesteal PvP and short seasons. Start broke, sell at the
 > shop, flip items in the auction house, and steal hearts from anyone outside the safe zones. Every season ends

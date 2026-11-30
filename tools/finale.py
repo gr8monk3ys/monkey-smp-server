@@ -67,7 +67,7 @@ TEAM = "st.team"            # a player's team number: registered teams below SOL
 SOLO_FROM = 100             # the first number handed to a player at the monument with no team
 MAX_TEAMS = 999             # the close reads teams 1 to this; no solo number goes past it
 
-WEEK = season_calendar.RELAUNCH_FINALE_WEEK   # the finale's week: Saturday 10 April 2027 in the relaunch
+WEEK = season_calendar.RELAUNCH_FINALE_WEEK   # the finale's week: Saturday 3 April 2027 in the relaunch
 START = dt.time(18, 0)      # the Saturday event slot, Pacific
 WARN_SECONDS = 600          # from the start to the shrink: the 10-minute and 1-minute warnings, then now
 SHRINK_SECONDS = 2400       # the shrink

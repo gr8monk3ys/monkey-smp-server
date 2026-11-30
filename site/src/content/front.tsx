@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ItemName } from "@/components/item";
 import { ConfigLink } from "@/components/links";
 
-// The front page's lists, as data: the page (src/app/page.tsx) lays them out. Season 1 relaunch copy, 6 Feb 2027
+// The front page's lists, as data: the page (src/app/page.tsx) lays them out. Season 1 relaunch copy, 30 Jan 2027
 // (docs/relaunch/marketing/brand.md has the voice and the taglines).
 
 /** The game the server runs (Paper). Older Java clients join through ViaVersion. */

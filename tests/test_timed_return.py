@@ -39,7 +39,7 @@ def hearts(world, **players):
 def test_the_window_is_the_relaunch_up_to_the_finale():
     assert not tr.in_season(season_calendar.RELAUNCH.launch - dt.timedelta(seconds=1))
     assert tr.in_season(season_calendar.RELAUNCH.launch)
-    assert dt.datetime(2027, 4, 10, 18, 0, tzinfo=PACIFIC) == tr.FINALE_AT
+    assert dt.datetime(2027, 4, 3, 18, 0, tzinfo=PACIFIC) == tr.FINALE_AT
     assert tr.in_season(tr.FINALE_AT - dt.timedelta(seconds=1)) and not tr.in_season(tr.FINALE_AT)
 
 

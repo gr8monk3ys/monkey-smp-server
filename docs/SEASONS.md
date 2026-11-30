@@ -130,11 +130,11 @@ launch, and starts again on 14 March 2027, after the season: every Season I time
 | 9 | 9 Jan | Arena Glory II | "Two weeks before the end" (Ending a season, below): the end date again, the twist vote opens, Season II's date set |
 | 10 | 16 Jan | Faction Raid III | The Cup standings set the finale's spawn order |
 | 11 | 23 Jan | **The finale**. The world locks after it. | The second Base of the Month (entries by 17 Jan) |
-| 12 | 30 Jan | Off-season weekend in the locked world: the download, the twist vote, a creative or minigame night | |
-| | 6 Feb | Season II opens (proposed; owners confirm it by 9 Jan) | |
+| 12 | 30 Jan | No Season I event: the relaunch opens tonight. The Season I world stays locked and downloadable. | The beta week for Season I players runs in the days before |
+| | 30 Jan | The relaunch: Season 1 opens on Paper at 5 PM Pacific (decided 30 Nov 2026; docs/relaunch/season-1.md) | |
 
 - **The end date to announce on day one:** Season I ends with the finale on Saturday 23 January 2027. The
-  world stays up, locked, through the off-season week, and Season II is planned for Saturday 6 February.
+  world stays up, locked, and the relaunch's Season 1 opens a week later, on Saturday 30 January.
 - **The calendar moved with the launch** (31 October to 7 November, decided 28 October; before that 21 November
   to 31 October). The season is still 12 weeks; the holidays stay on their own dates, so Arena Glory I
   (Midwinter) moved from week 7 to week 6, the second border break from week 8 to week 7 (26 December, still the
@@ -765,6 +765,9 @@ is off), keeping the bounties already posted; the catch-up kit gives nobody new 
 already running carry on. Off, the quest signs nobody up and `/trigger quest` says it is off; the goal counts, shows, announces and posts
 nothing. Off, the Crier tells nobody the story and no hidden page can be found (pages and the title already earned stay);
 `/trigger monument` does nothing, while staff can still open and close a contest, name a winner and use the warps.
+Whole packs switch the same way with `datapack enable "file/<pack>"` and `datapack disable "file/<pack>"`. For
+Season 1 the faction packs (`monkey-standings`, `monkey-outposts`, `monkey-sieges`) start off in the new world,
+from `initial-disabled-packs` in the package's `server.properties` (`docs/relaunch/season-1.md`).
 The defaults for a new world are `QUEST_ON`, `GOAL_ON`, `WANTED_ON`, `CATCHUP_ON`, `LORE_ON` and
 `MONUMENTS_ON` in those files.
 
@@ -894,8 +897,10 @@ won't run twice). Delete its folder at the next restart to tidy up.
 
 ## Season II
 
-Season II is planned for **Saturday 6 February 2027 at 5 PM Pacific**, two weeks after Season I's finale
-(the off-season week in between). It is 12 weeks like Season I, from the plan in "The acts of a season".
+**Superseded.** What would have been Season II is the relaunch's Season 1 on Paper, **Saturday 30 January 2027 at
+5 PM Pacific**, a week after Season I's finale (decided 30 November 2026). Its plan is docs/relaunch/season-1.md;
+the modded plan below is kept for reference and no longer runs. It was planned for Saturday 6 February 2027,
+two weeks after Season I's finale. It is 12 weeks like Season I, from the plan in "The acts of a season".
 Nothing is decided until the owners confirm the date by 9 January (Season I's week 9); everything below
 follows from that one date, `SEASON_II` in `tools/season_calendar.py`. The site's calendar file
 (`python tools/season_ics.py`) follows the same dates and must be regenerated when one moves.

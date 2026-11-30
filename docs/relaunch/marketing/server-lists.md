@@ -33,14 +33,14 @@ Shorter, for lists that cut titles: **Monkey SMP: Economy Lifesteal SMP (Java + 
 ## Short (about 150 characters)
 
 > Free economy lifesteal SMP. Shop, auction house, steal hearts outside safe zones. Java and Bedrock, no mods.
-> Season 1 opens 6 Feb.
+> Season 1 opens 30 Jan.
 
 ## Medium (about 400 characters)
 
 > Survive, trade, steal hearts. Monkey SMP is a free survival economy server for Java and Bedrock, with no mods
 > needed. Start broke, sell at the shop, flip items in the auction house, and take hearts from anyone outside the
 > safe zones. New players get 48 hours of PvP grace. Every season runs 8 to 10 weeks and ends in a border-shrink
-> finale, then the world resets. Season 1 opens Saturday 6 February 2027.
+> finale, then the world resets. Season 1 opens Saturday 30 January 2027.
 
 ## Long
 
@@ -64,7 +64,7 @@ Shorter, for lists that cut titles: **Monkey SMP: Economy Lifesteal SMP (Java + 
 > **Free, for real.** No pass, no whitelist. The store sells cosmetics only: nothing that helps you fight, earn or
 > survive, and no in-game money.
 >
-> Season 1 opens Saturday 6 February 2027 at 5 PM Pacific.
+> Season 1 opens Saturday 30 January 2027 at 5 PM Pacific.
 >
 > Java: `list.monkeysmp.lscaturchio.xyz` · Bedrock: `play.monkeysmp.lscaturchio.xyz` port `19132`
 >
@@ -89,4 +89,4 @@ Voting needs NuVotifier on the server (the platform work), and a vote reward tha
 
 - The new server icon and banner (brand.md, "Logo brief").
 - The Bedrock port open on the live Paper server (it opens at cutover).
-- The 6 Feb launch time confirmed: I used 5 PM Pacific, the same hour as Season I.
+- The 30 Jan launch time confirmed: I used 5 PM Pacific, the same hour as Season I.

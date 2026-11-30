@@ -1,6 +1,6 @@
 # Monkey SMP: brand direction for the Season 1 relaunch
 
-Draft for Lorenzo, 25 Nov 2026. Season 1 opens Saturday 6 Feb 2027. The name stays Monkey SMP.
+Draft for Lorenzo, 25 Nov 2026. Season 1 opens Saturday 30 Jan 2027 (moved up from 6 Feb on 30 Nov). The name stays Monkey SMP.
 
 ## The one line
 
@@ -41,7 +41,7 @@ For different places:
 | --- | --- |
 | Server list headline | Free economy lifesteal SMP. Java and Bedrock, no mods. |
 | TikTok and Shorts hook | Monkey see, monkey steal. |
-| Trailer end card | Season 1. Saturday 6 February. Free. |
+| Trailer end card | Season 1. Saturday 30 January. Free. |
 | Bedrock players | Phone, console or PC. Same jungle. |
 | Fresh-start pitch | Everyone starts broke on day one. |
 | Seasons | 10 weeks. One finale. Then the jungle grows back. |

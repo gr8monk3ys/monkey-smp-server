@@ -12,11 +12,11 @@ deal says so in writing. Fill the [brackets]; amounts and terms are yours to set
 
 ## First message (email or a DM where they ask for business contact)
 
-Subject: **Play launch week of a new lifesteal SMP? Season 1, 6 Feb**
+Subject: **Play launch week of a new lifesteal SMP? Season 1, 30 Jan**
 
 > Hi [name],
 >
-> I run Monkey SMP, and I've enjoyed your [specific video or series]. We're relaunching on Saturday 6 February as a
+> I run Monkey SMP, and I've enjoyed your [specific video or series]. We're relaunching on Saturday 30 January as a
 > free economy lifesteal SMP for Java and Bedrock: a shop and auction house, hearts stolen outside the safe zones, and
 > 8 to 10 week seasons that end in a border-shrink finale.
 >
@@ -34,7 +34,7 @@ Subject: **Play launch week of a new lifesteal SMP? Season 1, 6 Feb**
 
 ## Follow-up (one, about a week later)
 
-> Hi [name], just bumping this in case it got buried. Season 1 opens Saturday 6 February and I'd still love to have
+> Hi [name], just bumping this in case it got buried. Season 1 opens Saturday 30 January and I'd still love to have
 > you on launch week. No worries if it's not a fit.
 >
 > Lorenzo

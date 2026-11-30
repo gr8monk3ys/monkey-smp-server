@@ -109,7 +109,7 @@ and the live server isn't touched until cutover.
    - Resize or move the VPS if that was decided.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
 5. Pre-generate with Chunky and run the load test.
-6. Open the doors on 6 Feb.
+6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
 
 ## Decisions
 

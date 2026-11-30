@@ -167,10 +167,10 @@ def test_the_launch_is_the_sites_launch_time():
 
 
 def test_the_relaunch_runs_ten_weeks_to_its_finale():
-    assert season_calendar.RELAUNCH.launch.astimezone(PACIFIC) == pacific(2027, 2, 6, 17, 0)
-    assert dt.date(2027, 4, 10) == season_calendar.RELAUNCH_FINALE
+    assert season_calendar.RELAUNCH.launch.astimezone(PACIFIC) == pacific(2027, 1, 30, 17, 0)
+    assert dt.date(2027, 4, 3) == season_calendar.RELAUNCH_FINALE
     assert season_calendar.RELAUNCH_FINALE.weekday() == 5 == season_calendar.RELAUNCH_NEXT.weekday()
-    assert dt.date(2027, 4, 17) == season_calendar.RELAUNCH_NEXT
+    assert dt.date(2027, 4, 10) == season_calendar.RELAUNCH_NEXT
     assert season_calendar.SEASONS[2] is season_calendar.RELAUNCH
 
 
@@ -198,7 +198,7 @@ def test_moving_the_launch_moves_the_whole_calendar(weeks):
 
 def test_the_criers_launch_times_follow_the_relaunch(monkeypatch):
     assert npcs.crier_text(0).startswith(
-        "Season 1 opens Saturday 6 February at 5 PM Pacific (8 PM Eastern). Spawn and the market open")
+        "Season 1 opens Saturday 30 January at 5 PM Pacific (8 PM Eastern). Spawn and the market open")
     later = season_calendar.Season(pacific(2027, 2, 13, 16, 30))
     monkeypatch.setitem(season_calendar.SEASONS, npcs.RELAUNCH, later)
     text = npcs.crier_text(0)

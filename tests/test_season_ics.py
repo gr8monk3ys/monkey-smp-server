@@ -138,7 +138,7 @@ def test_uids_are_unique_stable_and_do_not_depend_on_the_time():
 
 def test_dtstamp_comes_from_the_data_not_the_clock():
     _, events = parse(COMMITTED)
-    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261130T000000Z"}
+    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261130T230000Z"}
     assert season_calendar.RELAUNCH.launch > season_ics.PUBLISHED
     assert "datetime.now" not in (REPO.root / "tools" / "season_ics.py").read_text(encoding="utf-8")
     assert season_ics.render() == season_ics.render()
@@ -146,7 +146,7 @@ def test_dtstamp_comes_from_the_data_not_the_clock():
 
 # The events as of the last SEQUENCE bump. When this fails: bump SEQUENCE and PUBLISHED in tools/season_ics.py, rerun
 # it, then copy the digest and the new values here.
-EVENTS_AS_PUBLISHED = ("7c33a47d7a9e0068fcab73950b0c099fd458294e9601c2db500811df9de017f1", 1, "20261130T000000Z")
+EVENTS_AS_PUBLISHED = ("914b4a77c20966a2d20a39f09866f4346b22aaf7c4c4e7a1ce806a2ceb257a7d", 2, "20261130T230000Z")
 
 
 def test_changed_events_come_with_a_new_sequence_so_phones_take_them():
@@ -212,8 +212,8 @@ def test_the_times_are_the_pacific_ones_the_site_gives():
     assert [(w.weekday(), w.hour, w.minute) for w in by_kind["launch"]] == [(5, 17, 0)]
     assert {(w.weekday(), w.hour, w.minute) for w in by_kind["event"] + by_kind["finale"]} == {(5, 18, 0)}
     assert len(by_kind["event"]) == 7 and len(by_kind["finale"]) == 1
-    assert by_kind["launch"][0].date() == dt.date(2027, 2, 6)
-    assert by_kind["finale"][0].date() == dt.date(2027, 4, 10)
+    assert by_kind["launch"][0].date() == dt.date(2027, 1, 30)
+    assert by_kind["finale"][0].date() == dt.date(2027, 4, 3)
 
 
 def test_the_site_says_every_event_and_time_the_file_gives():

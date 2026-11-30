@@ -187,8 +187,17 @@ try {
     $enabled = (Invoke-Monkey @('rcon', 'datapack list enabled')) -join "`n"
     $count = if ($enabled -match 'There are (\d+) data pack') { [int]$Matches[1] } else { 0 }
     if ($count -lt $datapacks.Count + 1) { $failures.Add("only $count datapacks enabled: $enabled") }
+    # The packs server.properties switches off for a new world (initial-disabled-packs) must be the only ones left
+    # available: each one there, and nothing else.
+    $off = @("$((Read-ServerProperties (Join-Path $server 'server.properties'))['initial-disabled-packs'])" -split ',' |
+        ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $available = (Invoke-Monkey @('rcon', 'datapack list available')) -join "`n"
-    if ($available -match 'file/') { $failures.Add("datapacks present but not enabled: $available") }
+    $left = @([regex]::Matches($available, 'file/[A-Za-z0-9_.-]+') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    $stray = @($left | Where-Object { $off -notcontains $_ })
+    if ($stray.Count) { $failures.Add("datapacks present but not enabled: $($stray -join ', ')") }
+    $on = @($off | Where-Object { $left -notcontains $_ })
+    if ($on.Count) { $failures.Add("datapacks meant to start switched off are not: $($on -join ', ')") }
+    Write-Host "--- switched off: $(if ($off.Count) { $off -join ', ' } else { 'none' })"
     if ($isPaper) {
         # Fabric has no plugins command; its mods are checked in the log below.
         $plugins = (Invoke-Monkey @('rcon', 'plugins')) -join "`n"

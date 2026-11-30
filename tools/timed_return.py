@@ -9,7 +9,7 @@ run fails, for OnFailure). A Revive Beacon or a Revival Night that gets there fi
 elimination starts a new day, also one between two runs, which LifeStealZ's revive count (hasbeenRevived) shows.
 
 It only runs inside the relaunch's season (tools/season_calendar.py's RELAUNCH), and stops at the finale's start
-(Saturday 10 April 2027, 6 PM Pacific), after which nobody comes back until the next season.
+(Saturday 3 April 2027, 6 PM Pacific), after which nobody comes back until the next season.
 
     python3 tools/timed_return.py waiting WORLD [--at TIME]   who is out and when each comes back (changes nothing)
     python3 tools/timed_return.py commands WORLD [--at TIME]  the revives due now (changes nothing)

@@ -100,3 +100,17 @@ def test_the_site_reads_the_same_list():
     assert 'import list from "@live-packs"' in live
     tsconfig = json.loads((REPO.root / "site" / "tsconfig.json").read_text(encoding="utf-8"))
     assert tsconfig["compilerOptions"]["paths"]["@live-packs"] == ["./live-packs.json"]
+
+
+def test_the_packs_a_new_world_starts_with_off_are_shipped_and_off_on_the_site():
+    # server.properties' initial-disabled-packs switches packs off in a new world (Season 1: the faction packs);
+    # each must be one we ship, and the site must not sell what it switches off.
+    props = (REPO.defaults / "server.properties").read_text(encoding="utf-8").splitlines()
+    line = next(p for p in props if p.startswith("initial-disabled-packs="))
+    off = [n.strip() for n in line.split("=", 1)[1].split(",") if n.strip()]
+    assert off == ["file/monkey-standings", "file/monkey-outposts", "file/monkey-sieges"]
+    packs = live_packs.load()
+    for name in off:
+        pack = name.removeprefix("file/")
+        assert pack in live_packs.shipped()
+        assert packs[pack] == "off"

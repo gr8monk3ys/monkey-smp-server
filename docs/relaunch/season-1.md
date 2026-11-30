@@ -1,7 +1,8 @@
 # Season 1 (relaunch): the plan
 
-Ten weeks, from the launch on **Saturday 6 February 2027** to the finale on **Saturday 10 April 2027**,
-then an off-week and Season 2 on **Saturday 17 April**. Every season after follows the same shape in 8 to
+Ten weeks, from the launch on **Saturday 30 January 2027** to the finale on **Saturday 3 April 2027**,
+then an off-week and Season 2 on **Saturday 10 April**. (Moved up a week from 6 February on 30 November
+2026: the launch is now the Saturday after Season I's finale.) Every season after follows the same shape in 8 to
 10 weeks. Times are Pacific; Saturday events start at **6 PM Pacific (9 PM Eastern)**. US clocks go
 forward on Sunday 14 March, which moves nothing in Pacific time.
 
@@ -14,20 +15,20 @@ is week N+1 in the table below.
 
 | Week | Saturday | Event | Also |
 | --- | --- | --- | --- |
-| 1 | 6 Feb | **Launch, 5 PM.** Spawn and the market open. The world border is 6,000 wide; the End is closed. | Everyone starts with 10 hearts and 3 hours of newbie protection. |
-| 2 | 13 Feb | **King of the Hill I.** Hold the hill outside spawn for the most time over an hour. | |
-| 3 | 20 Feb | **The border opens** to 8,000 at 6 PM. | |
-| 4 | 27 Feb | **Revival Night I** at 6 PM, then **Dragon Night**: the End opens at 7 PM. | Late-joiner catch-up turns on (below). |
-| 5 | 6 Mar | **Base of the Week**: staff tour and judge claimed bases. No PvP stakes. | |
-| 6 | 13 Mar | **The border opens** to 10,000, and **the Edgewalker** rises at the new edge. | Clocks go forward Sunday. |
-| 7 | 20 Mar | **Revival Night II**, then **King of the Hill II**. Season 2's date is announced, 4 weeks ahead. | Last revival by staff this season. |
-| 8 | 27 Mar | **Supply Drop**: a guarded chest at an announced spot, with Crafted Hearts inside. | Easter is Sunday 28 March. |
-| 9 | 3 Apr | **The closing.** The finale's details are posted, and over the week the border shrinks from 10,000 to 3,000. | Revive Beacons and the 24-hour return still work; staff revive no one. |
-| 10 | 10 Apr | **The finale** (below). The world locks after it. | |
-| | 11 to 16 Apr | **Off-week**: the world download goes up, the finale video goes out, the Season 2 vote, a creative night. | |
-| | 17 Apr | **Season 2 opens.** | |
+| 1 | 30 Jan | **Launch, 5 PM.** Spawn and the market open. The world border is 6,000 wide; the End is closed. | Everyone starts with 10 hearts and 3 hours of newbie protection. |
+| 2 | 6 Feb | **King of the Hill I.** Hold the hill outside spawn for the most time over an hour. | |
+| 3 | 13 Feb | **The border opens** to 8,000 at 6 PM. | |
+| 4 | 20 Feb | **Revival Night I** at 6 PM, then **Dragon Night**: the End opens at 7 PM. | Late-joiner catch-up turns on (below). |
+| 5 | 27 Feb | **Base of the Week**: staff tour and judge claimed bases. No PvP stakes. | |
+| 6 | 6 Mar | **The border opens** to 10,000, and **the Edgewalker** rises at the new edge. | |
+| 7 | 13 Mar | **Revival Night II**, then **King of the Hill II**. Season 2's date is announced, 4 weeks ahead. | Last revival by staff this season. Clocks go forward Sunday. |
+| 8 | 20 Mar | **Supply Drop**: a guarded chest at an announced spot, with Crafted Hearts inside. | |
+| 9 | 27 Mar | **The closing.** The finale's details are posted, and over the week the border shrinks from 10,000 to 3,000. | Revive Beacons and the 24-hour return still work; staff revive no one. Easter is Sunday 28 March. |
+| 10 | 3 Apr | **The finale** (below). The world locks after it. | |
+| | 4 to 9 Apr | **Off-week**: the world download goes up, the finale video goes out, the Season 2 vote, a creative night. | |
+| | 10 Apr | **Season 2 opens.** | |
 
-- **Say the end date on day one:** Season 1 ends with the finale on Saturday 10 April 2027. It's in the
+- **Say the end date on day one:** Season 1 ends with the finale on Saturday 3 April 2027. It's in the
   launch announcement, the welcome message and the website from the start, so nobody is surprised by a reset
   and creators can plan a story around it.
 - **Event rewards** are Crafted Hearts (they only work below 15, so they can't crown anyone) and
@@ -70,6 +71,16 @@ score by team, the scoreboard `st.team`, not by the modded season's factions:
 Still to do before week 3, in `tools/border.py` (which the platform PR also changes): its `ACTS` at 8,000 in
 week 3 and 10,000 in week 6, and a step for the week 9 shrink to 3,000, since acts only ever grow the border.
 Vanilla `/worldborder` works on Paper over RCON as before.
+
+### The faction packs start switched off
+
+Season 1 has no factions, so the three packs built for them start **off** in the new world (decided 30 November
+2026): `monkey-standings` (weekly faction standings, bounties, the wanted board and diplomacy), `monkey-outposts`
+and `monkey-sieges`. The package's `server.properties` lists them in `initial-disabled-packs`, which Minecraft reads
+once, when it makes the world; the smoke test checks they are the only packs left off, and `site/live-packs.json`
+marks them off so the site doesn't sell them. Staff can turn one on later without a restart, for example
+`monkey rcon "datapack enable \"file/monkey-outposts\""` (and `datapack disable` to turn it off again); add a line
+to the player changelog when one comes on.
 
 ## Late joiners
 

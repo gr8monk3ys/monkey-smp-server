@@ -1,4 +1,4 @@
-# Relaunch marketing (Season 1, 6 Feb 2027)
+# Relaunch marketing (Season 1, 30 Jan 2027)
 
 Drafts for the relaunch of Monkey SMP as a free economy lifesteal SMP for Java and Bedrock. Nothing here has been
 posted, sent or registered.

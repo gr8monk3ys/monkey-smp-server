@@ -7,7 +7,7 @@ the closed beta (late January).
 ## The job
 
 In 45 seconds a viewer should know: it's **free**, it's an **economy SMP with lifesteal**, **Java and Bedrock**, and
-**Season 1 starts 6 February**. Every shot shows one of those, or a reason to care about one.
+**Season 1 starts 30 January**. Every shot shows one of those, or a reason to care about one.
 
 ## Tone and look
 

@@ -1,6 +1,6 @@
 # The store and ranks (Season 1 relaunch)
 
-What Monkey SMP sells from the relaunch on Sat 6 Feb 2027, what it costs, why each item is allowed, and how players who
+What Monkey SMP sells from the relaunch on Sat 30 Jan 2027, what it costs, why each item is allowed, and how players who
 paid in Season I are looked after. Everything sold is cosmetic: nothing bought changes combat, hearts, money, land,
 travel or queue position. That is Mojang's rule and the plan's ("Monkey SMP: growth and money plan"), and it is the one
 thing no comparable lifesteal store we could read does (see "Prices"). The store page says it as a promise, in the

@@ -1,13 +1,13 @@
 # The Season 1 economy
 
-How money works on the relaunched Monkey SMP (Season 1 from Saturday 6 Feb 2027): what earns it, what the server
+How money works on the relaunched Monkey SMP (Season 1 from Saturday 30 Jan 2027): what earns it, what the server
 shop and auction house charge, where it leaves the game, how it resets each season, how abuse is caught, and the
 numbers to watch. It follows the relaunch plan ("Monkey SMP: growth and money plan"): a free economy survival
 server with lifesteal PvP outside safe zones, 8 to 10 week seasons, Java and Bedrock with no client mods, and a
 store that sells cosmetics only. **In-game money is never sold for real money**, because money buys gear.
 
 Prices here are a starting point, not a measurement. Nobody publishes earn rates for a server like this, so the
-closed beta (about 25 Jan to 3 Feb) and the first two weeks set the real numbers, and the price table is built to be
+closed beta (about 18 to 27 Jan) and the first two weeks set the real numbers, and the price table is built to be
 changed weekly.
 
 ## In short

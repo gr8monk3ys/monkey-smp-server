@@ -152,16 +152,16 @@ def test_the_crier_shows_the_dialog_for_the_players_week():
 
 def test_crier_names_each_weeks_event_on_the_relaunch_calendar():
     relaunch = season_calendar.SEASONS[npcs.RELAUNCH]
-    assert relaunch.saturday(0) == dt.date(2027, 2, 6)
-    assert relaunch.saturday(npcs.CRIER_LAST_WEEK) == dt.date(2027, 4, 10)   # the finale (season-1.md)
+    assert relaunch.saturday(0) == dt.date(2027, 1, 30)
+    assert relaunch.saturday(npcs.CRIER_LAST_WEEK) == dt.date(2027, 4, 3)   # the finale (season-1.md)
     for w in range(1, npcs.CRIER_LAST_WEEK + 1):
         text = npcs.crier_text(w)
         assert npcs.CRIER_EVENTS[w] in text and npcs.day(relaunch.saturday(w)) in text
         if w < npcs.CRIER_LAST_WEEK:
             assert npcs.CRIER_EVENTS[w + 1] in text
-    assert "Season 2 opens Saturday 17 April" in npcs.crier_text(npcs.CRIER_LAST_WEEK)
+    assert "Season 2 opens Saturday 10 April" in npcs.crier_text(npcs.CRIER_LAST_WEEK)
     for text in (npcs.crier_text(0), npcs.CRIER_OTHER):
-        assert "Season 1 ends with the finale on Saturday 10 April." in text
+        assert "Season 1 ends with the finale on Saturday 3 April." in text
 
 
 def test_the_criers_border_weeks_are_the_border_acts():

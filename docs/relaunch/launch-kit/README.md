@@ -1,6 +1,6 @@
 # Season 1 launch kit
 
-Domain, social accounts, launch videos and the posting plan for the Season 1 relaunch (Saturday 6 Feb 2027, 5 PM
+Domain, social accounts, launch videos and the posting plan for the Season 1 relaunch (Saturday 30 Jan 2027, 5 PM
 Pacific). Builds on the brand work in `docs/relaunch/marketing/` (PR #211).
 
 | File | What |

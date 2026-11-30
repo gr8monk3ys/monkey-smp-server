@@ -22,7 +22,7 @@ def body(name: str) -> str:
 
 
 def test_the_finale_is_the_relaunchs_last_saturday():
-    assert finale.finale_at(2) == dt.datetime(2027, 4, 10, 18, 0, tzinfo=PACIFIC)
+    assert finale.finale_at(2) == dt.datetime(2027, 4, 3, 18, 0, tzinfo=PACIFIC)
     assert finale.finale_at(2).date() == season_calendar.RELAUNCH_FINALE
     assert finale.MAX_TEAMS >= finale.SOLO_FROM
     stages = [what for _, what in finale.stages(finale.finale_at(2))]
@@ -146,8 +146,8 @@ def test_the_recap_names_the_winner_in_its_week(tmp_path, monkeypatch):
 
     class World:
         scores = {"rw.day": {"#season": 2}, "fn": {"#f3": 4200}, "st.team": {"Steve": 3, "alex": 3}}
-    week = recap.Week([], World(), {"start": "2027-04-05T00:00:00-07:00"}, None,
-                      dt.datetime(2027, 4, 11, 19, 0, tzinfo=PACIFIC), folder=world)
+    week = recap.Week([], World(), {"start": "2027-03-29T00:00:00-07:00"}, None,
+                      dt.datetime(2027, 4, 4, 19, 0, tzinfo=PACIFIC), folder=world)
     assert recap.spectacles(week) == ["**The finale:** alex and Steve held the monument and won, with 4200 points."]
     monkeypatch.setattr(recap.Week, "number", property(lambda self: 8))
     assert recap.spectacles(week) == []

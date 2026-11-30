@@ -18,10 +18,10 @@ from repo import REPO
 PACIFIC = season_calendar.PACIFIC
 LAUNCHED = ("rw.day", "#launched", 1)
 SEASON_TWO = ("rw.day", "#season", 2)
-ACT_ONE = dt.datetime(2027, 2, 20, 18, 1, tzinfo=PACIFIC)    # the relaunch's week 2: a minute after the act's time
-BEFORE = dt.datetime(2027, 2, 20, 17, 59, tzinfo=PACIFIC)
-ACT_TWO = dt.datetime(2027, 3, 13, 18, 1, tzinfo=PACIFIC)
-ACT_THREE = dt.datetime(2027, 4, 3, 18, 1, tzinfo=PACIFIC)
+ACT_ONE = dt.datetime(2027, 2, 13, 18, 1, tzinfo=PACIFIC)    # the relaunch's week 2: a minute after the act's time
+BEFORE = dt.datetime(2027, 2, 13, 17, 59, tzinfo=PACIFIC)
+ACT_TWO = dt.datetime(2027, 3, 6, 18, 1, tzinfo=PACIFIC)
+ACT_THREE = dt.datetime(2027, 3, 27, 18, 1, tzinfo=PACIFIC)
 START = (6000, 750)                                          # the starting borders: the Overworld's and the Nether's
 SET_8000 = "execute in minecraft:overworld run worldborder set 8000 12000"
 SET_1000 = "execute in minecraft:the_nether run worldborder set 1000 12000"
@@ -46,15 +46,15 @@ def make_server(tmp_path, overworld, nether, *scores, spawn=SPAWN):
 def test_the_acts_follow_the_season_calendar():
     two = border.acts(2)
     assert [(a.at.date(), a.size, a.nether, a.shrinks, a.boss) for a in two] == [
-        (dt.date(2027, 2, 20), 8000, 1000, False, False),
-        (dt.date(2027, 3, 13), 10000, 1250, False, True),     # the Edgewalker comes with 10000
-        (dt.date(2027, 4, 3), 3000, 375, True, False)]        # the closing, a week before the finale
+        (dt.date(2027, 2, 13), 8000, 1000, False, False),
+        (dt.date(2027, 3, 6), 10000, 1250, False, True),     # the Edgewalker comes with 10000
+        (dt.date(2027, 3, 27), 3000, 375, True, False)]        # the closing, a week before the finale
     assert all(a.at.astimezone(PACIFIC).hour == 18 for a in two)
-    # 3 April is after daylight saving time starts (14 March 2027): still 6 PM Pacific, an hour earlier in UTC.
+    # 27 March is after daylight saving time starts (14 March 2027): still 6 PM Pacific, an hour earlier in UTC.
     assert [a.at.astimezone(season_calendar.UTC).hour for a in two] == [2, 2, 1]
     assert border.acts(1) == [] and border.acts(3) == []
     said = border.plan(2)
-    assert "Saturday 20 February 2027, 6 PM Pacific: opens to 8000 wide, the Nether 1000" in said
+    assert "Saturday 13 February 2027, 6 PM Pacific: opens to 8000 wide, the Nether 1000" in said
     assert "opens to 10000 wide, the Nether 1250, and the border boss rises" in said
     assert "closes in over 6 days to 3000 wide, the Nether 375" in said
 
@@ -63,8 +63,8 @@ def test_the_closing_ends_before_the_finale():
     closing = border.acts(2)[-1]
     assert closing.shrinks and closing.at + dt.timedelta(seconds=border.SHRINK_SECONDS) < finale.finale_at(2)
     assert closing.size > finale.FINAL_SIZE
-    # The relaunch's finale is Saturday 10 April 2027 (docs/relaunch/season-1.md), whatever week finale.py counts.
-    relaunch_finale = dt.datetime(2027, 4, 10, 18, 0, tzinfo=season_calendar.PACIFIC)
+    # The relaunch's finale is Saturday 3 April 2027 (docs/relaunch/season-1.md), whatever week finale.py counts.
+    relaunch_finale = dt.datetime(2027, 4, 3, 18, 0, tzinfo=season_calendar.PACIFIC)
     assert closing.at + dt.timedelta(seconds=border.SHRINK_SECONDS) < relaunch_finale
 
 
@@ -222,8 +222,8 @@ def test_status_runs(tmp_path, capsys):
     world = make_server(tmp_path, *START, SEASON_TWO, LAUNCHED)
     assert border.main(["status", str(world), "--at", ACT_ONE.isoformat()]) == 0
     out = capsys.readouterr().out
-    assert "act 1, week 2: Saturday 20 February 6 PM Pacific, opens to 8000 (Nether 1000): due" in out
-    assert "act 3, week 8: Saturday 3 April 6 PM Pacific, closes in to 3000 (Nether 375): to come" in out
+    assert "act 1, week 2: Saturday 13 February 6 PM Pacific, opens to 8000 (Nether 1000): due" in out
+    assert "act 3, week 8: Saturday 27 March 6 PM Pacific, closes in to 3000 (Nether 375): to come" in out
     world = make_server(tmp_path, (9000, 3000), 375, SEASON_TWO, LAUNCHED, ("ev.state", "#border_act", 3))
     assert border.main(["status", str(world), "--at", ACT_THREE.isoformat()]) == 0
     assert "minecraft:overworld: 9000 wide, closing in to 3000" in capsys.readouterr().out

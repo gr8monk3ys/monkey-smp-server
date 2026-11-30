@@ -14,10 +14,10 @@ export type Config = {
   MAP_URL: string;
   /** The server's status file (tools/status.py), served beside the live map. Empty: the site shows no status. */
   STATUS_URL: string;
-  /** The weekly standings file (tools/standings.py's public copy), served beside status.json. Empty: the page
-   * shows no standings. */
+  /** Season I's weekly standings file (tools/standings.py's public copy). Season 1 has no factions, and no page
+   * reads it any more. */
   STANDINGS_URL: string;
-  /** Season I's calendar file (tools/season_ics.py), served from public/. */
+  /** Season 1's calendar file (tools/season_ics.py), served from public/. */
   CALENDAR_URL: string;
   /** When the season opens: ISO 8601 with its offset. */
   LAUNCH_AT: string;

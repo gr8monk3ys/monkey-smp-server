@@ -1,4 +1,4 @@
-import { type Pack, running, sayList, whereRunning as live } from "@/lib/live";
+import { type Pack, running } from "@/lib/live";
 
 // The guide's pages, in reading order: the sidebar lists them under these headings, and each page links to the
 // one before and after it. A page with a `pack` is about that data pack's feature: while the pack isn't running
@@ -12,18 +12,27 @@ const everySection: { title: string; pages: GuidePage[] }[] = [
     pages: [
       {
         href: "/guide", title: "Your first hour",
-        description: `What happens when you join Monkey SMP: ${sayList(live([["the Guide at spawn", "monkey-npcs"],
-          ["3 hours of protection"], ["voice chat"], ["launch night"]]))}.`,
+        description: "What happens when you join Monkey SMP: 10 hearts and $0, 3 hours of protection, the safe "
+          + "zones, your first claim and your first sale.",
       },
       {
-        href: "/guide/factions", title: "Factions and land",
-        description: running("monkey-standings")
-          ? "Factions of up to four, claiming land, allies, war and pacts, and trading by hand."
-          : "Factions of up to four, claiming land, allies, and trading by hand.",
+        href: "/guide/hearts", title: "Hearts and lifesteal",
+        description: "How hearts work on Monkey SMP: a kill steals one, what costs nothing, heart items, combat, "
+          + "and getting back in after you run out.",
+      },
+      {
+        href: "/guide/claims", title: "Claims and teams",
+        description: "Claiming land with a golden shovel, trusting friends, what a claim protects and what is fair "
+          + "game outside one, and teams for the finale.",
+      },
+      {
+        href: "/guide/money", title: "Money, shop and auction house",
+        description: "Making money on Monkey SMP: selling to the server shop, the auction house and its fees, "
+          + "paying other players, and what money can't buy.",
       },
       {
         href: "/guide/rules", title: "The full rulebook",
-        description: "Monkey SMP's Season I rulebook: every numbered rule and ban, how they're enforced, and appeals.",
+        description: "Monkey SMP's Season 1 rulebook: every numbered rule, the punishment ladder, and appeals.",
       },
     ],
   },
@@ -31,17 +40,9 @@ const everySection: { title: string; pages: GuidePage[] }[] = [
     title: "The season",
     pages: [
       {
-        href: "/guide/week", title: "A week on the server",
-        description: `The week's rhythm on Monkey SMP: ${sayList(live([["challenges", "monkey-wardrobe"],
-          ["supply drops", "monkey-drops"], ["omens", "monkey-omens"], ["outposts", "monkey-outposts"],
-          ["standings", "monkey-standings"], ["the Saturday event"]]))}.`,
-      },
-      {
-        href: "/guide/standings", title: "Weekly standings", pack: "monkey-standings",
-        description: running("monkey-standings")
-          ? "Monkey SMP's weekly faction standings: this week's table, last week's final one, and how a "
-            + "faction's points add up."
-          : "Monkey SMP's weekly faction standings are not running on the server right now.",
+        href: "/guide/week", title: "The week and the season",
+        description: "Monkey SMP's Season 1, week by week: the Saturday events, the border opening, Revival "
+          + "Nights, the finale, and what carries over to Season 2.",
       },
     ],
   },
@@ -55,12 +56,11 @@ const everySection: { title: string; pages: GuidePage[] }[] = [
       // One page per rank in commands.tsx's `roles`, by id; the titles live here. commands/[rank]/page.tsx fails
       // the build when the two lists differ.
       ...Object.entries({
-        players: "Players", leaders: "Faction leaders", supporters: "Supporters",
-        moderators: "Moderators", admins: "Admins",
+        players: "Players", supporters: "Supporters", moderators: "Moderators", admins: "Admins",
       }).map(([id, title]) => ({
         href: `/guide/commands/${id}`, title,
-        description: `Every command ${title.toLowerCase()} can use on Monkey SMP, a Minecraft factions server, and what `
-          + "each one does.",
+        description: `Every command ${title.toLowerCase()} can use on Monkey SMP, a free economy and lifesteal `
+          + "server, and what each one does.",
       })),
     ],
   },
@@ -69,8 +69,8 @@ const everySection: { title: string; pages: GuidePage[] }[] = [
     pages: [
       {
         href: "/guide/discord", title: "Monkey SMP on Discord",
-        description: "Where Monkey SMP lives on the Discord: its channels, chatting with the game, and the /smp "
-          + "commands.",
+        description: "What the Monkey SMP Discord is for: the week's announcements, tickets for reports and "
+          + "appeals, and registering a finale team.",
       },
     ],
   },

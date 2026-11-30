@@ -352,20 +352,31 @@ def test_the_rulebook_page_is_the_players_part_of_the_rulebook():
     assert site_links.rulebook_copy().read_text(encoding="utf-8") == site_links.rulebook_text(
         site_links.rulebook().read_text(encoding="utf-8"))
     copy = site_links.rulebook_copy().read_text(encoding="utf-8")
-    assert "1. No private bases." in copy and "Notes for admins" not in copy
-    # MDX would read these as JSX; the admin notes have them, the players' part mustn't.
+    # Season 1's rulebook from its short version on: the note for maintainers above it stays out.
+    assert "1. **No cheats.**" in copy and "replaces `docs/RULES.md`" not in copy
+    # MDX would read these as JSX, and it has no tables: the punishment ladder comes as a list.
     assert "<" not in copy.split("*/}", 1)[1]
+    assert not [line for line in copy.splitlines() if line.startswith("|")]
+    assert "* **Severe**: Rules: 1, 2, 4, 18, 22, 27; 1st: 30-day ban; 2nd: Permanent." in copy
 
 
 def test_a_stale_rulebook_is_reported_or_replaced(tmp_path):
     repo = Repo(tmp_path)
-    (tmp_path / "docs").mkdir()
-    book = "# Title\n\nHosted by us.\n\n1. Rule.\n\n## Notes for admins\n\nSecret\n"
-    (tmp_path / "docs" / "RULES.md").write_text(book, encoding="utf-8")
+    (tmp_path / "docs" / "relaunch").mkdir(parents=True)
+    book = "# Title\n\nFor maintainers.\n\n## The short version\n\n1. Rule.\n"
+    (tmp_path / "docs" / "relaunch" / "rules.md").write_text(book, encoding="utf-8")
     assert "run python tools/site_links.py" in site_links.rulebook_problems(repo)[0]
     assert site_links.rulebook_problems(repo, write=True) == []
     assert site_links.rulebook_problems(repo) == []
-    assert "Secret" not in site_links.rulebook_copy(repo).read_text(encoding="utf-8")
+    copy = site_links.rulebook_copy(repo).read_text(encoding="utf-8")
+    assert "For maintainers" not in copy and "1. Rule." in copy
+
+
+def test_a_table_in_the_rulebook_becomes_a_list():
+    table = ["| Kind | Rules | 1st | 2nd |", "| --- | --- | --- | --- |", "| Minor | 8, 9 | Warning | |"]
+    assert site_links.table_as_list(table) == ["* **Minor**: Rules: 8, 9; 1st: Warning."]
+    book = "## The short version\n\nBefore.\n\n" + "\n".join(table) + "\n\n- After.\n"
+    assert site_links.rulebook_text(book).endswith("Before.\n\n* **Minor**: Rules: 8, 9; 1st: Warning.\n\n- After.\n")
 
 
 def test_every_old_pack_redirect_lands_on_the_current_file(tmp_path):

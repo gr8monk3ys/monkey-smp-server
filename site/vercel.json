@@ -8,6 +8,21 @@
       "source": "/pack/:file*",
       "destination": "/#join",
       "permanent": false
+    },
+    {
+      "source": "/guide/factions",
+      "destination": "/guide/claims",
+      "permanent": true
+    },
+    {
+      "source": "/guide/standings",
+      "destination": "/guide/week",
+      "permanent": true
+    },
+    {
+      "source": "/guide/commands/leaders",
+      "destination": "/guide/commands/players",
+      "permanent": true
     }
   ]
 }

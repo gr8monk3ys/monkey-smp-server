@@ -47,7 +47,7 @@ export function Countdown({ launchAt, stage, children }:
     // LaunchHold may change the class before React starts, so the first render's class can differ.
     <div className={running ? "launch" : held} suppressHydrationWarning>
       <p className="when">
-        <span id="launch-label">{live ? "Season I is live" : "Season I launch"}</span>
+        <span id="launch-label">{live ? "Season 1 is live" : "Season 1 launch"}</span>
         {" "}{children}
       </p>
       <p className="counter" id="counter" hidden={!running || live}>

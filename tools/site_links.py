@@ -19,8 +19,9 @@ work without JavaScript; this checks the same file from the Python side:
   - site/public/wrapped/site.css is a copy of the site's stylesheet (src/app/style.css): Season Wrapped's pages
     (tools/wrapped.py) are plain HTML that load it, since the built site's own CSS has a new name every build.
     Without --check, a stale copy is replaced instead of reported;
-  - site/src/content/guide/rulebook.mdx is the players' part of docs/RULES.md, for the guide's rulebook page. It's
-    replaced or reported the same way.
+  - site/src/content/guide/rulebook.mdx is Season 1's rulebook, docs/relaunch/rules.md, from its short version on,
+    for the guide's rulebook page (its tables as lists, since the site's MDX has no tables). It's replaced or
+    reported the same way.
 With --built DIR, the built pages are checked too: every data-link anchor goes where config.json says (a link
 whose URL is empty points at the Discord with a "coming soon" title) and every data-launch element says the
 launch as tools/season_calendar.py does ({date} the day in Pacific time, "Saturday 7 November 2026"; {pacific}
@@ -51,13 +52,13 @@ KEYS = ("ADDRESS", "DISCORD_INVITE", "CONTACT_URL", "STORE_URL", "MAP_URL", "STA
 OPTIONAL = ("MODPACK_URL", "INSTALLER_URL")
 SETTINGS = KEYS + OPTIONAL
 # Every page the build must have. The guide's are site/src/content/guide/pages.ts, one file each (cleanUrls).
-GUIDE = ("guide", "guide/factions", "guide/rules", "guide/week", "guide/standings", "guide/commands", "guide/discord",
-         *(f"guide/commands/{rank}" for rank in ("players", "leaders", "supporters", "moderators", "admins")))
+GUIDE = ("guide", "guide/hearts", "guide/claims", "guide/money", "guide/rules", "guide/week", "guide/commands",
+         "guide/discord", *(f"guide/commands/{rank}" for rank in ("players", "supporters", "moderators", "admins")))
 PAGES = ("index.html", "changes.html", "creators.html", "privacy.html", "terms.html",
          *(f"{page}.html" for page in GUIDE))
 # The page for a missing address (and Next's own copy of it): never in the sitemap.
 NOT_FOUND = ("404.html", "_not-found.html")
-RULEBOOK_END = "## Notes for admins"   # docs/RULES.md: what follows isn't shown to players
+RULEBOOK_START = "## The short version"   # docs/relaunch/rules.md: what comes before is for maintainers
 SITEMAP_LOC = re.compile(r"<loc>\s*https?://[^/<]+(/[^<]*?)\s*</loc>")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -219,17 +220,38 @@ def stylesheet_problems(repo=REPO, write=False) -> list[str]:
 
 
 def rulebook(repo=REPO) -> Path:
-    return repo.root / "docs" / "RULES.md"
+    return repo.root / "docs" / "relaunch" / "rules.md"
 
 
 def rulebook_copy(repo=REPO) -> Path:
     return site(repo) / "src" / "content" / "guide" / "rulebook.mdx"
 
 
+def table_as_list(lines: list[str]) -> list[str]:
+    """A Markdown table as a list, one item a row: "* **first cell**: header: cell; header: cell." (empty cells
+    left out). The site's MDX has no tables. The "*" starts a list of its own even next to a "-" list."""
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    head, body = rows[0], rows[2:]
+    items = []
+    for row in body:
+        rest = "; ".join(f"{name}: {cell}" for name, cell in zip(head[1:], row[1:], strict=False) if cell)
+        items.append(f"* **{row[0]}**: {rest}.")
+    return items
+
+
 def rulebook_text(book: str) -> str:
-    """What the guide's rulebook page shows of docs/RULES.md: from "Hosted by" up to the admin notes."""
-    players = book[book.index("Hosted by"):book.index(RULEBOOK_END)].rstrip()
-    return f"{{/* Copied from docs/RULES.md by tools/site_links.py: change it there. */}}\n\n{players}\n"
+    """What the guide's rulebook page shows of docs/relaunch/rules.md: everything from the short version on."""
+    lines, out, table = book[book.index(RULEBOOK_START):].rstrip().split("\n"), [], []
+    for line in [*lines, ""]:
+        if line.startswith("|"):
+            table.append(line)
+            continue
+        if table:
+            out += table_as_list(table)
+            table = []
+        out.append(line)
+    players = "\n".join(out).rstrip()
+    return f"{{/* Copied from docs/relaunch/rules.md by tools/site_links.py: change it there. */}}\n\n{players}\n"
 
 
 def rulebook_problems(repo=REPO, write=False) -> list[str]:
@@ -244,7 +266,8 @@ def rulebook_problems(repo=REPO, write=False) -> list[str]:
         copy.write_text(text, encoding="utf-8", newline="\n")
         print("updated site/src/content/guide/rulebook.mdx")
         return []
-    return ["site/src/content/guide/rulebook.mdx is not a copy of docs/RULES.md (run python tools/site_links.py)"]
+    return ["site/src/content/guide/rulebook.mdx is not a copy of docs/relaunch/rules.md "
+            "(run python tools/site_links.py)"]
 
 
 class _Page(HTMLParser):

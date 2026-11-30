@@ -1,4 +1,4 @@
-"""The first-week quest: five steps a new player can follow in their first days.
+"""The first-week quest: three steps a new player can follow in their first days.
 
     python tools/datapacks.py          regenerate it with every other generated pack (--check: only compare)
 
@@ -17,10 +17,10 @@ its own (STEPS, "score"):
   guide    rq.guide, which the Guide's right-click sets (its talk function, tools/npcs.py)
   home     a hidden advancement on vanilla's any_block_use trigger for a bed, which fires only while the step
            is open for that player (tools/challenges.py's visit advancements do the same)
-  faction  st.faction: tools/diplomacy.py's faction number, written in game by the hourly standings run
-  claim    st.claimed: 1 once the player has claimed a chunk, from the same hourly run (tools/standings.py)
-  outpost  op.visit: 1 once the player has stood in an outpost's square (tools/outposts.py)
-A step, once done, stays done: leaving a faction or giving up land later takes nothing back.
+  claim    a hidden advancement on vanilla's item_used_on_block trigger for a golden shovel, the tool that
+           marks a GriefPrevention claim's corners; it fires only while the step is open, like home
+A step, once done, stays done: giving up land later takes nothing back. Season 1 (Paper) has no factions or
+outposts, so the old faction, chunk-claim and outpost steps are gone (docs/relaunch/season-1.md).
 
 The switch: `#on rq` (1 on, 0 off; QUEST_ON is what a new world starts with). While it is off nobody new is
 signed up, no step is checked, nothing is said, and /trigger quest says it is off; turned on again, everyone
@@ -54,27 +54,21 @@ MENU, HIDE, SHOW = 1, 2, 3
 #
 # id      stable and short: it names the step's done mark (rq.done.<id>)
 # name    the menu line; about: its hover, what counts
-# score   (objective, n): the step is done once the player's score in it is n or more. For guide and home the
-#         score is the step's own (rq.guide, rq.home): the Guide and the advancement set it; for the others
-#         another pack keeps it. The second it is reached the step sets its done mark, so it stays done.
+# score   (objective, n): the step is done once the player's score in it is n or more. Each score is the step's
+#         own (rq.guide, rq.home, rq.claim): the Guide or the step's advancement sets it. The second it is
+#         reached the step sets its done mark, so it stays done.
 # The order is the order a new player meets them: spawn first, then out into the world.
 STEPS = [
     dict(id="guide", name="Talk to the Guide at spawn", score=("rq.guide", 1),
          about="Right-click the Guide, the gold name at spawn."),
     dict(id="home", name="Set your spawn at a bed", score=("rq.home", 1),
-         about="Right-click a bed: you wake up there after you die. There's no /home on this server, so "
-               "your bed is your home."),
-    dict(id="faction", name="Join or start a faction", score=("st.faction", 1),
-         about="/oparties create to start one, or ask in #smp-forum on the Discord to join one. "
-               "Counted within the hour."),
-    dict(id="claim", name="Claim a chunk", score=("st.claimed", 1),
-         about="Right-click a chunk on the world map (M), or stand in it and type /oclaims claim. "
-               "Counted within the hour."),
-    dict(id="outpost", name="Visit an outpost", score=("op.visit", 1),
-         about="Stand in one of the four outposts' squares. /trigger outposts says where they are."),
+         about="Right-click a bed: you wake up there after you die. /sethome saves a spot you can /home to."),
+    dict(id="claim", name="Claim your land", score=("rq.claim", 1),
+         about="Right-click two opposite corners with a golden shovel to claim the land between them. "
+               "/trust lets friends build there."),
 ]
 NAME_MAX = 30              # a step's name, so its menu line fits one line of chat
-OWN = {"rq.guide", "rq.home"}   # step scores this pack creates (the others are another pack's)
+OWN = {"rq.guide", "rq.home", "rq.claim"}   # step scores this pack creates
 
 
 def done_score(step: dict) -> str:
@@ -104,15 +98,29 @@ def home_advancement() -> dict:
     """Any use of a bed while the step is open for the player (signed up, not done). The bed sets the respawn
     point, which no other trigger reports; it fires once and the reward makes the step done, so a player who
     finished it never fires it again."""
-    player = {"condition": "minecraft:all_of", "terms": [
-        {"condition": "minecraft:entity_scores", "entity": "this", "scores": {STATE: {"min": ON, "max": ON}}},
-        {"condition": "minecraft:inverted", "term": {
-            "condition": "minecraft:entity_scores", "entity": "this", "scores": {"rq.home": {"min": 1}}}},
-    ]}
+    player = open_step("rq.home")
     bed = {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "#minecraft:beds"}}}
     return {"criteria": {"bed": {"trigger": "minecraft:any_block_use",
                                  "conditions": {"player": [player], "location": [bed]}}},
             "rewards": {"function": f"{NS}:quest/reward/home"}}
+
+
+def open_step(score: str) -> dict:
+    """The player condition every step advancement shares: signed up, and this step not done yet."""
+    return {"condition": "minecraft:all_of", "terms": [
+        {"condition": "minecraft:entity_scores", "entity": "this", "scores": {STATE: {"min": ON, "max": ON}}},
+        {"condition": "minecraft:inverted", "term": {
+            "condition": "minecraft:entity_scores", "entity": "this", "scores": {score: {"min": 1}}}},
+    ]}
+
+
+def claim_advancement() -> dict:
+    """A golden shovel used on a block while the step is open: GriefPrevention's claim tool, whose right-click
+    marks a claim's corner. Paper's plugin keeps no score a data pack can read, so the tool's use is the sign."""
+    shovel = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:golden_shovel"}}
+    return {"criteria": {"shovel": {"trigger": "minecraft:item_used_on_block",
+                                    "conditions": {"player": [open_step("rq.claim")], "location": [shovel]}}},
+            "rewards": {"function": f"{NS}:quest/reward/claim"}}
 
 
 def datapack_files() -> dict[str, str]:
@@ -194,6 +202,12 @@ def datapack_files() -> dict[str, str]:
         "scoreboard players set @s rq.home 1",
         f"advancement revoke @s only {NS}:quest/home",
     )
+    f[f"{ADVANCEMENT}/claim.json"] = json.dumps(claim_advancement(), indent=2)
+    f[f"{FN}/reward/claim.mcfunction"] = lines(
+        "# The golden shovel advancement fired: the step's score, picked up within a second, as for the bed.",
+        "scoreboard players set @s rq.claim 1",
+        f"advancement revoke @s only {NS}:quest/claim",
+    )
     f[f"{FN}/finish.mcfunction"] = lines(
         "# Every step done: the quest is over (rw.quest marks it).",
         f"scoreboard players set @s {STATE} {DONE}",
@@ -256,6 +270,7 @@ def datapack_files() -> dict[str, str]:
         "# The quest done only in Season I: a later season's world carries what players earned before.",
         f"execute if score #season rw.day matches 1 run scoreboard players reset * {REWARD}",
         f"advancement revoke @a only {NS}:quest/home",
+        f"advancement revoke @a only {NS}:quest/claim",
     )
     f[f"{FN}/on.mcfunction"] = lines(
         "# Staff: the quest on. Players carry on where they were; anyone first seen while it was off signs up now",

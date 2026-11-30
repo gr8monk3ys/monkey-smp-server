@@ -6,9 +6,7 @@ execute unless score @s rq.state matches 1.. run return run tellraw @s {"text":"
 function monkey:quest/count
 function monkey:quest/line/guide
 function monkey:quest/line/home
-function monkey:quest/line/faction
 function monkey:quest/line/claim
-function monkey:quest/line/outpost
 execute if score @s rq.state matches 2 run return run tellraw @s [" ",{"text":"Done: every step, in your first days.","color":"green"}]
 execute if score @s rq.state matches 3 run return run tellraw @s [" ",{"text":"Hidden: no reminders. ","color":"gray"},{"text":"[Show it again]","color":"aqua","click_event":{"action":"run_command","command":"/trigger quest set 3"}}]
-tellraw @s [" ",{"score":{"name":"@s","objective":"rq"},"color":"white"},{"text":"/5 done  ","color":"gray"},{"text":"[Hide]","color":"gray","click_event":{"action":"run_command","command":"/trigger quest set 2"}}]
+tellraw @s [" ",{"score":{"name":"@s","objective":"rq"},"color":"white"},{"text":"/3 done  ","color":"gray"},{"text":"[Hide]","color":"gray","click_event":{"action":"run_command","command":"/trigger quest set 2"}}]

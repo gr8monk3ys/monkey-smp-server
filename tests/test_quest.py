@@ -4,9 +4,7 @@ import re
 import challenges
 import datapacks
 import npcs
-import outposts
 import quest
-import standings
 import wardrobe
 from repo import REPO
 
@@ -30,7 +28,7 @@ def body(text: str) -> list[str]:
 
 def test_the_steps_are_well_formed():
     ids = [s["id"] for s in quest.STEPS]
-    assert len(ids) == len(set(ids)) == 5
+    assert len(ids) == len(set(ids)) == 3
     for s in quest.STEPS:
         assert re.fullmatch(r"[a-z]+", s["id"]), s["id"]
         assert 0 < len(s["name"]) <= quest.NAME_MAX, s["name"]
@@ -46,17 +44,12 @@ def test_every_step_reads_a_score_a_pack_creates():
         assert quest.done_score(s) in created, s["id"]
 
 
-def test_the_shared_steps_come_from_the_packs_that_keep_them():
-    standings_load = standings.datapack_files()["data/monkey/function/standings/load.mcfunction"]
-    assert f"scoreboard objectives add {standings.CLAIMED} dummy" in standings_load
-    out = outposts.datapack_files()
-    for i in range(1, outposts.COUNT + 1):
-        near = out[f"data/monkey/function/outposts/o/{i}/near.mcfunction"]
-        assert f"$scoreboard players set {outposts.zone(False)} {outposts.VISIT} 1" in near
-    # Test play's visits go at the launch, with the rest of the outposts' scores.
-    assert outposts.VISIT in out["data/monkey/function/outposts/launch.mcfunction"]
-    assert {s["score"][0] for s in quest.STEPS} == {"rq.guide", "rq.home", "st.faction", standings.CLAIMED,
-                                                     outposts.VISIT}
+def test_every_step_is_counted_by_this_pack():
+    """Season 1 (Paper) has no factions, standings or outposts: every step's score is the quest's own."""
+    assert {s["score"][0] for s in quest.STEPS} == quest.OWN == {"rq.guide", "rq.home", "rq.claim"}
+    text = "\n".join(s["name"] + " " + s["about"] for s in quest.STEPS)
+    for gone in ("faction", "outpost", "/oparties", "/oclaims", "no /home"):
+        assert gone not in text, gone
 
 
 def test_the_guide_sets_its_step_and_opens_the_quest():
@@ -79,6 +72,22 @@ def test_the_bed_step_is_an_advancement_open_only_while_the_step_is():
     assert adv["rewards"]["function"] == "monkey:quest/reward/home"
     reward = fn("reward/home")
     assert "scoreboard players set @s rq.home 1" in reward and "advancement revoke @s only monkey:quest/home" in reward
+
+
+def test_the_claim_step_is_a_golden_shovel_advancement_open_only_while_the_step_is():
+    adv = json.loads(pack()["data/monkey/advancement/quest/claim.json"])
+    crit = adv["criteria"]["shovel"]
+    assert crit["trigger"] == "minecraft:item_used_on_block"
+    [player] = crit["conditions"]["player"]
+    assert {"min": quest.ON, "max": quest.ON} in [t.get("scores", {}).get(quest.STATE) for t in player["terms"]]
+    assert {"rq.claim": {"min": 1}} in [t.get("term", {}).get("scores") for t in player["terms"]]
+    [tool] = crit["conditions"]["location"]
+    assert tool == {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:golden_shovel"}}
+    assert adv["rewards"]["function"] == "monkey:quest/reward/claim"
+    reward = fn("reward/claim")
+    assert "scoreboard players set @s rq.claim 1" in reward
+    assert "advancement revoke @s only monkey:quest/claim" in reward
+    assert "advancement revoke @a only monkey:quest/claim" in fn("launch")
 
 
 # ---------------------------------------------------------------- the wiring

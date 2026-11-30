@@ -1,7 +1,7 @@
 {
   "name": "Monkey SMP",
   "version": "3.6.0",
-  "minecraft": "26.3",
+  "minecraft": "26.2",
   "java": {
     "vendor": "Eclipse Temurin JRE",
     "version": "jdk-25.0.4.1+1",
@@ -50,12 +50,12 @@
   },
   "server": {
     "type": "paper",
-    "build": 262,
-    "file": "paper-26.3-262.jar",
-    "url": "https://fill-data.papermc.io/v1/objects/b2d24a0abe99f481b35504b119e35ac721013f59d9c670aa9a4d05814a81617b/paper-26.3-262.jar",
-    "size": 55307360,
+    "build": 135,
+    "file": "paper-26.2-135.jar",
+    "url": "https://fill-data.papermc.io/v1/objects/ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1/paper-26.2-135.jar",
+    "size": 64525370,
     "hashes": {
-      "sha256": "b2d24a0abe99f481b35504b119e35ac721013f59d9c670aa9a4d05814a81617b"
+      "sha256": "ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1"
     }
   },
   "world": {
@@ -100,6 +100,18 @@
       }
     },
     {
+      "slug": "coreprotect",
+      "project_id": "Lu3KuzdV",
+      "version": "24.1",
+      "version_id": "3sehX6Sg",
+      "file": "CoreProtect-CE-24.1.jar",
+      "url": "https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar",
+      "size": 1113283,
+      "hashes": {
+        "sha512": "76aad727528ddb990bbee5069f8ef3fcd018ae0bcdea89b965be2485e828633eb068672e841be64e550c8474f901a24d8c15c7bd44c2bd6c96244e1e58de0c95"
+      }
+    },
+    {
       "slug": "deluxetags",
       "project_id": "wtpLgugo",
       "version": "1.10.0",
@@ -136,6 +148,30 @@
       }
     },
     {
+      "slug": "essentialsx",
+      "project_id": "hXiIvTyT",
+      "version": "2.22.0",
+      "version_id": "nY6VN1XH",
+      "file": "EssentialsX-2.22.0.jar",
+      "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/nY6VN1XH/EssentialsX-2.22.0.jar",
+      "size": 4861125,
+      "hashes": {
+        "sha512": "472ecf71924801723643ca6e1f9931297de5aa0874a544f8a719e2e2f7c81af81ef7bcbd38b6e43f0260a9dae6abe42c97907e70e2430e326ff8cff12ebd61cf"
+      }
+    },
+    {
+      "slug": "essentialsx-spawn",
+      "project_id": "sYpvDxGJ",
+      "version": "2.22.0",
+      "version_id": "lc5JHiNJ",
+      "file": "EssentialsXSpawn-2.22.0.jar",
+      "url": "https://cdn.modrinth.com/data/sYpvDxGJ/versions/lc5JHiNJ/EssentialsXSpawn-2.22.0.jar",
+      "size": 18661,
+      "hashes": {
+        "sha512": "7097478ec02bc46e1dce326520e7dd0cf38bcce0f7810c1c89cfcc2fef8a88a7dc27c5a946d1256abad589185c5015c615e2cb4eab181ea7362428fac581b964"
+      }
+    },
+    {
       "slug": "fancynpcs",
       "project_id": "EeyAn23L",
       "version": "2.12.1",
@@ -162,25 +198,25 @@
     {
       "slug": "geyser",
       "project_id": "wKkoqHrH",
-      "version": "2.12.1-b1308",
-      "version_id": "6RylzHsa",
+      "version": "2.11.3-b1254",
+      "version_id": "PTtZDeXf",
       "file": "Geyser-Spigot.jar",
-      "url": "https://cdn.modrinth.com/data/wKkoqHrH/versions/6RylzHsa/Geyser-Spigot.jar",
-      "size": 52219447,
+      "url": "https://cdn.modrinth.com/data/wKkoqHrH/versions/PTtZDeXf/Geyser-Spigot.jar",
+      "size": 49981143,
       "hashes": {
-        "sha512": "bdf11adee1942583c1069ab97fd3175032755ffa52bd4826a7d51f43b680a6c243301125e1e02b3f7ed3d1530012108be8fdf21638538defb4e70ec344441d8f"
+        "sha512": "ee134e1b7378c76abda4b409cfc547192971c5abc7832109e7a6ff7cce40e1c92ecd3e9215c7759736eadfb47a652f7189d1b6af270d62fba327c2075b1c6c25"
       }
     },
     {
       "slug": "griefprevention",
       "project_id": "O4o4mKaq",
-      "version": "16.18.8",
-      "version_id": "MtwPHMAS",
+      "version": "16.18.7",
+      "version_id": "dGfCZHqk",
       "file": "GriefPrevention.jar",
-      "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/MtwPHMAS/GriefPrevention.jar",
-      "size": 384582,
+      "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/dGfCZHqk/GriefPrevention.jar",
+      "size": 380232,
       "hashes": {
-        "sha512": "248edc681e94fe333aa4262b4e8858e9e8f79e7e4872a76348ff6df213cc56e6069eea9916c5c4e6476b1513575f0d45db76c91526f5dc032e02b8806341b9e9"
+        "sha512": "c9bc692253ba3860327e5c38767ce3dc66c798264fe650a08b4ae888337ff75bc16e9bd1db7b39a514a275bf2cc2a3f1f8cd95cf080b89ae42a0f684fc2bfc66"
       }
     },
     {
@@ -205,6 +241,18 @@
       "size": 1555504,
       "hashes": {
         "sha512": "89c5986faf16b1fe4a5fb85c20c5af4533d86974fed6762a369502627c0070129735e1a286e11ec59bd73b6651bae9a4fc6ba1cb559fe6c63c7ce6af219d41c8"
+      }
+    },
+    {
+      "slug": "lpc-chat",
+      "project_id": "LOlAU5yB",
+      "version": "4.4.0",
+      "version_id": "ujzZ1xJ4",
+      "file": "LPC-4.4.0.jar",
+      "url": "https://cdn.modrinth.com/data/LOlAU5yB/versions/ujzZ1xJ4/LPC-4.4.0.jar",
+      "size": 776625,
+      "hashes": {
+        "sha512": "4631e38de169c83670c1e5666e3977b5393a529401627f739d810f35442ae56a5ba99c88cc2ae3a225d672f200d8fa21425a6fceb201954256780c2ab74abd13"
       }
     },
     {
@@ -241,6 +289,30 @@
       "size": 1221890,
       "hashes": {
         "sha512": "6c8300c37976131871ab1b9aa9a4de7c13849a5e64f2b98b598483d473faa61f8f989779754be75bcc814f410a5a1d00b42cdadd74557bef3c41e0c5dbe40f7e"
+      }
+    },
+    {
+      "slug": "tebex",
+      "project_id": "nRA0jiJt",
+      "version": "2.4.6",
+      "version_id": "DAdf16O2",
+      "file": "tebex-folia-2.4.6-0096441.jar",
+      "url": "https://cdn.modrinth.com/data/nRA0jiJt/versions/DAdf16O2/tebex-folia-2.4.6-0096441.jar",
+      "size": 3673675,
+      "hashes": {
+        "sha512": "67ecbf524749e106ec508e648b3cbe55cd48a1c6d82e87b781a677917fb4353c40fee24625b3bcb33d153d2603bc3710e775ac84a2af090bf492868ebeee57e9"
+      }
+    },
+    {
+      "slug": "ultracosmetics",
+      "project_id": "GLJ7ZGMW",
+      "version": "3.16-RELEASE",
+      "version_id": "G1eCU6gD",
+      "file": "UltraCosmetics-3.16-RELEASE.jar",
+      "url": "https://cdn.modrinth.com/data/GLJ7ZGMW/versions/G1eCU6gD/UltraCosmetics-3.16-RELEASE.jar",
+      "size": 5199227,
+      "hashes": {
+        "sha512": "f2898d1390beebee936883cea76e55c377e14dfbfdfd266d480bdbfe3304b05584208d5165fbdb75bee5189815d69d4d986fb8eafea9b62a73bb2c31228f1a39"
       }
     },
     {
@@ -294,13 +366,13 @@
     {
       "slug": "worldguard",
       "project_id": "DKY9btbd",
-      "version": "7.0.21",
-      "version_id": "fiHLM6oY",
-      "file": "worldguard-bukkit-7.0.21.jar",
-      "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/fiHLM6oY/worldguard-bukkit-7.0.21.jar",
-      "size": 1200393,
+      "version": "7.0.19",
+      "version_id": "TtfwTyi6",
+      "file": "worldguard-bukkit-7.0.19.jar",
+      "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/TtfwTyi6/worldguard-bukkit-7.0.19.jar",
+      "size": 1199021,
       "hashes": {
-        "sha512": "4253b97627f93ea007d91e977c15f5f4a3219865589083fa3b523d8b15a2cfe26d71076c8eb98c0122e7fde618ad3fc44cb986dbd40a222f09678b91a98245c2"
+        "sha512": "e9ad7ad53c93a07a7d5c3af3d844a677abbe894de4d7ff69fc03397daae5e8532217d57de23a3cddbe0d94ae81ee7acde6c78384b9596aa1eb3001bb37087d41"
       }
     }
   ],

@@ -5,7 +5,6 @@ import subprocess
 import sys
 
 import pytest
-import status
 
 import season_calendar
 import season_ics
@@ -128,26 +127,26 @@ def test_the_file_parses_and_has_the_required_properties():
 
 def test_uids_are_unique_stable_and_do_not_depend_on_the_time():
     uids = [e["UID"] for e in parse(COMMITTED)[1]]
-    assert len(uids) == len(set(uids)) == 23
-    assert all(re.fullmatch(r"season-1-week-\d\d-(launch|event|finale|close)@monkeysmp\.lscaturchio\.xyz", u)
+    assert len(uids) == len(set(uids)) == 9
+    assert all(re.fullmatch(r"season-1-week-\d\d-(launch|event|finale)@monkeysmp\.lscaturchio\.xyz", u)
                for u in uids)
     # A season a week later (every moment moves) keeps every UID, so a phone updates its events, not adds copies.
-    later = season_calendar.Season(season_calendar.SEASON.launch + dt.timedelta(weeks=1))
+    later = season_calendar.Season(season_calendar.RELAUNCH.launch + dt.timedelta(weeks=1))
     assert [e.uid for e in season_ics.events(later)] == [e.uid for e in season_ics.events()]
     assert [e.start for e in season_ics.events(later)] != [e.start for e in season_ics.events()]
 
 
 def test_dtstamp_comes_from_the_data_not_the_clock():
     _, events = parse(COMMITTED)
-    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261104T000000Z"}
-    assert season_ics.PUBLISHED < season_calendar.LAUNCH
+    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261130T230000Z"}
+    assert season_calendar.RELAUNCH.launch > season_ics.PUBLISHED
     assert "datetime.now" not in (REPO.root / "tools" / "season_ics.py").read_text(encoding="utf-8")
     assert season_ics.render() == season_ics.render()
 
 
 # The events as of the last SEQUENCE bump. When this fails: bump SEQUENCE and PUBLISHED in tools/season_ics.py, rerun
 # it, then copy the digest and the new values here.
-EVENTS_AS_PUBLISHED = ("ffd9f8d0daa24804dba65cc0d6e0715f9b4f7bbea453cbece44ab8df2217d02d", 0, "20261104T000000Z")
+EVENTS_AS_PUBLISHED = ("914b4a77c20966a2d20a39f09866f4346b22aaf7c4c4e7a1ce806a2ceb257a7d", 2, "20261130T230000Z")
 
 
 def test_changed_events_come_with_a_new_sequence_so_phones_take_them():
@@ -160,7 +159,7 @@ def test_changed_events_come_with_a_new_sequence_so_phones_take_them():
 def test_events_are_in_time_order_and_nothing_is_before_the_launch():
     starts = [instant(e["DTSTART"]) for e in parse(COMMITTED)[1]]
     assert starts == sorted(starts)
-    assert starts[0] == season_calendar.LAUNCH
+    assert starts[0] == season_calendar.RELAUNCH.launch
 
 
 def test_text_is_escaped():
@@ -194,52 +193,51 @@ def test_folded_lines_read_back_whole():
 # ---------------------------------------------------------------- what is in it
 
 
-def test_it_matches_the_statuss_dates():
-    # The same moments status.dates() gives for the season, in the same order: one for the launch, one a Saturday
-    # (the finale included) and one a Sunday close for every week.
-    expected = [when for when, _, _ in status.dates()]
-    got = [instant(e["DTSTART"]) for e in parse(COMMITTED)[1]]
-    assert got == sorted(expected)
+def test_it_matches_the_season_calendar():
+    # The launch, then each Saturday of Season 1 at 6 PM Pacific that has an event: every week up to the closing
+    # week (the doc's week 9, the tools' week 8), which has no moment of its own, then the finale.
+    season = season_calendar.RELAUNCH
+    weeks = [week for week, _, _ in season_ics.SCHEDULE]
+    assert weeks == [0, 1, 2, 3, 4, 5, 6, 7, season_calendar.RELAUNCH_FINALE_WEEK]
+    expected = [season.launch] + [dt.datetime.combine(season.saturday(w), dt.time(18), season_calendar.PACIFIC)
+                                  for w in weeks[1:]]
+    assert [instant(e["DTSTART"]) for e in parse(COMMITTED)[1]] == expected
+    assert pacific(expected[-1]).date() == season_calendar.RELAUNCH_FINALE
 
 
 def test_the_times_are_the_pacific_ones_the_site_gives():
-    by_kind: dict[str, list[dt.datetime]] = {"launch": [], "event": [], "finale": [], "close": []}
+    by_kind: dict[str, list[dt.datetime]] = {"launch": [], "event": [], "finale": []}
     for e in parse(COMMITTED)[1]:
         by_kind[e["UID"].split("-")[4].split("@")[0]].append(pacific(instant(e["DTSTART"])))
     assert [(w.weekday(), w.hour, w.minute) for w in by_kind["launch"]] == [(5, 17, 0)]
     assert {(w.weekday(), w.hour, w.minute) for w in by_kind["event"] + by_kind["finale"]} == {(5, 18, 0)}
-    assert {(w.weekday(), w.hour, w.minute) for w in by_kind["close"]} == {(6, 19, 0)}
-    assert len(by_kind["event"]) == 10 and len(by_kind["finale"]) == 1 and len(by_kind["close"]) == 11
-    assert by_kind["launch"][0].date() == dt.date(2026, 11, 7)
-    assert by_kind["finale"][0].date() == dt.date(2027, 1, 23)
+    assert len(by_kind["event"]) == 7 and len(by_kind["finale"]) == 1
+    assert by_kind["launch"][0].date() == dt.date(2027, 1, 30)
+    assert by_kind["finale"][0].date() == dt.date(2027, 4, 3)
 
 
-def test_the_site_says_every_time_and_date_the_file_gives():
-    guide = (SITE / "src" / "content" / "guide" / "week.ts").read_text(encoding="utf-8")
-    assert 'at: "6 PM", text: `The week\'s event:' in guide
-    assert 'at: "7 PM", text: "The week\'s faction standings close' in guide
-    changes = (SITE / "src" / "content" / "changes.mdx").read_text(encoding="utf-8")
-    assert "the finale is on 23 January" in changes
-    assert "Season I opens on Saturday 7 November at 5 PM Pacific" in changes
+def test_the_site_says_every_event_and_time_the_file_gives():
+    guide = SITE / "src" / "content" / "guide"
+    week = (guide / "week.ts").read_text(encoding="utf-8")
+    assert 'at: "6 PM", text: "The week\'s event:' in week
+    notes = (guide / "week-notes.mdx").read_text(encoding="utf-8")
+    assert "starts at 6 PM Pacific" in notes and "**Launch, at 5 PM.**" in notes
+    for name in ("King of the Hill", "The border opens** to 8,000", "Revival Night", "Dragon Night", "Base of the Week",
+                 "The border opens** to 10,000", "Revival Night II", "King of the Hill II", "A guarded chest",
+                 "The finale"):
+        assert name in notes, name
+    # The launch time itself is config.json's (the site spells it out from LAUNCH_AT): the same moment.
+    config = (SITE / "config.json").read_text(encoding="utf-8")
+    assert f'"LAUNCH_AT": "{season_calendar.RELAUNCH.launch.strftime("%Y-%m-%dT%H:%M:%SZ")}"' in config
 
 
-def test_only_what_the_site_names_is_named():
-    props, events = parse(COMMITTED)
-    text = " ".join(unescape(e["SUMMARY"] + " " + e["DESCRIPTION"]) for e in events)
-    held_back = [what for _, what, _ in status.SCHEDULE if what not in season_ics.ANNOUNCED]
-    assert held_back   # the schedule has names to hold back
-    assert not [what for what in held_back if what.lower() in text.lower()], "a name the site doesn't give yet"
-    assert "Dragon" not in text and "Netherite" not in text and "Midwinter" not in text
-    summaries = [unescape(e["SUMMARY"]) for e in events]
-    assert summaries.count("Monkey SMP: Season I opens") == 1
-    assert summaries.count("Monkey SMP: Season I finale") == 1
-    assert summaries.count("Monkey SMP: Saturday event") == 10
-    assert summaries.count("Monkey SMP: weekly standings close") == 11
-
-
-def test_the_announced_names_are_in_the_schedule():
-    assert set(season_ics.ANNOUNCED) <= {what for _, what, _ in status.SCHEDULE}
-    assert status.SCHEDULE[0][1] == "Season I opens" and status.SCHEDULE[-1][1] == "The finale"
+def test_every_summary_is_a_name_the_site_gives():
+    summaries = [unescape(e["SUMMARY"]) for e in parse(COMMITTED)[1]]
+    assert summaries.count("Monkey SMP: Season 1 opens") == 1
+    assert summaries.count("Monkey SMP: Season 1 finale") == 1
+    assert summaries == [f"Monkey SMP: {title}" for _, title, _ in season_ics.SCHEDULE]
+    text = unfold(COMMITTED)
+    assert not [line for line in text if "standings" in line.lower() or "Season I " in line]
 
 
 def test_the_address_and_site_are_the_sites_own():
@@ -254,11 +252,10 @@ def test_the_address_and_site_are_the_sites_own():
 
 
 def test_six_pm_pacific_stays_six_pm_across_a_daylight_saving_change():
-    # Season II (proposed) runs over 14 March 2027, when the clocks go forward: the UTC instants move an hour, the
-    # Pacific times don't. (Season I is all standard time.)
-    season = season_calendar.SEASON_II
-    mine = [e for e in season_ics.events(season, 2) if "-event@" in e.uid or "-finale@" in e.uid]
-    assert len(mine) == 11
+    # Season 1 runs over 14 March 2027, when the clocks go forward: the UTC instants move an hour, the Pacific times
+    # don't.
+    mine = [e for e in season_ics.events() if "-event@" in e.uid or "-finale@" in e.uid]
+    assert len(mine) == 8
     offsets = {e.start.astimezone(season_calendar.PACIFIC).utcoffset() for e in mine}
     assert offsets == {dt.timedelta(hours=-8), dt.timedelta(hours=-7)}   # the change really falls inside
     for e in mine:
@@ -266,10 +263,8 @@ def test_six_pm_pacific_stays_six_pm_across_a_daylight_saving_change():
         assert (local.weekday(), local.hour, local.minute) == (5, 18, 0), e.uid
     utc_hours = {instant(season_ics.utc(e.start)).hour for e in mine}
     assert utc_hours == {1, 2}
-    closes = [e for e in season_ics.events(season, 2) if e.uid.endswith("-close@monkeysmp.lscaturchio.xyz")]
-    assert {(pacific(e.start).weekday(), pacific(e.start).hour) for e in closes} == {(6, 19)}
     # The UIDs say which season.
-    assert all(e.uid.startswith("season-2-") for e in season_ics.events(season, 2))
+    assert all(e.uid.startswith("season-2-") for e in season_ics.events(season_calendar.RELAUNCH, 2))
 
 
 def test_the_utc_text_of_an_instant():

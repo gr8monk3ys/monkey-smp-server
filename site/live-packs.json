@@ -18,7 +18,7 @@
     "monkey-outposts": "off",
     "monkey-rules": "on",
     "monkey-sieges": "off",
-    "monkey-standings": "on",
+    "monkey-standings": "off",
     "monkey-wardrobe": "off"
   }
 }

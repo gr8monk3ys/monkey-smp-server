@@ -14,10 +14,10 @@ export type Config = {
   MAP_URL: string;
   /** The server's status file (tools/status.py), served beside the live map. Empty: the site shows no status. */
   STATUS_URL: string;
-  /** The weekly standings file (tools/standings.py's public copy), served beside status.json. Empty: the page
-   * shows no standings. */
+  /** Season I's weekly standings file (tools/standings.py's public copy). Season 1 has no factions, and no page
+   * reads it any more. */
   STANDINGS_URL: string;
-  /** Season I's calendar file (tools/season_ics.py), served from public/. */
+  /** Season 1's calendar file (tools/season_ics.py), served from public/. */
   CALENDAR_URL: string;
   /** When the season opens: ISO 8601 with its offset. */
   LAUNCH_AT: string;
@@ -40,19 +40,6 @@ export function target(key: LinkKey): { href: string; title?: string } {
   if (key !== "DISCORD_INVITE" && config.DISCORD_INVITE) return { href: config.DISCORD_INVITE, title: SOON };
   return { href: "#" };
 }
-
-/** Where the checksum list for a download is: SHA256SUMS.txt beside the first of `urls` that is a file of the
- * site's own ("pack/a.mrpack" gives "/pack/SHA256SUMS.txt"), or "" when every one is a link elsewhere.
- * tools/site_links.py checks that the list is there and matches the files. */
-export function checksumsBeside(urls: string[]): string {
-  const own = urls.find((url) => url && !url.startsWith("//") && !/^[a-z][a-z0-9+.-]*:/i.test(url));
-  if (own === undefined) return "";
-  const folder = (own.split(/[?#]/)[0] ?? "").replace(/^\/+/, "").split("/").slice(0, -1);
-  return ["", ...folder, "SHA256SUMS.txt"].join("/");
-}
-
-/** The checksum list for the pack and the installer, "" when neither is served from the site. */
-export const checksumsUrl = checksumsBeside([config.MODPACK_URL, config.INSTALLER_URL]);
 
 /** The season's phase when the site is built, for what the status block shows before its script runs (and
  * without JavaScript): before the launch, or after it. */

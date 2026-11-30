@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Guide",
+    "color": "gold"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "The short rules:\n- Play fair: no cheats, x-ray, dupes or exploits.\n- Claimed land can't be griefed or looted. Unclaimed land can.\n- PvP is on everywhere except spawn and the market.\n- One account per person. No kill trading.\n- Be decent in chat. Keep it all-ages.\n- Never buy or sell anything from the server for real money."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "The full rulebook is on the website: monkeysmp.lscaturchio.xyz/guide/rules"
+    }
+  ],
+  "columns": 2,
+  "actions": [
+    {
+      "label": "Discord and links",
+      "width": 150,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "monkey:links"
+      }
+    },
+    {
+      "label": "Back",
+      "width": 150,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "monkey:npcs/guide"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.done"
+    },
+    "width": 150
+  }
+}

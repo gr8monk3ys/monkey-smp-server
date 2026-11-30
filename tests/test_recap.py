@@ -257,7 +257,7 @@ def test_a_broken_section_is_left_out(monkeypatch):
 def test_next_saturday_after_the_last_week():
     end = dt.datetime.combine(season_calendar.saturday(12) + dt.timedelta(days=1), dt.time(19), PACIFIC)
     week = recap.Week([], standings.World([], {}, {}, {}), {}, None, end)
-    assert recap.next_saturday(week) == ["**Next:** Season II is planned for Saturday 6 February."]
+    assert recap.next_saturday(week) == ["**Next:** Season II is planned for Saturday 30 January."]
 
 
 def test_ordinals_and_lists():

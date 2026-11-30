@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Town Crier",
+    "color": "yellow"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "This week: the border opens to 10,000 blocks, and the Edgewalker rises at the new edge, Saturday 6 March, 6 PM Pacific (9 PM Eastern)."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Next week: Revival Night II, then King of the Hill II, Saturday 13 March."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Every event is in the Discord's events list: press Interested there for a reminder. New challenges every Monday."
+    }
+  ],
+  "columns": 1,
+  "actions": [
+    {
+      "label": "This week's challenges",
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger challenges"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.done"
+    },
+    "width": 150
+  }
+}

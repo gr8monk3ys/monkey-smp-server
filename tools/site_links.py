@@ -9,18 +9,19 @@ config.json is the one place the site's links, the server address and the launch
 site/README.md) reads it when it is built and writes every link and the launch time into its pages, so they
 work without JavaScript; this checks the same file from the Python side:
   - every key is there and is a string, and nothing else is (a misspelt key would otherwise go unnoticed);
+    MODPACK_URL and INSTALLER_URL may be left out: the client pack and the player installer went with the
+    relaunch (players join with a plain client), and nothing in the repo builds them any more;
   - LAUNCH_AT is an ISO 8601 time with its offset ("2026-11-08T01:00:00Z");
-  - when the modpack is served from the site itself (site/public/pack/), that file is there and is the pack of
-    the version the manifest pins (or a site-only rebuild of it, "<version>-<label>", tools/build.py
-    --site-build), since a player with another version's pack can't join;
+  - when MODPACK_URL names a file of the site's own (site/public/pack/), that file is there;
   - the pack and the installer, when the site serves them itself, have a SHA256SUMS.txt beside them that lists
     exactly the files in that folder, each with the hash it has now (tools/checksums.py): the front page tells
     players to check a download against it. Without --check, a missing or stale list is written again;
   - site/public/wrapped/site.css is a copy of the site's stylesheet (src/app/style.css): Season Wrapped's pages
     (tools/wrapped.py) are plain HTML that load it, since the built site's own CSS has a new name every build.
     Without --check, a stale copy is replaced instead of reported;
-  - site/src/content/guide/rulebook.mdx is the players' part of docs/RULES.md, for the guide's rulebook page. It's
-    replaced or reported the same way.
+  - site/src/content/guide/rulebook.mdx is Season 1's rulebook, docs/relaunch/rules.md, from its short version on,
+    for the guide's rulebook page (its tables as lists, since the site's MDX has no tables). It's replaced or
+    reported the same way.
 With --built DIR, the built pages are checked too: every data-link anchor goes where config.json says (a link
 whose URL is empty points at the Discord with a "coming soon" title) and every data-launch element says the
 launch as tools/season_calendar.py does ({date} the day in Pacific time, "Saturday 7 November 2026"; {pacific}
@@ -36,7 +37,6 @@ import datetime as dt
 import json
 import re
 import sys
-import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -46,16 +46,19 @@ import season_calendar
 from repo import REPO
 
 SOON = "Coming soon: ask in the Discord"
-KEYS = ("ADDRESS", "DISCORD_INVITE", "CONTACT_URL", "STORE_URL", "MODPACK_URL", "INSTALLER_URL", "MAP_URL",
-        "STATUS_URL", "STANDINGS_URL", "CALENDAR_URL", "LAUNCH_AT")
+KEYS = ("ADDRESS", "DISCORD_INVITE", "CONTACT_URL", "STORE_URL", "MAP_URL", "STATUS_URL", "STANDINGS_URL",
+        "CALENDAR_URL", "LAUNCH_AT")
+# Settings config.json may still have but needn't: the old client pack's and player installer's downloads.
+OPTIONAL = ("MODPACK_URL", "INSTALLER_URL")
+SETTINGS = KEYS + OPTIONAL
 # Every page the build must have. The guide's are site/src/content/guide/pages.ts, one file each (cleanUrls).
-GUIDE = ("guide", "guide/factions", "guide/rules", "guide/week", "guide/standings", "guide/commands", "guide/discord",
-         *(f"guide/commands/{rank}" for rank in ("players", "leaders", "supporters", "moderators", "admins")))
+GUIDE = ("guide", "guide/hearts", "guide/claims", "guide/money", "guide/rules", "guide/week", "guide/commands",
+         "guide/discord", *(f"guide/commands/{rank}" for rank in ("players", "supporters", "moderators", "admins")))
 PAGES = ("index.html", "changes.html", "creators.html", "privacy.html", "terms.html",
          *(f"{page}.html" for page in GUIDE))
 # The page for a missing address (and Next's own copy of it): never in the sitemap.
 NOT_FOUND = ("404.html", "_not-found.html")
-RULEBOOK_END = "## Notes for admins"   # docs/RULES.md: what follows isn't shown to players
+RULEBOOK_START = "## The short version"   # docs/relaunch/rules.md: what comes before is for maintainers
 SITEMAP_LOC = re.compile(r"<loc>\s*https?://[^/<]+(/[^<]*?)\s*</loc>")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -107,9 +110,9 @@ def launch_words(when: dt.datetime) -> dict[str, str]:
 
 def config_problems(links: dict) -> list[str]:
     errors = [f"config.json: {key} is missing" for key in KEYS if key not in links]
-    errors += [f"config.json: {key} is not a setting the site has (the settings: {', '.join(KEYS)})"
-               for key in links if key not in KEYS]
-    errors += [f"config.json: {key} should be a string" for key in KEYS
+    errors += [f"config.json: {key} is not a setting the site has (the settings: {', '.join(SETTINGS)})"
+               for key in links if key not in SETTINGS]
+    errors += [f"config.json: {key} should be a string" for key in SETTINGS
                if key in links and not isinstance(links[key], str)]
     if isinstance(links.get("LAUNCH_AT"), str):
         try:
@@ -127,13 +130,6 @@ def pack_problems(links: dict[str, str], repo=REPO) -> list[str]:
     path = site(repo) / "public" / url.lstrip("/")
     if not path.is_file():
         return [f"site: MODPACK_URL is {url}, but site/public/{url.lstrip('/')} doesn't exist"]
-    served = json.loads(zipfile.ZipFile(path).read("modrinth.index.json"))["versionId"]
-    pinned = repo.load_manifest()["version"]
-    # A site-only rebuild of the pinned version (tools/build.py --site-build LABEL) is "<pinned>-LABEL".
-    if served != pinned and not re.fullmatch(re.escape(pinned) + r"-[a-z0-9]{1,20}", served):
-        return [f"site: site/public/{url.lstrip('/')} is the {served} client pack, but the manifest is {pinned}: "
-                f"copy MonkeySMP-Client-{pinned}.mrpack and MonkeySMP-Player-{pinned}.zip into site/public/pack/ "
-                "and point MODPACK_URL and INSTALLER_URL in site/config.json at them (docs/MAINTAINING.md, Releasing)"]
     return []
 
 
@@ -224,17 +220,38 @@ def stylesheet_problems(repo=REPO, write=False) -> list[str]:
 
 
 def rulebook(repo=REPO) -> Path:
-    return repo.root / "docs" / "RULES.md"
+    return repo.root / "docs" / "relaunch" / "rules.md"
 
 
 def rulebook_copy(repo=REPO) -> Path:
     return site(repo) / "src" / "content" / "guide" / "rulebook.mdx"
 
 
+def table_as_list(lines: list[str]) -> list[str]:
+    """A Markdown table as a list, one item a row: "* **first cell**: header: cell; header: cell." (empty cells
+    left out). The site's MDX has no tables. The "*" starts a list of its own even next to a "-" list."""
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    head, body = rows[0], rows[2:]
+    items = []
+    for row in body:
+        rest = "; ".join(f"{name}: {cell}" for name, cell in zip(head[1:], row[1:], strict=False) if cell)
+        items.append(f"* **{row[0]}**: {rest}.")
+    return items
+
+
 def rulebook_text(book: str) -> str:
-    """What the guide's rulebook page shows of docs/RULES.md: from "Hosted by" up to the admin notes."""
-    players = book[book.index("Hosted by"):book.index(RULEBOOK_END)].rstrip()
-    return f"{{/* Copied from docs/RULES.md by tools/site_links.py: change it there. */}}\n\n{players}\n"
+    """What the guide's rulebook page shows of docs/relaunch/rules.md: everything from the short version on."""
+    lines, out, table = book[book.index(RULEBOOK_START):].rstrip().split("\n"), [], []
+    for line in [*lines, ""]:
+        if line.startswith("|"):
+            table.append(line)
+            continue
+        if table:
+            out += table_as_list(table)
+            table = []
+        out.append(line)
+    players = "\n".join(out).rstrip()
+    return f"{{/* Copied from docs/relaunch/rules.md by tools/site_links.py: change it there. */}}\n\n{players}\n"
 
 
 def rulebook_problems(repo=REPO, write=False) -> list[str]:
@@ -249,7 +266,8 @@ def rulebook_problems(repo=REPO, write=False) -> list[str]:
         copy.write_text(text, encoding="utf-8", newline="\n")
         print("updated site/src/content/guide/rulebook.mdx")
         return []
-    return ["site/src/content/guide/rulebook.mdx is not a copy of docs/RULES.md (run python tools/site_links.py)"]
+    return ["site/src/content/guide/rulebook.mdx is not a copy of docs/relaunch/rules.md "
+            "(run python tools/site_links.py)"]
 
 
 class _Page(HTMLParser):
@@ -289,7 +307,7 @@ def page_problems(page: str, links: dict[str, str]) -> list[str]:
     errors = []
     for a in parsed.anchors:
         key = a["data-link"] or ""
-        if key not in links or key not in KEYS:
+        if key not in links or key not in SETTINGS:
             errors.append(f'data-link="{key}" is not set in config.json')
             continue
         href, title = target(links, key)

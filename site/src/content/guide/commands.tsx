@@ -1,28 +1,31 @@
 import type { ReactNode } from "react";
-import { type Pack, running } from "@/lib/live";
+import { ConfigLink } from "@/components/links";
+import type { Pack } from "@/lib/live";
 
 // Commands by rank: /guide/commands lists the ranks, and each rank with an `id` has its own page,
 // /guide/commands/<id> (pages.ts lists them). Each rank can do everything the ranks above it can.
 // A row or group with a `pack` shows only while that data pack runs on the live server (live-packs.json).
+// Season 1's commands come from its plugins: docs/relaunch/economy.md, lifesteal.md and staff-guide.md, and the
+// LuckPerms groups in package/monkey/defaults/plugins/LuckPerms.
 
 /** A rank in the summary at the top; `id` links it to its own commands below. */
 export const ranks: { name: string; id?: string; does: string }[] = [
-  { name: "Player", id: "players", does: "Play, claim land, join a faction, use voice chat, open the menus below." },
-  {
-    name: "Faction leader", id: "leaders",
-    does: running("monkey-standings")
-      ? "The owner of a faction's party: invites members and allies, declares war and makes pacts."
-      : "The owner of a faction's party: invites members and allies.",
-  },
+  { name: "Player", id: "players", does: "Play, claim land, buy, sell and trade, and wear the cosmetics you've unlocked." },
   {
     name: "Supporter", id: "supporters",
-    does: running("monkey-wardrobe")
-      ? "Ember, Banner or Crown: a name color, a title and skins. No commands of their own."
-      : "Ember, Banner or Crown: a name color and a title. No commands of their own.",
+    does: "Ember, Banner or Crown: a chat prefix and colour, and more cosmetics. Nothing that helps in a fight or "
+      + "makes money.",
   },
-  { name: "Builder", does: "A player staff trust with build jobs. An admin switches them to creative for a job and back after." },
-  { name: "Moderator", id: "moderators", does: "Warns, mutes, kicks and bans; watches quietly; checks and undoes griefing." },
-  { name: "Admin", id: "admins", does: "Everything: ranks, the whitelist, events, and the server's own commands." },
+  {
+    name: "Builder",
+    does: "A player staff trust to build spawn, the market and event areas, with WorldEdit, creative and fly only "
+      + "while they build.",
+  },
+  {
+    name: "Moderator", id: "moderators",
+    does: "Warns, mutes, kicks and bans; watches quietly; looks into claims, hearts and cheat alerts.",
+  },
+  { name: "Admin", id: "admins", does: "Everything: hearts, revives, claims, ranks, and the server's own commands." },
 ];
 
 /** One row: a command (set in mono), a key, or a few words, and what it does. */
@@ -37,213 +40,173 @@ export type Role = { id: string; intro: ReactNode; groups: Group[]; after?: Reac
 export const roles: Role[] = [
   {
     id: "players",
-    intro: <>Menus open in chat; click a line to use it. Type the start of a command and press <kbd>Tab</kbd> to see
-      the rest.</>,
+    intro: <>Bedrock has no tab completion, so here is every command you&apos;ll need. Fill in the parts in{" "}
+      <code>&lt;angle brackets&gt;</code> yourself.</>,
     groups: [
       {
-        heading: "Menus",
+        heading: "Getting around",
+        note: "None of these work for 20 seconds after a hit.",
         cmds: [
-          {
-            code: "/trigger wardrobe", pack: "monkey-wardrobe",
-            does: "Your skins: the ones you've unlocked, and how to unlock the rest.",
-          },
-          {
-            code: "/trigger challenges", pack: "monkey-wardrobe",
-            does: "This week's three challenges and how far you've got. Hover one for what counts.",
-          },
-          { code: "/trigger standings", pack: "monkey-standings", does: "This week's faction standings so far." },
-          {
-            code: "/trigger diplomacy", pack: "monkey-standings",
-            does: "How your faction stands with every other: wars, pacts, offers.",
-          },
-          {
-            code: "/trigger outposts", pack: "monkey-outposts",
-            does: "The four outposts: where, who holds them, and your faction's hours.",
-          },
-          { code: "/trigger firsts", pack: "monkey-firsts", does: "The season's Server Firsts and who holds each." },
-          {
-            code: "/trigger end_grace", pack: "monkey-rules",
-            does: "Ends your 48 hours of safety now. There's no getting it back.",
-          },
+          { code: "/spawn", does: "Back to spawn, a safe zone." },
+          { code: "/sethome", does: "Sets your home where you stand." },
+          { code: "/home", does: "Takes you home. Costs $10." },
+          { code: "/tpa <player>", does: "Asks to teleport to a player. Costs $25." },
+          { code: "/tpahere <player>", does: "Asks a player to teleport to you. Costs $25." },
+          { code: "/tpaccept", does: <>Accepts a teleport request; <code>/tpdeny</code> turns it down.</> },
         ],
       },
       {
-        heading: "Factions and land",
+        heading: "Money",
         cmds: [
-          { code: "/oparties create", does: "Starts a party: your faction. You're its leader." },
-          { code: "/oparties join <leader>", does: "Joins the party that invited you, named by its leader." },
-          { code: "/oclaims claim", does: "Claims the chunk you're standing in." },
-          {
-            code: "/opac",
-            does: <>Your party and claims settings. <code>/oclaims</code> and <code>/oparties</code> with <kbd>Tab</kbd> list
-              everything else.</>,
-          },
+          { code: "/bal", does: <>Your balance. <code>/baltop</code> shows the richest players.</> },
+          { code: "/pay <player> <amount>", does: "Sends money, $1 or more, with no fee." },
+          { code: "/shop", does: "The server shop: buy blocks, farm goods, redstone and tools, or sell to it." },
+          { code: "/sellall", does: "Sells everything in your inventory the shop buys." },
+          { code: "/sellgui", does: "A menu to drop items into and sell." },
+          { code: "/ah", does: "Browses the auction house." },
+          { code: "/ah sell <price>", does: "Lists what's in your hand. 1% to list, 5% when it sells; five listings each." },
+          { code: "/ah search <text>", does: "Finds listings by name." },
+          { code: "/ah collect", does: "Picks up what you bought, and listings that came back unsold." },
         ],
       },
       {
-        heading: "Events",
-        pack: "monkey-events",
+        heading: "Hearts and combat",
         cmds: [
-          {
-            code: "/trigger arena set 1",
-            does: "Joins Arena Glory while it's open: stand by the entrance, in survival, with an empty inventory, "
-              + "armor and offhand.",
-          },
-          { code: "/trigger arena set 2", does: "Leaves the arena. You come out with what you went in with." },
+          { code: "/withdrawheart", does: "Turns hearts above the starting 10 into Heart items, to keep or give away." },
+          { code: "/newbie disable", does: "Ends your new-player protection now. There's no getting it back." },
         ],
       },
       {
-        heading: "Keys",
+        heading: "Claims",
         cmds: [
-          { kbd: "V", does: "Voice chat settings." },
-          { kbd: "M", does: "The world map." },
-          { kbd: "Y", does: "Mutes your microphone." },
+          { term: "Golden shovel", does: "Right-click two corners to claim the land between them." },
+          { term: "Stick", does: "Right-click to see claim borders near you." },
+          { code: "/trust <player>", does: "Lets a player build and open everything in the claim you stand in." },
+          { code: "/containertrust <player>", does: "Lets a player open chests and other containers, but not build." },
+          { code: "/accesstrust <player>", does: "Lets a player use doors, buttons and beds." },
+          { code: "/untrust <player>", does: "Takes any of those back." },
+        ],
+      },
+      {
+        heading: "Chat and looks",
+        cmds: [
+          { code: "/msg <player> <message>", does: <>A private message; <code>/r</code> answers the last one. Works in combat.</> },
+          { code: "/uc menu", does: "Your cosmetics: pets, particle effects, death effects and arrow trails you've unlocked." },
+          { code: "/tags", does: "Picks the chat tag shown before your name." },
+        ],
+      },
+      {
+        heading: "On the web",
+        cmds: [
+          {
+            term: "The live map",
+            does: <>The world in your browser, without players or claims: <ConfigLink to="MAP_URL">open it</ConfigLink>.</>,
+          },
+          {
+            term: "The store",
+            does: <>Cosmetics only, never money, hearts or gear: <ConfigLink to="STORE_URL">the store</ConfigLink>.</>,
+          },
         ],
       },
     ],
   },
   {
-    id: "leaders",
-    intro: "The player who made the party leads it. Everything players can do, plus:",
+    id: "supporters",
+    intro: <>Nothing to type: your rank&apos;s prefix and chat colour show by themselves, and its cosmetics show up
+      in <code>/uc menu</code> and <code>/tags</code>. Every rank is cosmetic only.</>,
     groups: [{
+      heading: "What each rank adds",
+      note: "Each rank includes everything in the one before it.",
       cmds: [
-        { code: "/oparties member invite <player>", does: "Invites a player. Four is the most a faction can have." },
-        { code: "/oparties ally add <leader>", does: "Makes another party an ally. Allies get into your claims only if you allow them." },
         {
-          code: "/trigger diplomacy", pack: "monkey-standings",
-          does: "For a leader it has buttons: declare war, offer a pact, accept one, break one. One move every 2 "
-            + "minutes. Wars and offers end at Sunday's close; pacts stand until broken.",
+          term: "Ember",
+          does: "An orange [Ember] prefix, chat colour, 3 pets, 3 particle effects, 2 arrow trails, 3 chat tags and a "
+            + "Discord role.",
+        },
+        {
+          term: "Banner",
+          does: "A blue [Banner] prefix, 11 pets, 9 particle effects, 3 death effects, 7 arrow trails and 8 chat tags.",
+        },
+        {
+          term: "Crown",
+          does: "A gold [Crown] prefix, 21 pets, 16 particle effects (Angel Wings and the halos among them), 5 death "
+            + "effects, 22 arrow trails and 12 chat tags. A Crown supporter names one landmark each season.",
         },
       ],
     }],
-  },
-  {
-    id: "supporters",
-    intro: running("monkey-wardrobe")
-      ? <>Nothing to type. Your name color shows by itself, and your skins appear in <code>/trigger wardrobe</code>{" "}
-        with an &quot;Unlocked&quot; line in chat. Banner and Crown supporters tell staff the title they want, and staff
-        set it.</>
-      : "Nothing to type. Your name color shows by itself. Banner and Crown supporters tell staff the title they "
-        + "want, and staff set it.",
-    groups: [],
+    after: "No rank changes the shop, the auction house, hearts or claims. The Monkey Pass is separate: a free track "
+      + "for everyone and a premium track from the store, both filled by playing the season.",
   },
   {
     id: "moderators",
-    intro: <>Typed in game, without the <code>/</code> where shown. Every punishment needs a reason, which the player
-      sees and the next moderator can look up. Start the reason with <code>-s</code> to keep it out of public chat.
-      Durations look like <code>30m</code>, <code>12h</code>, <code>3d</code> or <code>1d12h</code>.</>,
+    intro: <>Every punishment names the rule and the length in its reason, and goes in the punishment log. Times
+      look like <code>30m</code>, <code>1h</code> or <code>7d</code>.</>,
     groups: [
       {
         heading: "Punishments, in the rules' order",
         cmds: [
-          { code: "/warn NAME reason", does: "Step 1. Five warnings ban a player for 5 hours by themselves." },
-          { code: "/tempban NAME 3d reason", does: "Step 2: a ban of 1 to 7 days." },
-          { code: "/ban NAME reason", does: "Step 3, or straight away for cheating, hate or doxxing." },
-          {
-            code: "/tempmute NAME 1h reason",
-            does: <>No chat or private messages for a while. <code>/mute</code> is for good. Voice chat isn&apos;t
-              covered: ask an admin.</>,
-          },
-          { code: "/kick NAME reason", does: "Out of the server, free to come back." },
-          { code: "/unban NAME", does: <>Also <code>/unmute</code> and <code>/unwarn</code>.</> },
+          { term: "Warn", does: "A chat message naming the rule, then a line in the punishment log." },
+          { code: "/mute <player> <time> <reason>", does: "No chat for a while." },
+          { code: "/kick <player> <reason>", does: "Out of the server, free to come back." },
+          { code: "/tempban <player> <time> <reason>", does: "A ban for a set time." },
+          { code: "/ban <player> <reason>", does: <>For good. Add <code>/banip</code> for ban evasion.</> },
+          { code: "/unban <player>", does: "Lifts a ban, for an appeal that's upheld." },
         ],
       },
       {
-        heading: "Watching quietly",
+        heading: "Looking into it",
+        note: "For investigations only, never to help yourself or friends.",
         cmds: [
-          { code: "/vanish", does: "Hides you from players, the tab list and the server list until you run it again." },
-          {
-            code: "/view inv NAME",
-            does: <>Looks into a player&apos;s inventory; <code>/view echest NAME</code> their ender chest. Look only.</>,
-          },
-          {
-            code: "/mtrack check NAME",
-            does: <>A player&apos;s mining alerts. Lucky players set it off too, so look before you act.{" "}
-              <code>/mtrack reset NAME</code> clears them.</>,
-          },
-        ],
-      },
-      {
-        heading: "Griefing",
-        cmds: [
-          { code: "/ledger inspect", does: "Turns inspect on or off; then click a block to see who changed it." },
-          { code: "/ledger search source:NAME range:30 after:2h", does: "What NAME did in the last 2 hours within 30 blocks." },
-          {
-            code: "/ledger rollback source:NAME range:30 after:2h",
-            does: <>Undoes it. <code>/ledger restore</code> with the same words redoes it.</>,
-          },
-          {
-            code: "/ledger tp minecraft:overworld X Y Z",
-            does: <>Takes you to a spot (the Nether is <code>minecraft:the_nether</code>). Or click &quot;Click to
-              teleport&quot; in Ledger&apos;s results.</>,
-          },
+          { code: "/vanish", does: "Hides you from players until you run it again." },
+          { code: "/invsee <player>", does: <>Looks into a player&apos;s inventory; <code>/enderchest &lt;player&gt;</code> their ender chest. Look only.</> },
+          { code: "/seen <player>", does: <>When they were last on, and other accounts on their address. <code>/whois</code> has more.</> },
+          { term: "Grim's alerts", does: "Cheat flags show in your chat by themselves. One alert is not proof: watch first." },
+          { code: "/pvpinfo <player>", does: "Whether a player is in combat." },
+          { code: "/lifestealz hearts get <player>", does: "How many hearts a player has." },
+          { code: "/ignoreclaims", does: "Lets you look inside claims. Run it again when you're done." },
+          { code: "/claimslist <player>", does: "A player's claims." },
+          { code: "/spark tps", does: <>Server lag; <code>/spark healthreport</code> for more.</> },
         ],
       },
     ],
-    after: "Moderators can't teleport to a player, move someone else, change game modes or whitelist anyone: those "
-      + "need an admin.",
+    after: "Staff play by the same rules on their own accounts: no heart bypass, fly, god mode, items or claim "
+      + "blocks. There's no block log yet, so griefing can only be put right by hand.",
   },
   {
     id: "admins",
-    intro: <>Every mod&apos;s commands, plus Minecraft&apos;s own (<code>/tp</code>, <code>/gamemode</code>,{" "}
-      <code>/give</code>, <code>/whitelist</code> and the rest), which need op as well as the rank.</>,
+    intro: <>Every moderator command, plus the server&apos;s own. Admins who play on their own account get no heart,
+      combat or anti-cheat exemptions.</>,
     groups: [
+      {
+        heading: "Hearts and claims",
+        cmds: [
+          { code: "/lifestealz hearts set <player> <n>", does: <>Fixes hearts (also <code>add</code> and <code>remove</code>). Log why.</> },
+          { code: "/revive <player>", does: <>Brings an eliminated player back. <code>/revive *</code> on Revival Night.</> },
+          { code: "/deleteclaim", does: "Deletes the claim you stand in." },
+          { code: "/spark profiler", does: "Profiles the server, to find what lags it." },
+        ],
+      },
       {
         heading: "People",
         cmds: [
           {
-            code: "/lp user NAME parent set moderator",
-            does: <>Makes NAME a moderator. <code>parent remove moderator</code> takes it back.</>,
+            code: "/lp user <player> parent add moderator",
+            does: <>Makes them a moderator. <code>parent remove moderator</code> takes it back.</>,
           },
-          { code: "/lp user NAME permission settemp voicechat.speak false 1d", does: "Mutes NAME's voice for a day." },
-          { code: "/ban-ip", does: "Admins only: an address is often a whole household." },
           {
-            code: "/gamemode creative NAME",
-            does: <>Puts a builder in creative for a job; <code>/gamemode survival NAME</code> when it&apos;s done.</>,
+            code: "/lp user <player> parent add builder",
+            does: "Only while they build spawn, the market or event areas.",
           },
-          { code: "/view inv NAME", does: "For an admin, items can be taken out too." },
         ],
       },
       {
-        heading: "The season's systems",
-        note: "Each one lists its own commands in chat, clickable.",
+        heading: "The season",
+        note: "Typed once each, in the new world.",
         cmds: [
-          {
-            code: "/function monkey:events/help", pack: "monkey-events",
-            does: "Events: the arena, Anarchy, the Faction Raid, flags, books and the Cup.",
-          },
-          { code: "/function monkey:standings/help", pack: "monkey-standings", does: "The standings board and bounties." },
-          {
-            code: "/function monkey:diplomacy/help", pack: "monkey-standings",
-            does: "Faction numbers, and ending a war or pact by hand.",
-          },
-          { code: "/function monkey:drops/help", pack: "monkey-drops", does: "Supply drops: status, a drop now, on and off." },
-          { code: "/function monkey:omens/help", pack: "monkey-omens", does: "Omens: status, start, stop, on and off." },
-          {
-            code: "/function monkey:outposts/help", pack: "monkey-outposts",
-            does: "Outposts: status, freeing one, on and off.",
-          },
+          { code: "/function monkey:catchup/on", does: "Turns on the late joiners' starter kit, any time before week 4." },
+          { code: "/function monkey:rules/launch", does: "At the launch time: PvP and the Nether open." },
+          { code: "/function monkey:rules/open_end", does: "On Dragon Night: the End opens." },
         ],
-      },
-      {
-        heading: "Building",
-        cmds: [
-          {
-            code: "//wand",
-            does: <>WorldEdit&apos;s selection wand; <code>{"//pos1"}</code> and <code>{"//pos2"}</code> set the corners,{" "}
-              <code>{"//undo"}</code> takes a change back.</>,
-          },
-          {
-            code: "/lp user NAME permission set worldedit.* true",
-            does: <>Lends WorldEdit to a builder; <code>permission unset worldedit.*</code> takes it back.</>,
-          },
-        ],
-      },
-      {
-        heading: "Testing a release",
-        text: <>Try each release on your own test server first, never on the live world: the{" "}
-          <a href="https://github.com/gr8monk3ys/monkey-smp-server/blob/main/docs/QA.md">staff test checklist</a>{" "}
-          says how to set one up, what to try as a player and as an admin, and what you should see.</>,
       },
     ],
   },

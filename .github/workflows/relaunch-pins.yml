@@ -11,7 +11,7 @@ on:
     inputs:
       mc:
         description: Minecraft version to pin
-        default: "26.3"
+        default: "26.2"
 
 permissions:
   contents: read
@@ -27,6 +27,6 @@ jobs:
           python-version: "3.12"
       - name: Pin Paper and the plugin stack
         shell: bash
-        run: python tools/relaunch.py --mc "${{ inputs.mc || '26.3' }}" --skip-missing --report pins.md
+        run: python tools/relaunch.py --mc "${{ inputs.mc || '26.2' }}" --skip-missing --report pins.md
       - name: Show the manifest
         run: cat package/monkey/manifest.json

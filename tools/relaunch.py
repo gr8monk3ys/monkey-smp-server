@@ -51,6 +51,10 @@ STACK = (
 )
 # Plugins pinned from GeyserMC's download API rather than Modrinth (entries.GEYSERMC_PINS, ADR-0010).
 GEYSERMC_STACK = ("floodgate",)
+# Plugins with no release for the server's Minecraft version yet, pinned from the release for an older version they
+# are listed for. The boot test (tests/smoke.ps1, tests/relaunch-smoke.sh) shows whether they enable; the report
+# marks them, and the next run takes the plugin's own build as soon as it exists.
+BORROW = {"essentialsx": "26.1.2", "essentialsx-spawn": "26.1.2"}
 # Fallbacks other workstreams may switch to, checked for the same Minecraft version and reported, never pinned:
 # the economy's money plugin if EssentialsX has no release by mid-January, and the auction house to switch to if
 # DonutAuctionHouse's Modrinth files go away; HuskHomes for homes, /tpa and /spawn if EssentialsX stays missing; the
@@ -79,13 +83,17 @@ def pin_stack(manifest: dict, slugs, upstream: Upstream) -> tuple[dict, list[dic
             continue
         allowed = entries.channels(slug)
         v = upstream.newest(p["id"], mc, LOADERS["plugin"], allowed)
+        channel = None
+        if not v and slug in BORROW:
+            v = upstream.newest(p["id"], BORROW[slug], LOADERS["plugin"], allowed)
+            channel = v and f"{v['version_type']}, built for {BORROW[slug]}"
         if not v:
             rows.append({"slug": slug, "problem": f"no {'/'.join(allowed)} build for Paper {mc}"})
             continue
         plugins.append(entries.added("plugin", slug, v))
         deps[slug] = [d["project_id"] for d in v.get("dependencies") or []
                       if d.get("dependency_type") == "required" and d.get("project_id")]
-        rows.append({"slug": slug, "version": v["version_number"], "channel": v["version_type"]})
+        rows.append({"slug": slug, "version": v["version_number"], "channel": channel or v["version_type"]})
     pinned_ids = {e["project_id"] for e in plugins}
     unknown = sorted({pid for ids in deps.values() for pid in ids if pid not in pinned_ids})
     names = {pid: p["slug"] for pid, p in upstream.modrinth_projects(unknown).items()} if unknown else {}

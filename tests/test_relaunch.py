@@ -54,7 +54,8 @@ def test_no_stable_paper_build_stops():
         relaunch.pin_paper(frozen_manifest(FABRIC_RELEASE), MC, Upstream(http))
 
 
-def test_pins_releases_takes_geyser_beta_and_reports_gaps():
+def test_pins_releases_takes_geyser_beta_and_reports_gaps(monkeypatch):
+    monkeypatch.setattr(relaunch, "BORROW", {})
     http = RecordedHttp()
     _serve(http, {
         "geyser": [_version("geyser", "2.12.0-b1269", "beta", "2026-10-22T00:00:00Z")],
@@ -135,3 +136,21 @@ def test_candidates_are_reported_but_never_pinned():
     text = relaunch.report({"minecraft": MC, "server": {"build": 262}, "plugins": []}, [], rows)
     assert "## Candidates (checked, not pinned)" in text and "| openeco | 1.0 | release |" in text
     assert "**no build:**" in text
+
+
+def test_a_borrowed_build_is_pinned_only_when_the_version_has_none(monkeypatch):
+    # EssentialsX has no release for the server's version: the newest release for the version it borrows from is
+    # pinned and the report says so; a plugin with its own build never borrows.
+    monkeypatch.setattr(relaunch, "BORROW", {"essentialsx": "26.1.2", "luckperms": "26.1.2"})
+    http = RecordedHttp()
+    _serve(http, {"essentialsx": [], "luckperms": [_version("luckperms", "5.5", "release", "2026-10-01T00:00:00Z")]})
+    loaders = json_query(LOADERS["plugin"])
+    http.add("GET", f"{MODRINTH}/project/id-essentialsx/version?game_versions={json_query(['26.1.2'])}"
+                    f"&loaders={loaders}",
+             [_version("essentialsx", "2.23-dev", "beta", "2026-11-01T00:00:00Z"),
+              _version("essentialsx", "2.22.0", "release", "2026-08-01T00:00:00Z")])
+    manifest = {"minecraft": MC, "plugins": [], "mods": [], "datapacks": []}
+    out, rows = relaunch.pin_stack(manifest, ["essentialsx", "luckperms"], Upstream(http))
+    assert {e["slug"]: e["version"] for e in out["plugins"]} == {"essentialsx": "2.22.0", "luckperms": "5.5"}
+    by = {r["slug"]: r for r in rows}
+    assert by["essentialsx"]["channel"] == "release, built for 26.1.2" and by["luckperms"]["channel"] == "release"

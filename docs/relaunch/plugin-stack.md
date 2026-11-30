@@ -1,8 +1,12 @@
-# Relaunch plugin stack (Season 1, Paper 26.3)
+# Relaunch plugin stack (Season 1, Paper 26.2)
 
 Every jar the relaunch server runs. `tools/relaunch.py` pins the whole list in one run (keep its `STACK` in step
-with this table), and `tools/check_updates.py` keeps the pins current afterwards. Status is from the pin run on
-25 Nov 2026 against Paper 26.3 build 262; re-run it before the boot test and again in mid-January.
+with this table), and `tools/check_updates.py` keeps the pins current afterwards. The server runs **26.2**
+(Paper build 135, pinned 30 Nov 2026): on 26.2 every plugin pins, and the data packs are already generated for
+it. EssentialsX and EssentialsX Spawn have no 26.2 release, so `tools/relaunch.py` borrows their newest release
+built for 26.1.2 (2.22.0, its `BORROW` table); the boot test is what shows they enable. The "26.3 status" column
+below is from the 25 Nov run against Paper 26.3 build 262 and says why 26.3 waits: six plugins have no 26.3
+release yet. Re-run the pins before launch and again in mid-January.
 
 Config paths are under the server folder. The installer copies `package/monkey/defaults/<path>` once, on first
 install, so a config shipped there is the starting point and the live file is the admins' afterwards.

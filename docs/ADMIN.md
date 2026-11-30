@@ -317,51 +317,71 @@ per world: see the admin notes at the end of `docs/RULES.md`.
 
 ## Spawn NPCs
 
-Two Easy NPC characters stand at spawn for whoever joins when no staff are on. The **Guide** (gold name) greets
-anyone who comes within 8 blocks with a speech bubble. Right-clicked, it offers the short rules, how to find a
-faction (`#smp-forum`), and buttons that open this week's challenges, the faction standings and the wardrobe
-(what `/trigger challenges`, `standings` and `wardrobe` do). The rules and faction pages have a button for the
-Monkey SMP links, the Discord first. The **Town Crier** (yellow) calls out every 5 minutes. Right-clicked, it
-shows this week's Saturday event and next week's, picked by the challenges' week number, so it turns over on
-Monday with them. Their text is in `tools/npcs.py`, which writes the `monkey-npcs` data pack.
+Two characters stand at spawn for whoever joins when no staff are on. The **Guide** (gold name) is for new
+players. Right-clicked, it offers the short rules, how to find a faction (`#smp-forum`), and buttons that open
+the first week's steps, this week's challenges, the faction standings and the player's progress (what `/trigger quest`,
+`challenges`, `standings` and `wardrobe` do). The rules and faction pages have a button for the Monkey SMP
+links, the Discord first. Talking to it counts the first-week quest's "Talk to the Guide" step. The **Town
+Crier** (yellow), right-clicked, shows this week's Saturday event and next week's, picked by the challenges'
+week number, so it turns over on Monday with them.
 
-Place them once per world. In game, as an op, stand where each one goes, facing the way it should face:
+They are split in two:
+
+- **The body** is a FancyNpcs NPC (the `fancynpcs` plugin). Staff make each one once, with the commands below.
+  FancyNpcs keeps its NPCs in its own plugin folder under `server/plugins`, not in the world.
+- **What it does** is in the `monkey-npcs` data pack, written by `tools/npcs.py`: the NPC's one right-click
+  action runs `monkey:npcs/guide/talk` (or `crier/talk`) as the player who clicked, which shows a vanilla
+  dialog. A release that changes their text or buttons needs nothing from staff.
+
+**Making them.** In game, as an admin, stand where each one goes, facing the way it should face, and type:
 
 ```
-/function monkey:npcs/guide/here
-/function monkey:npcs/crier/here
+/npc create guide
+/npc displayname guide <gold>Guide</gold>
+/npc skin guide <skin>
+/npc turn_to_player guide true
+/npc action guide RIGHT_CLICK add console_command execute as {player} run function monkey:npcs/guide/talk
 ```
 
-It stands in the middle of your block. From the console or RCON (on the live VPS,
-`docker compose exec monkey monkey rcon "..."`), give the spot instead. Someone has to be near it so its chunk
-is loaded; otherwise nothing appears and the log says "Error importing preset".
+```
+/npc create crier
+/npc displayname crier <yellow>Town Crier</yellow>
+/npc skin crier <skin>
+/npc turn_to_player crier true
+/npc action crier RIGHT_CLICK add console_command execute as {player} run function monkey:npcs/crier/talk
+```
+
+`<skin>` is a Minecraft account's name or the URL of a skin image; leave the line out to keep the default.
+FancyNpcs puts the clicking player's name in for `{player}`.
+
+**Check them in game before the launch.** These follow FancyNpcs' documentation (its `/npc` commands page and
+action system page), but nobody has typed them on our server yet. Tab completion shows the exact words FancyNpcs
+takes. Then, as a plain player, right-click each one: the Guide's dialog opens (and its "Your first week"
+button shows the quest with "Talk to the Guide" ticked), and the Crier's shows this week's event.
+`/npc action guide RIGHT_CLICK list` shows the action as stored.
+
+Other commands you may need (`/npc help` lists them all):
 
 ```
-function monkey:npcs/guide/place {x:0.5,y:72,z:3.5,yaw:180}   # y: the block it stands on + 1; yaw: 0 south, 90 west, 180 north, 270 east
-function monkey:npcs/crier/remove                              # near it
+/npc move_here guide            # move it to where you stand
+/npc remove crier               # delete it
+/npc list                       # every NPC
+/npc info guide                 # one NPC's settings and where it stands
 ```
 
-- **Placing again** moves it and resets it to this release's version: each has a fixed UUID, so there is only
-  ever one. Do it after a release that changes their text, for example when an event moves (the changelog says
-  so). If the old spot is far away and nobody is near it, run `remove` there first, or the old one can stay.
-- **Talking to them in a claim.** Spawn is a server claim, and Open Parties and Claims protects entities in a
-  claim too. `forcedEntityProtectionExceptionList` in `server\config\openpartiesandclaims-server.toml` holds
-  `"hand$easy_npc:humanoid"` and `"hand$easy_npc:humanoid_slim"` (named ids: the mod documents ids and tags, not
-  wildcards): anyone may right-click an Easy NPC in any claim with an empty hand. With an item in the
-  hand the click is refused (the mod says to try an empty hand), so nobody can put a name tag or a lead on
-  one. The entry applies after a restart. A server installed before it shipped keeps its old file: add the
-  entry with the server stopped, or on the live VPS run `deploy/npc-claims.sh` (`docs/LIVE.md`, "NPCs in
-  claims"). Without it only ops can talk to them.
-- **Who can change them.** They have no owner. Easy NPC lets ops, and anyone in creative mode, edit, move or
-  delete any NPC. No rank can switch to creative by itself, so that is ops plus anyone an op has put in creative
-  (a builder at work, say); moderators and players can't. That creative override is built into Easy NPC and no
-  setting removes it. `server\config\easy_npc\security.cfg` (copied on first start) puts every editor feature
-  that matters behind an op: someone in creative can still change an NPC's look or delete it, but can't give it
-  commands, scores, dialogs or trades.
-- **Nobody can hurt them**: hits in survival or creative and arrows do nothing, and players can't push them.
-  `/kill` still removes them, like any entity.
-- **Cost**: none measurable. On a test server with a player standing next to them, the median tick was 3.3 ms
-  with no NPCs and 3.3 ms with these two; 50 of them added 0.4 ms (spark, one-minute figures).
+From the console you can try what a click does without an NPC: `execute as NAME run function
+monkey:npcs/crier/talk` shows that player the Crier's dialog.
+
+- **Only admins get FancyNpcs' permissions** (`fancynpcs.*`). An NPC's `console_command` action runs as the
+  server console, so whoever can add one can run any command. Admins have them through `'*'` in the LuckPerms
+  `admin` group; never give `fancynpcs.*`, or any `fancynpcs.command.npc.action` permission (above all
+  `fancynpcs.command.npc.action.add.console_command`), to moderators, builders or players. A test checks the
+  shipped groups.
+- **Talking to them anywhere.** FancyNpcs draws its NPCs for each player instead of putting an entity in the
+  world, so claims and regions (GriefPrevention, WorldGuard) shouldn't stop a right-click, and nobody can hit,
+  push, name-tag or `/kill` one. Check it as a plain player at spawn with the rest.
+- **A new world.** FancyNpcs keeps each NPC's world and spot. After a new season's world replaces the old one,
+  check they stand where they should and `/npc move_here` them if not.
 
 ## Mod settings (since 2.8.0)
 
@@ -410,7 +430,7 @@ values.
 The Overworld and the End generate as in vanilla 26.2 plus the mods' structures and biomes (Grand Capitals,
 Crazy Chambers, Streams Reflowing, Sulfur Caves Plus and others). The Nether is vanilla's terrain, 128 tall, with
 its structures reworked or added by Dungeons and Taverns and Moog's. The seed is pinned in the manifest, so every copy of the
-server gets the same terrain. Players never get it: it isn't in the client pack, the player zip, the site or the
+server gets the same terrain. Players never get it: it isn't on the site or in the
 rules (`tests/test_build.py` fails if it turns up there), Minecraft only sends them a hash of it, and only admins
 can run `/seed`. Keep it that way, because the seed shows where every ore and structure is: don't post it, and
 don't hand the server zip or a hosting bundle to players. A determined cheater can still work it out from the
@@ -630,13 +650,14 @@ default. `/function monkey:sieges/help` lists these:
 
 **Attendance.** `/function monkey:events/begin {name:"Faction Raid"}` starts an event; then
 `/execute as <player> run function monkey:events/attend` for everyone who came (joining the arena counts
-on its own). Each player counts once per event, in the `rw.events` score. Rallier unlocks at 3 events and
-the Plumed Helm at 10 (`docs/RETENTION.md`). An event begun this week also counts for the weekly challenge
-"Come to an event" when it is on, so always start events with `begin`. On the launch weekend, begin the
+on its own). Each player counts once per event, in the `rw.events` score (`docs/RETENTION.md`, "The
+counters"; it unlocks nothing since the wardrobe skins were retired). An event begun this week also counts
+for the weekly challenge "Come to an event" when it is on, so always start events with `begin`. On the launch weekend, begin the
 Build Battle after `rules/launch`: the launch starts challenge progress from zero.
 
 **Holidays.** At Hallowtide, Midwinter and Midsummer (`docs/SEASONS.md`, "Holidays"), stand with the
-crowd near the end and give everyone there the holiday's skin, as well as running `attend`:
+crowd near the end and mark everyone there for the holiday, as well as running `attend` (the holiday skins
+are retired: the score is a record of who came):
 
 ```
 /scoreboard players set @a[distance=..48] rw.hallowtide 1     # or rw.midwinter, rw.midsummer
@@ -653,7 +674,7 @@ These are never sold or granted outside the event.
 ```
 
 `tools/season.py download` zips the final backup's world for players, and `tools/season.py carry` puts
-the wardrobe scores, hours played and title teams into the next season's world.
+the retention scores (`rw.*`), hours played and title teams into the next season's world.
 
 `tools/wrapped.py start` keeps where everyone's counts stand right after `rules/launch` (`save-all flush`
 first), and `tools/wrapped.py build` makes the season's Season Wrapped pages from the final world after the
@@ -718,10 +739,10 @@ then over RCON `function monkey:nights/stop`, `datapack disable "file/monkey-nig
 
 ## Weekly challenges
 
-Three challenges a week, from the pool in `tools/challenges.py`, with skins at 3, 9 and 18 done (players'
-side: `docs/RETENTION.md`, "Weekly challenges"). They live in the `monkey-wardrobe` data pack. A new week
-starts every Monday at 12 AM Pacific; week 1 is the week of Monday 9 November 2026, and the launch
-weekend before it is week 0. The dates are `tools/season_calendar.py`'s, shared with the drops and the Crier.
+Three challenges a week, from the pool in `tools/challenges.py`, each one done counted in `rw.challenges`
+(players' side: `docs/RETENTION.md`, "Weekly challenges"; the skins at 3, 9 and 18 done are retired). They
+live in the `monkey-wardrobe` data pack. A new week starts every Monday at 12 AM Pacific; week 1 is the week
+of Monday 9 November 2026, and the launch weekend before it is week 0. The dates are `tools/season_calendar.py`'s, shared with the drops and the Crier.
 
 What runs when, on the maintainer's computer or the VPS:
 
@@ -765,10 +786,11 @@ counting: `mine` (blocks mined minus the same blocks placed), `stat` (a statisti
   Touch), so keep `mine` rewards small and look at anyone who finishes one in minutes.
 
 Then `python tools/datapacks.py` (it writes the challenges into the wardrobe pack), run the checks, and
-release. Players need a new client pack only when skins change.
+release. The wardrobe pack no longer has skins: they needed a resource pack, which the relaunch doesn't send, so
+they were retired. Cosmetics come from UltraCosmetics (`docs/RETENTION.md`).
 
-**The launch weekend (Founder's Circlet).** `function monkey:rules/launch` opens it, and it closes by itself
-at the end of Sunday 8 November, Pacific (31 hours of game time, kept to the wall clock by
+**The launch weekend (the founder mark, `rw.launch`).** `function monkey:rules/launch` opens it, and it
+closes by itself at the end of Sunday 8 November, Pacific (31 hours of game time, kept to the wall clock by
 `monkey-week.timer`). It works in Season I only. If something goes wrong:
 
 ```
@@ -776,13 +798,13 @@ function monkey:wardrobe/founder/open               # open it as the launch does
 function monkey:wardrobe/founder/open_for {hours:6} # open it, or keep it open, for 6 hours of game time from now
 function monkey:wardrobe/founder/close              # close it now
 scoreboard players get #founder.open rw.day         # 1 while it is open
-scoreboard players get NAME rw.launchtime           # seconds NAME was online while it was open (600 unlocks)
+scoreboard players get NAME rw.launchtime           # seconds NAME was online while it was open (600 sets it)
 ```
 
 `open_for` is manual: the wall clock no longer moves its end, so close it yourself at the end of Sunday if
 it runs past. Game time stops while the server is empty, so a manual window can last longer than its hours.
-Founder's Circlet is never sold. Setting `rw.launch` by hand is only for making good an outage during the
-window. The first `rules/launch` in Season I clears what test play earned (challenges done, `rw.launch` and
+The mark is never sold (it used to give Founder's Circlet, a retired skin). Setting `rw.launch` by hand is
+only for making good an outage during the window. The first `rules/launch` in Season I clears what test play earned (challenges done, `rw.launch` and
 `rw.launchtime` from a window opened to try it) and sets `#launched rw.day`, so running it again later
 clears nothing and doesn't open the window again (use `founder/open` above if it has to).
 
@@ -801,9 +823,9 @@ scoreboard players get #total rg                    # this week's goal total so 
 python tools/goal.py schedule                       # which goal runs in which week
 ```
 
-The Guide's "Talk to the Guide" step and its "Your first week" button come with its preset: after a release
-that changes them, place the Guide again (`function monkey:npcs/guide/here`, "Spawn NPCs" above). The
-Pathfinder blade needs the new client pack.
+The Guide's "Talk to the Guide" step and its "Your first week" button are in the `monkey-npcs` data pack, so a
+release that changes them needs nothing from staff ("Spawn NPCs" above). Finishing the quest sets `rw.quest` and
+nothing else: its Pathfinder blade was a wardrobe skin, retired with the rest.
 
 **Editing the goal pool.** `POOL` in `tools/goal.py`, as the challenges' pool: an `id` (it names the goal's
 scores, so don't rename the one that is on), a `name` (at most 24 characters), a `target` for about 20 to 30
@@ -1125,9 +1147,9 @@ The month, by hand:
    start the vote.
 3. After 48 hours, count the stars (a tie goes to the owners) and run `win {faction:N}` with the faction number
    from the post. The Sunday recap names it that week.
-4. Next season: `tools/season.py carry` copies the hall. Give each monument a warp at spawn: an Easy NPC button
-   with a COMMAND action, permission level 2, `/execute as @initiator run function monkey:monuments/warp {n:N}`
-   (as the Guide's Discord button does, docs/ADMIN.md "Spawn NPCs").
+4. Next season: `tools/season.py carry` copies the hall. Give each monument a warp at spawn: a FancyNpcs NPC
+   with a right-click `console_command` action, `execute as {player} run function monkey:monuments/warp {n:N}`
+   (made like the Guide, docs/ADMIN.md "Spawn NPCs").
 
 Undoing a wrong winner: `data remove storage monkey:monuments hall[{n:N}]` (only the last one, so the numbers stay
 in order), then `data remove storage monkey:monuments contest.won` and run `win` again.
@@ -1302,10 +1324,9 @@ too, in the same words: downtime and new times, event news, season dates and eac
 goes live when its pull request merges and Vercel has built it, so during an outage say it in the Discord and in game
 first.
 
-What goes in: rule changes (and the rule's number), mods added or removed, anything the client pack
-needs, new wardrobe skins, config that changes play (the border, Netherite age, disabled enchantments),
+What goes in: rule changes (and the rule's number), plugins added or removed, new cosmetics, config that changes play (the border, Netherite age, disabled enchantments),
 and season dates. What stays out: server internals, fixes nobody could see, and anything that helps a
-cheater. Write it for players: what changed, from when, and what they have to do ("Update the modpack").
+cheater. Write it for players: what changed, from when, and anything they have to do.
 
 When a release has a player-facing change, add its entry to `site/src/content/changes.mdx` in the same pull request (an `<Entry>` on top; the
 file's first lines say how)

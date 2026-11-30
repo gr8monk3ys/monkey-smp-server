@@ -6,17 +6,18 @@
     .modrinth_projects(ids)                        {project id: project}
     .modrinth_versions(project_id, mc, loaders)    every version of a project for a Minecraft version
     .newest_release(project_id, mc, loaders)       newest stable ("release") version, or None
+    .newest(project_id, mc, loaders, channels)     newest version on any of those channels, or None
     .paper_builds(mc)                              every Paper build for a Minecraft version
     .newest_stable_paper_build(mc)                 the highest STABLE build id, or None
     .fabric_loaders(mc)                            every Fabric loader for a Minecraft version
     .newest_stable_fabric_loader(mc)               the highest stable loader version, or None
     .fabric_installers()                           every Fabric installer (= server launcher) version
     .newest_stable_fabric_installer()              the highest stable installer version, or None
-    .fabric_profile(mc, loader)                    Fabric meta's launcher profile JSON for a client
     .adoptium_latest_jre(major, platform)          newest Temurin JRE for a Java major on one platform
     .adoptium_release_jre(release, platform)       one Temurin JRE release on one platform (to re-check pins)
     .powershell_lts_tags()                         the PowerShell release tags that are LTS ("v7.6.6", ...)
     .powershell_release_assets(tag)                {file name: {"url", "size", "sha256"}} of one release
+    .geysermc_latest_build(project)                GeyserMC's newest build of a project (download API JSON)
     .download(url)                                 the bytes at a URL
 
 Platforms are the installer's ids (JAVA_PLATFORMS): windows-x64, linux-x64, linux-aarch64, mac-x64 and
@@ -42,6 +43,7 @@ ADOPTIUM = "https://api.adoptium.net/v3"
 POWERSHELL_METADATA = "https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json"
 POWERSHELL_RELEASES = "https://api.github.com/repos/PowerShell/PowerShell/releases"
 FABRIC_META = "https://meta.fabricmc.net/v2"
+GEYSERMC = "https://download.geysermc.org/v2/projects"
 USER_AGENT = "gr8monk3ys/monkey-smp-server (github.com/gr8monk3ys/monkey-smp-server)"
 
 
@@ -66,11 +68,6 @@ def fabric_server_jar_url(mc: str, loader: str, installer: str) -> str:
     so a manifest can pin its size and hash like any other download.
     """
     return f"{FABRIC_META}/versions/loader/{mc}/{loader}/{installer}/server/jar"
-
-
-def fabric_profile_url(mc: str, loader: str) -> str:
-    """Fabric meta's launcher profile (a versions/<id>/<id>.json for the official Minecraft Launcher)."""
-    return f"{FABRIC_META}/versions/loader/{mc}/{loader}/profile/json"
 
 
 def version_key(version: str) -> tuple[int, ...]:
@@ -106,8 +103,12 @@ class Upstream:
         return self.http.get_json(f"{MODRINTH}/project/{project_id}/version?{query}")
 
     def newest_release(self, project_id: str, mc: str, loaders) -> dict | None:
-        releases = [v for v in self.modrinth_versions(project_id, mc, loaders) if v["version_type"] == "release"]
-        return max(releases, key=lambda v: v["date_published"]) if releases else None
+        return self.newest(project_id, mc, loaders, ("release",))
+
+    def newest(self, project_id: str, mc: str, loaders, channels) -> dict | None:
+        """The newest version on one of `channels` ("release", "beta", "alpha"), or None."""
+        found = [v for v in self.modrinth_versions(project_id, mc, loaders) if v["version_type"] in channels]
+        return max(found, key=lambda v: v["date_published"]) if found else None
 
     def paper_builds(self, mc: str) -> list[dict]:
         return self.http.get_json(f"{PAPER}/versions/{mc}/builds")
@@ -130,10 +131,6 @@ class Upstream:
 
     def newest_stable_fabric_installer(self) -> str | None:
         return _newest_stable(self.fabric_installers())
-
-    def fabric_profile(self, mc: str, loader: str) -> dict:
-        """The launcher profile for Fabric `loader` on Minecraft `mc` (see tools/launcher_profile.py)."""
-        return self.http.get_json(fabric_profile_url(mc, loader))
 
     def adoptium_latest_jre(self, major: int, platform: str = "windows-x64") -> dict:
         """{"release_name", "binary": {"package": {name, link, size, checksum}}} of the newest JRE."""
@@ -169,6 +166,9 @@ class Upstream:
             if digest.startswith("sha256:"):
                 out[a["name"]] = {"url": a["browser_download_url"], "size": a["size"], "sha256": digest[7:]}
         return out
+
+    def geysermc_latest_build(self, project: str) -> dict:
+        return self.http.get_json(f"{GEYSERMC}/{project}/versions/latest/builds/latest")
 
     def download(self, url: str) -> bytes:
         return self.http.get_bytes(url)
@@ -314,8 +314,6 @@ def trim(url: str, response):
         return [{**_pick(b, "id", "channel"), "downloads": {"server:default": {
             **_pick(b["downloads"]["server:default"], "name", "url", "size"),
             "checksums": _pick(b["downloads"]["server:default"]["checksums"], "sha256")}}} for b in newest]
-    if url.startswith(f"{FABRIC_META}/versions/loader/") and url.endswith("/profile/json"):
-        return response  # small, and stored whole: the launcher reads all of it
     if url.startswith(f"{FABRIC_META}/versions/loader/"):
         newest = sorted(response, key=lambda x: version_key(x["loader"]["version"]), reverse=True)[:KEEP_LIST_ITEMS]
         return [{"loader": _pick(x["loader"], "version", "stable")} for x in newest]

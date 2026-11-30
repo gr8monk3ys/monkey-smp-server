@@ -60,12 +60,12 @@ def test_the_shared_steps_come_from_the_packs_that_keep_them():
 
 
 def test_the_guide_sets_its_step_and_opens_the_quest():
-    guide = npcs.guide()
-    assert npcs.GUIDE_STEP in guide["events"]["ON_INTERACTION"]
-    assert guide["events"]["ON_INTERACTION"][-1] == {"Type": "OPEN_DEFAULT_DIALOG"}
-    assert npcs.GUIDE_STEP["Cmd"] == "set:rq.guide:1"
-    buttons = {b["Name"]: b for d in guide["dialogs"] for b in d["Buttons"]}
-    assert npcs.trigger("quest") in buttons["Your first week"]["Actions"]
+    talk = npcs.datapack_files()[f"{npcs.FN}/guide/talk.mcfunction"]
+    assert npcs.GUIDE_STEP == "rq.guide" and "scoreboard players set @s rq.guide 1\n" in talk
+    assert any(s["id"] == "guide" and s["score"] == (npcs.GUIDE_STEP, 1) for s in quest.STEPS)
+    buttons = {b["label"]: b["action"] for b in npcs.dialogs()["guide"]["actions"]}
+    assert buttons["Your first week"] == npcs.trigger("quest") == {"type": "minecraft:run_command",
+                                                                  "command": "/trigger quest"}
 
 
 def test_the_bed_step_is_an_advancement_open_only_while_the_step_is():
@@ -122,7 +122,7 @@ def test_reminders_are_once_a_day_and_stop():
     assert remind[1] == f"execute unless score @s rw.days matches ..{quest.REMIND_DAYS} run return 0"
 
 
-def test_a_step_done_stays_done_and_the_last_gives_the_skin():
+def test_a_step_done_stays_done_and_the_last_finishes_the_quest():
     check = fn("check")
     for s in quest.STEPS:
         objective, n = s["score"]
@@ -178,18 +178,20 @@ def test_the_switch():
     assert "function monkey:quest/off" in seasons and "function monkey:quest/on" in seasons
 
 
-# ---------------------------------------------------------------- the skin
+# ---------------------------------------------------------------- the menu's line
 
 
-def test_pathfinder_is_added_at_the_end_so_no_trigger_value_moves():
-    values = {s["id"]: value for value, _, s in wardrobe.skins()}
-    assert values["twinmoon"] == wardrobe.FIRST_BLADE + 18 and values["pathfinder"] == wardrobe.FIRST_BLADE + 19
-    assert wardrobe.BLADES[-1]["unlock"] == (quest.REWARD, 1)
-    assert wardrobe.page(wardrobe.BLADES[-1]["unlock"]) == quest.WARDROBE_PAGE
-    assert quest.REWARD in wardrobe.NOTIFY
+def test_the_wardrobe_menu_shows_how_far_a_player_is():
+    status = body(fn("status"))
+    assert status[0] == "execute unless score #on rq matches 1 run return 0"
+    assert status[1].startswith(f"execute if score @s rq.state matches {quest.DONE} run return run tellraw @s ")
+    assert status[2] == f"execute unless score @s rq.state matches {quest.ON} run return 0"
+    assert "function monkey:quest/status" in pack()["data/monkey/function/wardrobe/menu.mcfunction"]
 
 
-def test_veterans_never_see_pathfinder_locked():
-    menu = pack()["data/monkey/function/wardrobe/menu.mcfunction"]
-    locked = [x for x in menu.splitlines() if x.startswith("execute unless") and '"text":"Pathfinder"' in x]
-    assert len(locked) == 1 and f" if score @s rq.state matches {quest.ON}.. run tellraw" in locked[0]
+def test_the_quest_promises_no_skin():
+    """The Pathfinder blade was the quest's reward until the wardrobe skins were retired: nothing may promise it."""
+    for path, text in pack().items():
+        if path.startswith("data/monkey/function/quest/"):
+            said = " ".join(body(text))
+            assert "Pathfinder" not in said and "skin" not in said and "trigger wardrobe" not in said, path

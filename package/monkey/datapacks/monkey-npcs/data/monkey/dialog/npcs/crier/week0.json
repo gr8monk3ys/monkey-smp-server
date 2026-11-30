@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Town Crier",
+    "color": "yellow"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Season 1 opens Saturday 6 February at 5 PM Pacific (8 PM Eastern). Spawn and the market open, the border is 6,000 blocks wide, and the End stays closed until Dragon Night. Everyone starts with 10 hearts and 3 hours of newbie protection."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Season 1 ends with the finale on Saturday 10 April."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Next week: King of the Hill I, Saturday 13 February."
+    },
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": "Every event is in the Discord's events list: press Interested there for a reminder. New challenges every Monday."
+    }
+  ],
+  "columns": 1,
+  "actions": [
+    {
+      "label": "This week's challenges",
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger challenges"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.done"
+    },
+    "width": 150
+  }
+}

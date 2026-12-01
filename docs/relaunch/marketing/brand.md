@@ -25,7 +25,7 @@ A cheeky jungle thief. Monkeys steal things; so do you, one heart at a time. The
   are under 18 and Mojang's guidelines want all-ages.
 - **Straight about money.** Free to join, the store is cosmetic, nothing gives an edge. Say it plainly every time it
   comes up, because players have been burned by pay-to-win servers.
-- **Concrete.** Name the thing: "auction house", "10-week season", "48-hour PvP grace". Avoid "epic", "insane",
+- **Concrete.** Name the thing: "auction house", "10-week season", "3 hours of new-player protection". Avoid "epic", "insane",
   "the best server ever".
 
 Words we use: hearts, steal, season, jungle, shop, auction house, safe zone, finale, Founder.
@@ -93,13 +93,12 @@ banners. That folder isn't part of this pass, so it is a follow-up.
 
 ## Before launch, only Lorenzo can do
 
-Both need your accounts or money, so they're yours. My recommendation for each:
+Updated 1 Dec 2026.
 
-- **The handle: `@monkeysmp`**, the same on TikTok, YouTube, Instagram and X. If any one is taken, use
-  `@playmonkeysmp` on all four rather than mixing, so a viewer who finds one finds the rest. Claim them before the
-  first teaser.
-- **A short domain: buy one.** `monkeysmp.lscaturchio.xyz` is hard to say in a video and long on an end card, and
-  the Java address is what a viewer has to type. A `.net` or `.com` usually costs around $10 to $20 a year; `.gg`
-  costs more. Check `monkeysmp.net`, then `monkeysmp.com`, then `playmonkeysmp.com`. With one, the site and Java
-  address move to it, with the old names kept pointing at the server; every draft here works with the current
-  name until then.
+- **The handle: `@playmonkeysmp`** on TikTok, YouTube, Instagram and X, the same everywhere. The teaser and kit
+  already show it. Not claimed yet: claim all four before the teaser goes up.
+- **The domain: `playmonkeysmp.com`**, bought on Vercel on 25 Nov. Not pointed at the server or the site yet. The
+  plan is in `docs/relaunch/launch-kit/domain.md`: Java `playmonkeysmp.com` (an SRV record, so the site can keep the
+  bare name), Bedrock `play.playmonkeysmp.com` port 19132 (Bedrock can't follow SRV). Once the records exist, one
+  sweep swaps `monkeysmp.lscaturchio.xyz` for the new names in `site/config.json`, the kit and teaser renders
+  (`MONKEY_JAVA`, `MONKEY_BEDROCK`) and the post drafts; the old names stay pointing at the server.

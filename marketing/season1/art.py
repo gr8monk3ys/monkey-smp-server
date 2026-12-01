@@ -24,7 +24,7 @@ JAVA = os.environ.get("MONKEY_JAVA", "monkeysmp.lscaturchio.xyz")
 BEDROCK = os.environ.get("MONKEY_BEDROCK", "play.monkeysmp.lscaturchio.xyz")
 BEDROCK_PORT = "19132"
 HANDLE = os.environ.get("MONKEY_HANDLE", "@playmonkeysmp")
-DATE_LONG = "SAT 6 FEB · 5 PM PT"
+DATE_LONG = "SAT 30 JAN · 5 PM PT"
 TAGLINE = "Survive, trade, steal hearts."
 
 

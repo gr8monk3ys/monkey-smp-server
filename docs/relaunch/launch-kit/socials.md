@@ -97,8 +97,8 @@ The avatar's mark sits inside the circle crop every platform applies.
 > Caption: Everyone starts broke. Then the hearts start disappearing. 🐒❤️ Monkey SMP Season 1, Sat 30 Jan. Free on
 > Java + Bedrock, no mods. #minecraft #lifesteal #minecraftsmp #minecraftserver #bedrock
 >
-> Pinned comment: Java: monkeysmp.lscaturchio.xyz · Bedrock: play.monkeysmp.lscaturchio.xyz port 19132 · Opens Sat 6
-> Feb, 5 PM PT
+> Pinned comment: Java: monkeysmp.lscaturchio.xyz · Bedrock: play.monkeysmp.lscaturchio.xyz port 19132 · Opens Sat 30
+> Jan, 5 PM PT
 
 **YouTube**: the teaser as a Short; the 4 s logo sting as the channel's intro/outro; the trailer pinned once it exists.
 

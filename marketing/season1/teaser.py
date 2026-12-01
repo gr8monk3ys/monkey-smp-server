@@ -210,7 +210,7 @@ def teaser_frame(t):
         put(frame, mark_img(15), CX + 8, 430, t, b(32))
         put(frame, lock_img(8), CX, 720, t, b(32) + 2 / FPS)
         put(frame, gold_plate("SEASON 1", 72), CX, 900, t, b(33))
-        put(frame, words("SAT 6 FEB · 5 PM PT", 80, BONE, font="body"), CX, 1020, t, b(34))
+        put(frame, words(art.DATE_LONG, 80, BONE, font="body"), CX, 1020, t, b(34))
         put(frame, join_plaque(900), CX, 1250, t, b(35))
         put(frame, words(art.TAGLINE, 54, HEART, font="body"), CX, 1500, t, b(36))
         put(frame, words(art.HANDLE, 50, BONE2, font="body", outline=False), CX, 1580, t, b(37))

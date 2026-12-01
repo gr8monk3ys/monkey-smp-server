@@ -36,8 +36,13 @@ Namecheap site itself stopped at a bot check). Namecheap adds a $0.20 ICANN fee.
 
 ## After buying (platform thread or Lorenzo)
 
-- Java address becomes `playmonkeysmp.com` (an SRV or A record to the server), Bedrock the same host on port 19132.
+- Bought on Vercel on 25 Nov 2026, not at Cloudflare. The site will sit on the bare name, so the bare name's A
+  record points at Vercel, not the server. That sets the addresses:
+  - Java `playmonkeysmp.com`, through an SRV record (`_minecraft._tcp.playmonkeysmp.com` to
+    `play.playmonkeysmp.com` port 25565). `play.playmonkeysmp.com` works for Java too.
+  - Bedrock `play.playmonkeysmp.com` port 19132, an A record to the server (Bedrock can't follow SRV, and the bare
+    name is the site's).
   Keep the `lscaturchio.xyz` names pointing at the server too, so nothing that already printed them breaks.
 - Site: add the domain to the site's host and update `site/config.json` (brand thread's file).
-- Re-render the kit with the new address: `MONKEY_JAVA=playmonkeysmp.com MONKEY_BEDROCK=playmonkeysmp.com` before
+- Re-render the kit with the new address: `MONKEY_JAVA=playmonkeysmp.com MONKEY_BEDROCK=play.playmonkeysmp.com` before
   `kit.py` and `teaser.py` (see README.md).

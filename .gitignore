@@ -35,3 +35,4 @@ package/docker/.env
 site/node_modules/
 site/.next/
 site/out/
+CLAUDE.local.md

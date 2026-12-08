@@ -94,22 +94,60 @@ US Central, plus:
 - **Load-test before launch** with `tools/loadtest.py` at 60 to 100 fake players on the launch host. Then read the
   spark profile, and keep MSPT under about 40 at the target player count.
 
-**Where it runs is still open (7 Dec 2026).** Upgrading the Reizor plan to more threads was the simplest step,
-but Lorenzo doesn't want to do that now, so no host is picked and nothing is bought. The dates stay: beta 18 to
-27 Jan, launch Sat 30 Jan. The options:
+**Decided 8 Dec 2026: a second VPS** with 4+ dedicated threads and 16 GB. It runs the beta (18 to 27 Jan) beside
+Season I, which keeps the Reizor VPS until 23 Jan, and then runs the launch. Upgrading the Reizor plan was dropped
+on 7 Dec, and the beta-after-Season-I option would have cut the beta to about four days. Nothing is bought yet:
+the order is Lorenzo's.
 
-1. **Another VPS with 4+ dedicated threads and 16 GB** (OVHcloud's VPS line, for example; check whether its cores
-   are dedicated or shared). Runs the beta beside Season I, which keeps the current VPS until 23 Jan, and then
-   the launch. Moving means setting up the deploy timer, the R2 backups and the firewall there.
-2. **A dedicated game server** (an OVH Game server, for example): the most headroom, at the highest cost. The same
-   move as option 1.
-3. **The beta on the current VPS, after Season I ends.** Costs nothing new, but the 2 threads can't run Season I
-   and the beta at once, so the beta shrinks to about 24 to 28 Jan and the trailer footage comes late. The
-   launch still needs 4+ threads somewhere: launch night on the modded server maxed these 2 threads at 12
-   players.
+### The shortlist (prices read on the providers' own pages, 8 Dec 2026)
 
-**Choose by Fri 8 Jan 2027.** Options 1 and 2 need about a week on the new host before the beta opens on 18 Jan:
-the deploy setup, the restore drill, Chunky and the load test. Prices change, so check them when deciding.
+| | Plan | Cores, RAM, disk | Where | Price a month |
+|---|---|---|---|---|
+| 1 (pick) | Netcup Root Server RS 2000 G12.5 | 8 dedicated AMD EPYC 9645/9655 cores (up to 3.7 GHz), 16 GB DDR5 ECC, 256 GB NVMe, 2.5 Gbit/s | Manassas, Virginia (US East) | about €44 on a 1-month term (€29.07 base, +€10.26 for the 1-month term, +€4.36 for Manassas; no VAT to the US) |
+| 2 | Vultr Optimized Cloud, General Purpose 4 vCPU / 16 GB | 4 dedicated EPYC vCPUs, 16 GB, 80 GB NVMe | Dallas or Chicago (US Central) | $120 ($0.179 an hour, billed hourly; can vary by location) |
+| 3 | Hetzner Cloud CCX23 | 4 dedicated vCPUs, 16 GB, NVMe | Ashburn, Virginia or Hillsboro, Oregon | $102.99, plus $0.60 for IPv4; 2 TB traffic included, then $1.20 a TB |
+
+**Why Netcup first:** twice the dedicated cores of the others for less than half the price, and first orders
+have a 30-day money-back guarantee. Its catches: US East rather than Central (a little more ping for the West
+Coast evenings), each EPYC core is slower than the Reizor 9950X's (the load test decides whether that matters),
+and its order page warned that some locations were temporarily unavailable and setup could be slightly delayed.
+Traffic is a flat rate, slowed to 300 Mbit/s after 3 TB in 24 hours, which this server won't reach.
+
+**How to buy it:** the 1-month term, so it can go back inside the 30 days. Load-test it in the first week. If
+MSPT stays under 40 at 60 players, keep it (a 12-month term costs less later). If not, or if Netcup can't
+provision Manassas in time, take Vultr in Dallas: it bills by the hour, so a failed load test there costs a few
+dollars.
+
+Set aside: Akamai's dedicated 4-core plan (about $153 a month, no transfer included), Contabo's VDS S (an older
+2.8 GHz EPYC), and Vultr High Frequency (shared vCPUs).
+
+**Order by Fri 8 Jan 2027,** so the new VPS has a week before the beta. Prices change, so read them again on the
+day.
+
+### Setting up the new VPS (about a week, before Mon 18 Jan)
+
+The steps are the live server's (docs/LIVE.md), with these differences for the relaunch:
+
+1. **Debian 12**, SSH key only, then "Set up (once)" steps 1 to 4 in docs/LIVE.md. In step 2's firewall, also
+   open **19132 UDP and TCP** for Bedrock, and open it in the provider's own firewall too if it has one.
+2. **Follow this PR's branch for the beta.** In `/etc/monkey-deploy.env` set `TRACK=relaunch/integration`, so the
+   deploy timer runs the branch without a merge (the release gate still waits for CI on each commit). Set it
+   back to `TRACK=tags` at cutover, once the release is tagged.
+3. **First deploy** (step 5) with a new world: in `docker/.env` set `MEMORY_GB=8` (not 10: this is Paper, not
+   the modded pack) and leave `BEDROCK_PORT` at 19132.
+4. **DNS for the beta:** an `A` record `beta.monkeysmp` to the new address, "DNS only". Testers join there, and
+   Season I stays on `play.monkeysmp` until cutover.
+5. **Pre-generate** with Chunky (step 6), then the **timers** (step 7).
+6. **Off-site backups** to a second R2 bucket with its own token and restic password, so the beta and Season I
+   never share a repository ("Set up the off-site copy (once)"). Then **the restore drill** and its manual checks (cutover
+   step 2).
+7. **The load test** ("Load test" in docs/LIVE.md) at 60 to 100 fake players, with a spark profile. This is the
+   keep-or-return test for the first week.
+8. **DDoS:** ask the new provider the same question as in "DDoS protection" in docs/LIVE.md before the address
+   is public.
+
+At cutover (step 3 below) the `play.monkeysmp` A record and the SRV record move to the new VPS, and the Reizor
+VPS can be cancelled once Season I's world is archived.
 
 ## Cutover
 
@@ -123,7 +161,7 @@ and the live server isn't touched until cutover.
 3. On the host (Lorenzo):
    - Open 19132 UDP and TCP in the VPS firewall.
    - Set `BEDROCK_PORT` if it isn't 19132, and set `MEMORY_GB`.
-   - Move to the host Lorenzo picks (Hosting, above), or resize the VPS.
+   - Point the `play.monkeysmp` A record at the new VPS (Hosting, above) and set `TRACK=tags` there.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
 5. Pre-generate with Chunky and run the load test.
 6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
@@ -141,6 +179,6 @@ Lorenzo took every recommendation on 25 Nov 2026:
 
 Still Lorenzo's to do, because each changes or costs money on his host:
 
-- **Hosting:** where the relaunch runs, with 4+ threads and 16 GB (Hosting, above): open since 7 Dec, when the
-  Reizor upgrade was dropped. Choose by 8 Jan.
-- **Firewall:** open 19132 UDP and TCP on the VPS.
+- **Hosting:** order the new VPS (Hosting, above; Netcup RS 2000 recommended, Vultr Dallas as the fallback) by
+  8 Jan. Decided on 8 Dec: a second VPS, so the beta runs beside Season I.
+- **Firewall:** open 19132 UDP and TCP on the new VPS.

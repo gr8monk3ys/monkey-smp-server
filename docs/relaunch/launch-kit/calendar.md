@@ -27,7 +27,7 @@ Ground rules:
 | Fri 8 Jan | Verticals, X | "Three weeks" countdown with the teaser cut to 10 s | teaser |
 | Tue 12 Jan | Verticals | Spawn build timelapse, part 2, or the safe zone reveal | builder footage |
 | Fri 15 Jan | Server lists | Listings go live with the new banner and copy (brand's server-lists.md) | `server-list-468x60` (brand) |
-| Mon 18 Jan | Beta | **Closed beta opens on the new host** (Season I keeps running on the old one; host not picked yet, choose by 8 Jan: `platform.md`, Hosting): film the takes in `recording.md` | |
+| Mon 18 Jan | Beta | **Closed beta opens on the new host** (Season I keeps running on the old one; new VPS ordered by 8 Jan and set up that week: `platform.md`, Hosting): film the takes in `recording.md` | |
 | Tue 19 Jan | Verticals | "Season I ends Saturday. Season 1 starts 30 Jan." | teaser |
 | 20 to 22 Jan | Verticals | One beta clip a day: first auction, first heart stolen, Bedrock POV | beta footage |
 | Sat 23 Jan | Discord, X | Season I ends; public announcement (launch-posts #2), one week out | invite splash |

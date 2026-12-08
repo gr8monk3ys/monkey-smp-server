@@ -16,6 +16,15 @@
   },
   "permissions": {
     "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./secrets/**)",
+      "Read(./package/server/server.properties)",
+      "Read(./deploy/*.env)",
+      "Read(./*.csv)",
       "Read(.env)",
       "Read(.env.*)",
       "Read(!*.example)",

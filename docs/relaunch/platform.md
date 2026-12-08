@@ -85,14 +85,31 @@ The game thread runs on one core, so single-core speed matters most. Chunk loadi
 the other cores. The current Reizor VPS has the right CPU (Ryzen 9 9950X, Dallas) but only 2 threads, which is
 why launch night maxed out.
 
-Recommendation:
+What the relaunch needs: **4 or more dedicated threads** on a high-clock CPU, **16 GB** of RAM, NVMe storage,
+US Central, plus:
 
-1. **4 or more dedicated threads** on a high-clock Ryzen (9950X or 9800X3D), **16 GB** of RAM, NVMe storage, US Central. The simplest step is the same provider with more threads, keeping Dallas, the backups and the deploy setup.
-2. **Heap of 8 GB** (`MEMORY_GB=8` in the host's `.env`). The installer picks 5 GB on a 16 GB machine because it was sized for the modded pack. Paper with these plugins needs less per player, but 60 players and BlueMap renders fit better in 8.
-3. **Load-test before launch** with `tools/loadtest.py` at 60 to 100 fake players on the new host. Then read the spark profile, and keep MSPT under about 40 at the target player count.
+- **Heap of 8 GB** (`MEMORY_GB=8` in the host's `.env`). The installer picks 5 GB on a 16 GB machine because it
+  was sized for the modded pack. Paper with these plugins needs less per player, but 60 players and BlueMap
+  renders fit better in 8.
+- **Load-test before launch** with `tools/loadtest.py` at 60 to 100 fake players on the launch host. Then read the
+  spark profile, and keep MSPT under about 40 at the target player count.
 
-If the load test passes at 60 players on 4 threads, there's no need for more. A dedicated game host (an OVH
-Game server, for example) is the next step if it doesn't. Prices change, so check them when deciding.
+**Where it runs is still open (7 Dec 2026).** Upgrading the Reizor plan to more threads was the simplest step,
+but Lorenzo doesn't want to do that now, so no host is picked and nothing is bought. The dates stay: beta 18 to
+27 Jan, launch Sat 30 Jan. The options:
+
+1. **Another VPS with 4+ dedicated threads and 16 GB** (OVHcloud's VPS line, for example; check whether its cores
+   are dedicated or shared). Runs the beta beside Season I, which keeps the current VPS until 23 Jan, and then
+   the launch. Moving means setting up the deploy timer, the R2 backups and the firewall there.
+2. **A dedicated game server** (an OVH Game server, for example): the most headroom, at the highest cost. The same
+   move as option 1.
+3. **The beta on the current VPS, after Season I ends.** Costs nothing new, but the 2 threads can't run Season I
+   and the beta at once, so the beta shrinks to about 24 to 28 Jan and the trailer footage comes late. The
+   launch still needs 4+ threads somewhere: launch night on the modded server maxed these 2 threads at 12
+   players.
+
+**Choose by Fri 8 Jan 2027.** Options 1 and 2 need about a week on the new host before the beta opens on 18 Jan:
+the deploy setup, the restore drill, Chunky and the load test. Prices change, so check them when deciding.
 
 ## Cutover
 
@@ -106,7 +123,7 @@ and the live server isn't touched until cutover.
 3. On the host (Lorenzo):
    - Open 19132 UDP and TCP in the VPS firewall.
    - Set `BEDROCK_PORT` if it isn't 19132, and set `MEMORY_GB`.
-   - Resize or move the VPS if that was decided.
+   - Move to the host Lorenzo picks (Hosting, above), or resize the VPS.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
 5. Pre-generate with Chunky and run the load test.
 6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
@@ -124,5 +141,6 @@ Lorenzo took every recommendation on 25 Nov 2026:
 
 Still Lorenzo's to do, because each changes or costs money on his host:
 
-- **Hosting:** a 4-thread VPS instead of today's 2-thread plan, and whether to move providers.
+- **Hosting:** where the relaunch runs, with 4+ threads and 16 GB (Hosting, above): open since 7 Dec, when the
+  Reizor upgrade was dropped. Choose by 8 Jan.
 - **Firewall:** open 19132 UDP and TCP on the VPS.

@@ -24,7 +24,18 @@
       "Read(./secrets/**)",
       "Read(./package/server/server.properties)",
       "Read(./deploy/*.env)",
-      "Read(./*.csv)"
+      "Read(./*.csv)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!*.example)",
+      "Read(!*.template)",
+      "Read(!*.sample)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(credentials.json)",
+      "Read(serviceAccount*.json)"
     ]
   }
 }

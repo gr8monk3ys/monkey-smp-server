@@ -11,22 +11,16 @@ def fn(path: str) -> str:
     return FILES[f"{events.FN}/{path}.mcfunction"]
 
 
-def test_arena_keeps_strength_aside_and_lets_nothing_out():
+def test_arena_lets_nothing_out():
     join, leave, tick = fn("arena/join"), fn("arena/leave"), fn("arena/tick")
     for slots in ("container.* *", "weapon.offhand *"):
         assert f"if items entity @s {slots} run return" in join
     # armor.* includes the body slot, which holds a new player's PvP grace item (tools/rules.py)
     assert "if items entity @s armor.* *[!custom_data~{monkey_grace:{}}] run return" in join
     assert join.index("return") < join.index("tag @s add ev.arena")
-    assert f"scoreboard players operation @s ev.strength = @s {events.LEVEL}" in join
-    assert f"scoreboard players set @s {events.LEVEL} 3" in join
     assert "gamemode adventure @s" in join
-    assert f"scoreboard players operation @s {events.LEVEL} = @s ev.strength" in leave
     assert "clear @s" in leave and "player.cursor" in leave and "gamemode survival @s" in leave
-    # held at +3 every tick, withdrawals blocked, Strength items and drops destroyed, teleports taken out
-    assert f"scoreboard players set @a[tag=ev.arena] {events.LEVEL} 3" in tick
-    assert f"scoreboard players reset @a[tag=ev.arena] {events.WITHDRAW}" in tick
-    assert events.STRENGTH_ITEM in tick
+    # drops destroyed every tick, teleports taken out
     assert "kill @e[type=minecraft:item" in tick
     assert "ev.away" in tick
     # kit gear can't be carried out: it is marked and cleared outside the arena, stripped from the ender
@@ -43,16 +37,6 @@ def test_arena_keeps_strength_aside_and_lets_nothing_out():
     assert tick.index(f"kill @e[type=#{events.NS}:holds_items") < tick.index("kill @e[type=minecraft:item")
 
 
-def test_arena_deaths_leave_no_lootable_corpse():
-    # player-death-corpses moves a dead player's kit onto a mannequin; it, its riders and its click box go
-    # every tick and between rounds, before the item sweep that takes whatever they drop
-    for body in (fn("arena/tick"), fn("arena/round")):
-        for what in ("tag=player_corpses.corpse", "type=minecraft:interaction,tag=player_corpses.interaction"):
-            line = next(line for line in body.splitlines() if f"kill @e[{what},distance=..$(size)]" in line)
-            assert line.startswith("$execute in minecraft:overworld positioned $(px) $(py) $(pz) run")
-            assert body.index(line) < body.index("kill @e[type=minecraft:item")
-
-
 def test_holds_items_tag_covers_vehicles_and_pack_animals():
     tag = set(json.loads(FILES[f"data/{events.NS}/tags/entity_type/holds_items.json"])["values"])
     assert {"minecraft:chest_minecart", "minecraft:hopper_minecart", "minecraft:oak_chest_boat",
@@ -60,11 +44,27 @@ def test_holds_items_tag_covers_vehicles_and_pack_animals():
             "minecraft:trader_llama"} <= tag
 
 
-def test_strength_sync_removes_every_modifier_above_the_level():
-    sync = fn("arena/strength_sync")
-    for n in range(1, 5):
-        assert (f"{events.LEVEL}=..{n}}}] minecraft:attack_damage modifier remove "
-                f"strength_smp:buff-level_{n}") in sync
+def test_arena_needs_no_mod_on_paper():
+    # Season 1 runs on Paper: no Strength SMP mod and no corpses mod, so nothing in the pack touches their
+    # scores, items or entities, and nothing tells players about Strength.
+    for path in FUNCTIONS:
+        body = FILES[path].lower()
+        for gone in ("strength_smp", "withdraw_strength", "ev.strength", "player_corpses", "your strength"):
+            assert gone not in body, (path, gone)
+    assert "arena/strength_sync" not in " ".join(FUNCTIONS)
+
+
+def test_arena_opens_only_once_staff_say_hearts_are_safe_there():
+    # LifeStealZ moves a heart on every kill unless the WorldGuard region it happens in has heartloss deny.
+    # The pack can't see WorldGuard, so staff confirm the region once (arena/hearts_safe) before it opens.
+    opener, safe = fn("arena/open"), fn("arena/hearts_safe")
+    flag = f"execute unless data storage {events.STORE} arena.hearts_safe run return"
+    assert flag in opener
+    assert opener.index(flag) < opener.index("scoreboard players set #arena ev.state 1")
+    assert f"data modify storage {events.STORE} arena.hearts_safe set value 1b" in safe
+    assert "heartloss deny" in opener and "heartloss deny" in safe
+    assert "hearts don't move" in fn("arena/join").lower()
+    assert "hearts don't move" in opener.lower()
 
 
 def test_rejoining_takes_you_out_of_the_arena_and_takes_raid_flags():
@@ -175,7 +175,8 @@ def test_the_event_timer_counts_down_warns_and_ends_with_event_over():
     assert "scoreboard players set #timer ev.state 0" in over and "bossbar remove monkey:timer" in over
     assert 'title @a title {"text":"Event over","color":"gold"}' in over
     assert over.index("title @a subtitle") < over.index("title @a title")    # a subtitle shows with the next title
-    assert "ui.toast.challenge_complete" in over and "Season Cup points" in over
+    assert "ui.toast.challenge_complete" in over and "Thanks for playing!" in over
+    assert "Cup" not in over                    # Season 1 has no Cup
 
 
 def test_the_event_timer_can_be_cancelled_or_finished_early():
@@ -185,3 +186,82 @@ def test_the_event_timer_can_be_cancelled_or_finished_early():
     assert "title @a" not in stop and "bossbar remove monkey:timer" in stop
     assert "function monkey:events/timer/over" in finish
     assert "timer/start" in fn("help") and "timer/finish" in fn("help")
+
+
+# ---------------------------------------------------------------- King of the Hill (Season 1, weeks 2 and 7)
+
+
+def test_king_of_the_hill_hill_is_set_where_staff_stand_with_a_bounded_radius():
+    hill = fn("koth/set_hill")
+    assert "execute unless dimension minecraft:overworld run return" in hill
+    for i, axis in enumerate("xyz"):
+        assert (f"execute store result storage {events.STORE} koth.{axis} int 1 run data get entity @s Pos[{i}]"
+                in hill)
+    low, high = events.KOTH_RADIUS
+    assert f"unless score #koth_r ev.timer matches {low}..{high} run return" in hill
+    assert hill.index(f"matches {low}..{high} run return") < hill.index(f"storage {events.STORE} koth.x")
+    assert f"$data modify storage {events.STORE} koth.r set value $(radius)" in hill
+
+
+def test_king_of_the_hill_starts_only_with_a_hill_and_not_twice():
+    start = fn("koth/start")
+    no_hill = f"execute unless data storage {events.STORE} koth.x run return"
+    running = "execute if score #koth ev.state matches 1.. run return"
+    on = "scoreboard players set #koth ev.state 1"
+    assert no_hill in start and running in start
+    assert start.index(no_hill) < start.index(on) and start.index(running) < start.index(on)
+    low, high = events.KOTH_MINUTES
+    assert f"unless score #koth_new ev.timer matches {low}..{high} run return" in start
+    # a fresh count each time, shown on the sidebar, and a boss bar of its own (the general timer stays free)
+    assert "scoreboard players reset * ev.koth" in start
+    assert start.index("scoreboard players reset * ev.koth") < start.index(on)
+    assert "scoreboard objectives setdisplay sidebar ev.koth" in start
+    assert f"bossbar add {events.KOTH_BAR}" in start
+    assert events.KOTH_BAR != events.TIMER_BAR
+    assert "scoreboard players add #event ev.state 1" in start
+
+
+def test_king_of_the_hill_counts_living_survival_players_on_the_hill_each_second():
+    second, count = fn("koth/second"), fn("koth/count")
+    assert f"function monkey:events/koth/count with storage {events.STORE} koth" in second
+    line = next(line for line in count.splitlines() if "scoreboard players add @s ev.koth 1" in line)
+    # @e, not @a: a dead player lying on the hill doesn't count; spectators, vanished staff and the arena don't
+    assert line.startswith("$execute in minecraft:overworld positioned $(x) $(y) $(z) as @e[type=player,")
+    assert "distance=..$(r)" in line and "gamemode=survival" in line and "tag=!ev.arena" in line
+    assert "scoreboard players remove #koth ev.timer 1" in second
+    for s in events.WARNINGS:
+        assert f"if score #koth ev.timer matches {s} run tellraw @a" in second
+    assert second.rstrip().endswith("execute if score #koth ev.timer matches ..0 run return run function "
+                                    "monkey:events/koth/finish")
+    assert "execute if score #koth ev.state matches 1.. run function monkey:events/koth/second" in fn("second")
+
+
+def test_king_of_the_hill_finish_names_whoever_held_it_longest():
+    finish = fn("koth/finish")
+    assert "scoreboard players set #koth ev.state 0" in finish
+    assert f"bossbar remove {events.KOTH_BAR}" in finish
+    # the best time across everyone counted, online or not; the online players with it are named
+    assert "scoreboard players operation #koth_best ev.timer > * ev.koth" in finish
+    assert "execute as @a if score @s ev.koth = #koth_best ev.timer run tag @s add ev.king" in finish
+    assert finish.index("tag @s add ev.king") < finish.index('"selector":"@a[tag=ev.king]"')
+    assert "tag @a remove ev.king" in finish
+    assert finish.rindex("tag @a remove ev.king") > finish.index('"selector":"@a[tag=ev.king]"')
+    # nobody stood on it: no winner line
+    assert "if score #koth_best ev.timer matches ..0 run return run tellraw @a" in finish
+    # the sidebar stays up for staff to read the full result until koth/clear
+    assert "setdisplay sidebar" not in finish
+    assert "scoreboard objectives setdisplay sidebar" in fn("koth/clear").splitlines()
+    assert "scoreboard players reset * ev.koth" in fn("koth/clear")
+
+
+def test_king_of_the_hill_stop_and_finish_refuse_when_nothing_runs():
+    for name in ("koth/stop", "koth/finish_now"):
+        assert "execute unless score #koth ev.state matches 1.. run return" in fn(name)
+    assert "function monkey:events/koth/finish" in fn("koth/finish_now")
+    assert "scoreboard players set #koth ev.state 0" in fn("koth/stop")
+
+
+def test_king_of_the_hill_is_in_the_staff_help():
+    helped = fn("help")
+    for name in ("koth/set_hill", "koth/start", "koth/finish_now", "koth/stop", "koth/clear"):
+        assert f"/function monkey:events/{name}" in helped

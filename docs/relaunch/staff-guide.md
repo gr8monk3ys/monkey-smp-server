@@ -74,6 +74,64 @@ In the new world, once, as an admin:
 2. At the launch time, run `function monkey:rules/launch`. The End stays closed until Dragon Night, when you
    run `function monkey:rules/open_end`.
 
+## Event nights
+
+Every event starts at 6 PM Pacific on the Saturday in `season-1.md`. Announce it in game and on the Discord 30
+minutes ahead. Prizes are Crafted Hearts (they only work below 15 hearts) and cosmetics; give a Crafted Heart with
+`/lifestealz giveItem <player> craftedheart 1` (tab completion shows the order) and log it.
+`/function monkey:events/help` lists the event commands in game.
+
+### King of the Hill (weeks 2 and 7)
+
+1. Before the night, pick a hill outside spawn and the market (they have no PvP), off any claim, and stand on
+   its middle: `function monkey:events/koth/set_hill {radius:6}` (3 to 16 blocks). It remembers the spot, so week 7
+   can reuse it; run it again to move it.
+2. At 6 PM: `function monkey:events/koth/start {minutes:60}`. Everyone sees the hill's coordinates, a boss bar and a
+   sidebar of seconds held. Each second, every living player in survival within the radius scores one.
+3. At the end it names whoever held it longest (ties name everyone tied) and leaves the sidebar up. If a winner
+   was offline at the end, the sidebar still shows them. Give the winner a Crafted Heart, then
+   `function monkey:events/koth/clear` to take the sidebar down.
+4. To end early with a winner: `koth/finish_now`. To cancel with no winner (a crash, a cheat): `koth/stop`.
+
+Hearts are at stake on the hill as everywhere. Kills there count toward PvPManager's kill-abuse kick (a fourth
+kill of the same player in 30 minutes), as anywhere.
+
+### Dragon Night (week 4)
+
+Right after Revival Night I, at 7 PM: `function monkey:rules/open_end`. The End stays open for the rest of the
+season. There's no prize beyond what the End gives.
+
+### Base of the Week (week 5)
+
+1. Ask for entries on the Discord during the week: a screenshot and the base's coordinates, claimed bases only.
+2. On the night, two staff tour the entries in vanish (spectator mode can see through walls, so screenshot
+   only what a visitor could see, and post no coordinates).
+3. Pick a winner and two runners-up by build, not size. The winner gets a cosmetic; post the screenshots with
+   the owners' OK. Nothing is at stake, so no hearts move.
+
+### Supply Drop (week 8)
+
+1. Pick a spot outside spawn, the market and every claim (a stick shows claim borders). Post the coordinates in
+   game and on the Discord at 5:30 PM.
+2. At 6 PM, place a chest there and put 3 Crafted Hearts in it (`/lifestealz giveItem <you> craftedheart 3`, then
+   move them in). GriefPrevention claims the area round the first chest someone places: right after placing it,
+   stand by it with a stick and, if it shows a claim, run `/abandonclaim` so players can open the chest.
+3. `function monkey:events/timer/start {name:"Supply Drop",minutes:30}` shows a boss bar. Whoever takes the hearts
+   keeps them; kills move hearts as anywhere.
+4. At the end, break the chest if anything is left in it.
+
+### The arena (optional, not on the calendar)
+
+The events pack still has the arena (`/trigger arena`, kits, rounds). Kills move hearts unless the spot is a
+WorldGuard region with LifeStealZ's `heartloss` flag denied, so the arena won't open until staff confirm that:
+
+1. With a WorldEdit selection round the arena: `/rg define arena`, `/rg flag arena heartloss deny`.
+2. `function monkey:events/arena/hearts_safe`, once. Then `arena/set_lobby`, `arena/set_pit`, `arena/open` as before.
+
+PvPManager still tags fighters, so a player can't `/trigger arena set 2` for 20 seconds after a hit, and a player
+who logs out tagged loses a heart (give it back and log it). Try a few rounds in the beta before the arena is
+used in the season: four kills of the same player in 30 minutes may trip the kill-abuse kick.
+
 ## Revival Night
 
 On the Saturdays in `season-1.md`, at the start of the event, an admin:

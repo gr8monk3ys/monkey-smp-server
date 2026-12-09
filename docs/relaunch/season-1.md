@@ -34,7 +34,9 @@ is week N+1 in the table below.
 - **Event rewards** are Crafted Hearts (they only work below 15, so they can't crown anyone) and
   cosmetics. Money prizes are the economy's call.
 - **King of the Hill:** a small capture area outside the safe zone; the player with the most time on it
-  wins. Hearts are at stake as everywhere.
+  wins. Hearts are at stake as everywhere. The events pack runs it (`monkey:events/koth/...`, from
+  `tools/events.py`): a boss bar, a sidebar of seconds held, and the winner named at the end. Every event's run
+  sheet is in `staff-guide.md`, "Event nights".
 
 ## The finale
 

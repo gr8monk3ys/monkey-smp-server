@@ -1,6 +1,6 @@
 # A player who logged out came back.
 scoreboard players reset @s ev.left
-execute if entity @s[tag=ev.arena] run tellraw @s {"text":"You logged out in the arena, so you're out: your Strength is back.","color":"yellow"}
+execute if entity @s[tag=ev.arena] run tellraw @s {"text":"You logged out in the arena, so you're out.","color":"yellow"}
 execute if entity @s[tag=ev.arena] run function monkey:events/arena/leave with storage monkey:events arena
 # A flag carried out of a raid by logging out goes back to its faction.
 execute unless score #raid ev.state matches 1.. run return 0

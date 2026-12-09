@@ -20,7 +20,7 @@ export const NAMES: Record<Pack, string> = {
   "monkey-camera": "the creator camera",
   "monkey-clips": "clip markers",
   "monkey-drops": "supply drops",
-  "monkey-events": "staff events (the arena, Faction Raids, the Cup)",
+  "monkey-events": "staff events (King of the Hill, the event timer, the arena)",
   "monkey-finale": "the season finale",
   "monkey-firsts": "Server Firsts",
   "monkey-lore": "the season story",

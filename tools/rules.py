@@ -18,9 +18,9 @@ GriefPrevention, WorldGuard), not this pack.
 
   package/monkey/datapacks/monkey-no-netherite-armor/
       The modded Season I's rule 24: no Netherite armor. The smithing table won't make it, and armor found in
-      loot is taken off (it drops at the player's feet, nothing is lost). The relaunch has no such rule, so the new world
-      starts with it off (initial-disabled-packs in package/monkey/defaults/server.properties); the world remembers
-      that across restarts and updates. (It stays in the repo while site/live-packs.json lists it.)
+      loot is taken off (it drops at the player's feet, nothing is lost). The relaunch has no such rule, so the new
+      world starts with it off (initial-disabled-packs in package/monkey/defaults/server.properties); the world
+      remembers that across restarts and updates. (It stays in the repo while site/live-packs.json lists it.)
 
 New players' protection is PvPManager's newbie protection (3 hours, 8 from week 4), not this pack. There is no
 ban on Fire Aspect or Flame in the relaunch, so the pack no longer has one. The relaunch starts a new world, so

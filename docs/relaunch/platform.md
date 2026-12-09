@@ -85,44 +85,44 @@ The game thread runs on one core, so single-core speed matters most. Chunk loadi
 the other cores. The current Reizor VPS has the right CPU (Ryzen 9 9950X, Dallas) but only 2 threads, which is
 why launch night maxed out.
 
-What the relaunch needs: **4 or more dedicated threads** on a high-clock CPU, **16 GB** of RAM, NVMe storage,
-US Central, plus:
+**Decided 9 Dec 2026: the hobby plan.** Lorenzo chose to run Monkey SMP as a self-funding hobby (the "Can Monkey
+SMP make money?" doc): one small host, month to month, upgraded only when players fill it. It runs the beta (18 to 27
+Jan) beside Season I, which keeps the Reizor VPS until 23 Jan, and then the launch on 30 Jan. Two checkpoints decide
+what happens next: **1 Mar** (about 10 online on average and 6 or more paying players covers the host) and **31 Mar**
+(under about 5 online on average: pause after Season 1). Nothing is bought yet: the order is Lorenzo's.
 
-- **Heap of 8 GB** (`MEMORY_GB=8` in the host's `.env`). The installer picks 5 GB on a 16 GB machine because it
-  was sized for the modded pack. Paper with these plugins needs less per player, but 60 players and BlueMap
-  renders fit better in 8.
-- **Load-test before launch** with `tools/loadtest.py` at 60 to 100 fake players on the launch host. Then read the
-  spark profile, and keep MSPT under about 40 at the target player count.
+### The host: Netcup Root Server RS 1000 G12.5 (prices read on Netcup's own pages, 9 Dec 2026)
 
-**Decided 8 Dec 2026: a second VPS** with 4+ dedicated threads and 16 GB. It runs the beta (18 to 27 Jan) beside
-Season I, which keeps the Reizor VPS until 23 Jan, and then runs the launch. Upgrading the Reizor plan was dropped
-on 7 Dec, and the beta-after-Season-I option would have cut the beta to about four days. Nothing is bought yet:
-the order is Lorenzo's.
+- **What it is:** 4 dedicated AMD EPYC 9645/9655 cores (up to 3.7 GHz), 8 GB DDR5 ECC, 128 GB NVMe, 2.5 Gbit/s,
+  traffic flat rate (slowed to 300 Mbit/s after 3 TB in 24 hours, which this server won't reach). DDoS protection
+  is included.
+- **Where:** Manassas, Virginia (US East). A little more ping for West Coast evenings than Dallas.
+- **Cost:** about €23 a month on a 1-month term (€15.52 base, +€5.48 for the 1-month term, +€2.33 for Manassas;
+  no setup fee), about $34 a month with off-site backups and the domain.
+- **One host for the beta and the launch.** The hobby doc suggested a beta on the RS 500 first, but its 4 GB can't
+  hold the server with a useful heap, so its load test wouldn't say anything about launch night, and moving hosts
+  between beta and launch means doing the setup twice. A month of RS 1000 costs about €6 more.
+- **Buy it on the 1-month term**, so it can go back within Netcup's 30-day money-back guarantee if the load test
+  fails. Keep it month to month until the 31 Mar decision.
+- **If players fill it:** upgrade in place to the RS 2000 (8 cores, 16 GB, about €44 a month on a 1-month term)
+  in Netcup's customer panel. Same generation, so no move, only a restart. Netcup's guarantee doesn't cover
+  upgrades, so upgrade only after the load test or real players show the need.
+- **Order by Fri 8 Jan 2027,** so it has a week before the beta. Netcup's order page warned (9 Dec) that some
+  locations were temporarily unavailable and setup could be slightly delayed: check that Manassas can be booked
+  when ordering. Prices change, so read them again on the day.
 
-### The shortlist (prices read on the providers' own pages, 8 Dec 2026)
+What 8 GB and 4 cores mean for the relaunch, compared with the 16 GB plan:
 
-| | Plan | Cores, RAM, disk | Where | Price a month |
-|---|---|---|---|---|
-| 1 (pick) | Netcup Root Server RS 2000 G12.5 | 8 dedicated AMD EPYC 9645/9655 cores (up to 3.7 GHz), 16 GB DDR5 ECC, 256 GB NVMe, 2.5 Gbit/s | Manassas, Virginia (US East) | about €44 on a 1-month term (€29.07 base, +€10.26 for the 1-month term, +€4.36 for Manassas; no VAT to the US) |
-| 2 | Vultr Optimized Cloud, General Purpose 4 vCPU / 16 GB | 4 dedicated EPYC vCPUs, 16 GB, 80 GB NVMe | Dallas or Chicago (US Central) | $120 ($0.179 an hour, billed hourly; can vary by location) |
-| 3 | Hetzner Cloud CCX23 | 4 dedicated vCPUs, 16 GB, NVMe | Ashburn, Virginia or Hillsboro, Oregon | $102.99, plus $0.60 for IPv4; 2 TB traffic included, then $1.20 a TB |
-
-**Why Netcup first:** twice the dedicated cores of the others for less than half the price, and first orders
-have a 30-day money-back guarantee. Its catches: US East rather than Central (a little more ping for the West
-Coast evenings), each EPYC core is slower than the Reizor 9950X's (the load test decides whether that matters),
-and its order page warned that some locations were temporarily unavailable and setup could be slightly delayed.
-Traffic is a flat rate, slowed to 300 Mbit/s after 3 TB in 24 hours, which this server won't reach.
-
-**How to buy it:** the 1-month term, so it can go back inside the 30 days. Load-test it in the first week. If
-MSPT stays under 40 at 60 players, keep it (a 12-month term costs less later). If not, or if Netcup can't
-provision Manassas in time, take Vultr in Dallas: it bills by the hour, so a failed load test there costs a few
-dollars.
-
-Set aside: Akamai's dedicated 4-core plan (about $153 a month, no transfer included), Contabo's VDS S (an older
-2.8 GHz EPYC), and Vultr High Frequency (shared vCPUs).
-
-**Order by Fri 8 Jan 2027,** so the new VPS has a week before the beta. Prices change, so read them again on the
-day.
+- **About half the headroom.** The load test aims at **30 to 40 players** with MSPT under about 40, not 60 to 100.
+  The hobby plan needs about 10 online on average, and launch weekend's peak is the real test. `max-players` stays
+  60; the view distance (8) and simulation distance (5) stay as they are unless the load test says otherwise.
+- **A 5 GB heap** (`MEMORY_GB=5`), leaving about 3 GB for Debian, Docker, Java's own memory outside the heap and
+  Caddy. BlueMap keeps one render thread (its default here).
+- **The restore drill can't run beside the live server.** It boots a second server and needs 3 GB free. Run it on
+  the new VPS before the beta opens, while nothing is live, and later on the home PC ("The restore drill on the
+  VPS" and the home PC drill in docs/LIVE.md). Don't turn on its monthly timer on this host.
+- **Chunky pre-generation takes longer** on 4 cores. Start it as soon as the server is up, so it is done before
+  18 Jan.
 
 ### Setting up the new VPS (about a week, before Mon 18 Jan)
 
@@ -133,18 +133,20 @@ The steps are the live server's (docs/LIVE.md), with these differences for the r
 2. **Follow this PR's branch for the beta.** In `/etc/monkey-deploy.env` set `TRACK=relaunch/integration`, so the
    deploy timer runs the branch without a merge (the release gate still waits for CI on each commit). Set it
    back to `TRACK=tags` at cutover, once the release is tagged.
-3. **First deploy** (step 5) with a new world: in `docker/.env` set `MEMORY_GB=8` (not 10: this is Paper, not
-   the modded pack) and leave `BEDROCK_PORT` at 19132.
+3. **First deploy** (step 5) with a new world: in `docker/.env` set `MEMORY_GB=5` (the RS 1000 has 8 GB) and
+   leave `BEDROCK_PORT` at 19132.
 4. **DNS for the beta:** an `A` record `beta.monkeysmp` to the new address, "DNS only". Testers join there, and
    Season I stays on `play.monkeysmp` until cutover.
 5. **Pre-generate** with Chunky (step 6), then the **timers** (step 7).
 6. **Off-site backups** to a second R2 bucket with its own token and restic password, so the beta and Season I
-   never share a repository ("Set up the off-site copy (once)"). Then **the restore drill** and its manual checks (cutover
-   step 2).
-7. **The load test** ("Load test" in docs/LIVE.md) at 60 to 100 fake players, with a spark profile. This is the
-   keep-or-return test for the first week.
-8. **DDoS:** ask the new provider the same question as in "DDoS protection" in docs/LIVE.md before the address
-   is public.
+   never share a repository ("Set up the off-site copy (once)"). Then **the restore drill** and its manual checks
+   (cutover step 2), with the server stopped, since the RS 1000 can't run two servers at once. Leave the drill's
+   monthly timer off.
+7. **The load test** ("Load test" in docs/LIVE.md) at 30 to 40 fake players, with a spark profile. This is the
+   keep-or-return test for the first week: if MSPT stays well over 40, upgrade to the RS 2000 or return it.
+8. **DDoS:** Netcup includes DDoS protection. Before the address is public, ask Netcup support the rest of the
+   question in "DDoS protection" in docs/LIVE.md: whether it covers game traffic (TCP 25565, UDP 19132 and 24454)
+   and whether it filters or null-routes.
 
 At cutover (step 3 below) the `play.monkeysmp` A record and the SRV record move to the new VPS, and the Reizor
 VPS can be cancelled once Season I's world is archived.
@@ -179,6 +181,6 @@ Lorenzo took every recommendation on 25 Nov 2026:
 
 Still Lorenzo's to do, because each changes or costs money on his host:
 
-- **Hosting:** order the new VPS (Hosting, above; Netcup RS 2000 recommended, Vultr Dallas as the fallback) by
-  8 Jan. Decided on 8 Dec: a second VPS, so the beta runs beside Season I.
+- **Hosting:** order the Netcup RS 1000 in Manassas, 1-month term, by 8 Jan (Hosting, above). Decided on 9 Dec:
+  the hobby plan, on one small host that runs the beta beside Season I and then the launch.
 - **Firewall:** open 19132 UDP and TCP on the new VPS.

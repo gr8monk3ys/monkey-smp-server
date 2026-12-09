@@ -72,13 +72,15 @@ Still to do before week 3, in `tools/border.py` (which the platform PR also chan
 week 3 and 10,000 in week 6, and a step for the week 9 shrink to 3,000, since acts only ever grow the border.
 Vanilla `/worldborder` works on Paper over RCON as before.
 
-### The faction packs start switched off
+### The faction packs, and two modded-season packs, start switched off
 
 Season 1 has no factions, so the three packs built for them start **off** in the new world (decided 30 November
 2026): `monkey-standings` (weekly faction standings, bounties, the wanted board and diplomacy), `monkey-outposts`
-and `monkey-sieges`. The package's `server.properties` lists them in `initial-disabled-packs`, which Minecraft reads
-once, when it makes the world; the smoke test checks they are the only packs left off, and `site/live-packs.json`
-marks them off so the site doesn't sell them. Staff can turn one on later without a restart, for example
+and `monkey-sieges`. Two packs from the modded season start off too: `monkey-no-netherite-armor` (Season I's rule 24,
+which the relaunch doesn't have) and `monkey-armor-repair` (diamonds repairing netherite armor, only there for
+Strength SMP's Armor power). The package's `server.properties` lists all five in `initial-disabled-packs`, which
+Minecraft reads once, when it makes the world; the smoke test checks they are the only packs left off, and
+`site/live-packs.json` marks them off so the site doesn't sell them. Staff can turn one on later without a restart, for example
 `monkey rcon "datapack enable \"file/monkey-outposts\""` (and `datapack disable` to turn it off again); add a line
 to the player changelog when one comes on.
 

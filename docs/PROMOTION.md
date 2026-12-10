@@ -94,16 +94,16 @@ main address.
 
 ### The DNS records
 
-In Cloudflare, for each address, two records, both **DNS only** (grey cloud; Minecraft can't go through
-Cloudflare's proxy):
+In Vercel DNS (team "Personal": the Vercel dashboard under Domains > lscaturchio.xyz, or `vercel dns add`),
+for each address, two records, both TTL 60:
 
 | Type | Name | Content |
 | --- | --- | --- |
 | A | `yt.monkeysmp` | the VPS's IP, the same as the `play.monkeysmp` record |
 | SRV | `_minecraft._tcp.yt.monkeysmp` | priority 0, weight 5, port 25565, target `yt.monkeysmp.lscaturchio.xyz` |
 
-The same for `tt`, `list` and `find`. Leave every other record alone. The wildcard `*.lscaturchio.xyz` points
-at Vercel, so a name without its own records reaches the website, not the server.
+The same for `tt`, `list`, `find` and `rd`. Leave every other record alone. The wildcard `*.lscaturchio.xyz`
+`ALIAS` points at Vercel, so a name without its own records reaches the website, not the server.
 
 Why the SRV target is the address's own name and not `monkeysmp.lscaturchio.xyz`: a Minecraft client sends
 the server the hostname it connected to *after* following the SRV record. An SRV that pointed at the main

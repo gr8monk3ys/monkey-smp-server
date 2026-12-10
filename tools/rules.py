@@ -59,7 +59,7 @@ MAP = "https://map.monkeysmp.lscaturchio.xyz"
 LINKS = (("Discord", DISCORD, "Events, teams and tickets"),
          ("Live map", MAP, "The world as it is, in your browser"),
          ("Rules", f"{SITE}/guide/rules", "The full rulebook on the website"),
-         ("Store", f"{SITE}/#pricing", "The Server Pass and supporter tiers"))
+         ("Store", f"{SITE}/#store", "Cosmetics only: ranks, the season pass, pets"))
 
 # The server's Open Parties and Claims settings, which hold how many players a faction (a party) can have.
 PARTIES_CONFIG = "config/openpartiesandclaims-server.toml"

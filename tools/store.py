@@ -132,6 +132,9 @@ STARTER_PRICE = 10.99   # the pass + 30 days of Ember ($12.98 apart)
 # pass_s1 and give it to pass_s2. battlepass.premium is the premium permission of BattlePass (ResistanceCore, Modrinth),
 # the recommended plugin (store.md, "The Monkey Pass"); with another plugin, change PASS_PERMISSION.
 PASS_GROUP = f"pass_s{SEASON}"
+# The Starter's 30 days of Ember. LuckPerms merges temporary time on a group and `removetemp` with no duration takes
+# all of it, so this group of its own (which inherits Ember) keeps the Starter's expiry from ending a subscription.
+STARTER_GROUP = "ember_starter"
 PASS_PERMISSION = "battlepass.premium"
 # Pass XP comes from play the server already counts (docs/RETENTION.md), never from money or PvP kills.
 PASS_XP = {"weekly challenge done": 100, "day played": 20, "event attended": 50}
@@ -208,7 +211,8 @@ def luckperms_commands() -> list[str]:
             out.append(f"lp group {g} parent add {parent}")
         out += [f"lp group {g} permission set {n} true" for n in rank_nodes(r)]
         parent = g
-    out += [f"lp creategroup {PASS_GROUP}", f"lp group {PASS_GROUP} permission set {PASS_PERMISSION} true",
+    out += [f"lp creategroup {STARTER_GROUP}", f"lp group {STARTER_GROUP} parent add {RANKS[0]['id']}",
+            f"lp creategroup {PASS_GROUP}", f"lp group {PASS_GROUP} permission set {PASS_PERMISSION} true",
             "lp group default permission set deluxetags.gui true",
             # Earned, never sold: every Season I player, and everyone who paid in Season I (store.md, "Season I").
             "lp creategroup founder", "lp group founder permission set deluxetags.tag.founder true",
@@ -251,10 +255,10 @@ def packages() -> list[dict]:
     out.append(dict(category="Season pass", name=f"Season {SEASON} Starter (pass + 30 days of Ember)",
                     price=STARTER_PRICE, charge="One-time with Remove After 30 days",
                     initial=[f"lp user {{username}} parent add {PASS_GROUP}",
-                             "lp user {username} parent addtemp ember 32d accumulate"], renewal=[],
-                    expiry=["lp user {username} parent removetemp ember"],
+                             f"lp user {{username}} parent addtemp {STARTER_GROUP} 32d accumulate"], renewal=[],
+                    expiry=[f"lp user {{username}} parent removetemp {STARTER_GROUP}"],
                     refund=[f"lp user {{username}} parent remove {PASS_GROUP}",
-                            "lp user {username} parent removetemp ember"]))
+                            f"lp user {{username}} parent removetemp {STARTER_GROUP}"]))
     for b in BUNDLES:
         out.append(dict(category="Bundles", name=b["name"], price=BUNDLE_PRICE, charge="One-time",
                         initial=items_commands(b["items"], b["tags"]), renewal=[], expiry=[],
@@ -325,7 +329,7 @@ def problems() -> list[str]:
                 granted.append(parts[5])
                 if not parts[5].startswith(COSMETIC_NODES):
                     found.append(f"{p['name']}: grants a non-cosmetic permission: {parts[5]}")
-            elif parts[3] == "parent" and parts[5] not in {r["id"] for r in RANKS} | {PASS_GROUP}:
+            elif parts[3] == "parent" and parts[5] not in {r["id"] for r in RANKS} | {PASS_GROUP, STARTER_GROUP}:
                 found.append(f"{p['name']}: gives a group that isn't a cosmetic rank: {parts[5]}")
     for r in RANKS:
         granted += rank_nodes(r)

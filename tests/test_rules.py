@@ -139,3 +139,9 @@ def test_welcome_explains_lifesteal_the_team_size_and_where_the_rulebook_is():
     assert "lifesteal" in text and "24 hours" in text and "golden shovel" in text and "faction" not in text
     assert f"teams of up to {rules.say_number(rules.TEAM_SIZE)}" in text and "rulebook is on the website" in text
     assert ("Rules", f"{rules.SITE}/guide/rules") in [(label, url) for label, url, _ in rules.LINKS]
+
+
+def test_the_pause_menu_store_link_opens_the_cosmetic_store():
+    (store,) = [(url, blurb) for label, url, blurb in rules.LINKS if label == "Store"]
+    assert store[0] == f"{rules.SITE}/#store"  # the site's #pricing section is gone
+    assert "cosmetic" in store[1].lower() and "Server Pass" not in store[1]

@@ -198,15 +198,15 @@ def founder_files() -> dict[str, str]:
     """
     fn = f"data/{NS}/function/wardrobe/founder"
     ticks = LAUNCH_SECONDS * 20
-    season_one = ("execute unless score #season rw.day matches 1 run return run tellraw @s "
-                  + text({"text": "The launch weekend's window is only for Season I.", "color": "red"}))
+    # Season I (1) and the relaunch (2) each open with a launch weekend; a later season has none.
+    season_one = ("execute unless score #season rw.day matches 1..2 run return run tellraw @s "
+                  + text({"text": "The launch weekend's window is only for a launch season.", "color": "red"}))
     gold = "gold"
     return {
         f"{fn}/open.mcfunction": "\n".join([
-            "# Opens the launch weekend: monkey:rules/launch runs this (staff can too, if the launch didn't). Season I",
-            f"# only. It lasts {LAUNCH_SECONDS // 3600} hours of game time; deploy/monkey-week.sh moves the end to "
-            "the end of Sunday,",
-            "# Pacific, on the wall clock.",
+            "# Opens the launch weekend: monkey:rules/launch runs this (staff can too, if the launch didn't).",
+            f"# Seasons 1 and 2 only. It lasts {LAUNCH_SECONDS // 3600} hours of game time; deploy/monkey-week.sh",
+            "# moves the end to the end of Sunday, Pacific, on the wall clock.",
             season_one,
             "scoreboard players set #founder.open rw.day 1",
             "scoreboard players set #founder.auto rw.day 1",
@@ -218,7 +218,7 @@ def founder_files() -> dict[str, str]:
         ]) + "\n",
         f"{fn}/open_for.mcfunction": "\n".join([
             "# Macro {hours:N}, staff only: opens the window (or keeps it open) for N hours of game time from now.",
-            "# The wall clock no longer moves its end; founder/close shuts it early. Season I only.",
+            "# The wall clock no longer moves its end; founder/close shuts it early. Seasons 1 and 2 only.",
             season_one,
             "$scoreboard players set #founder.until rw.day $(hours)",
             "scoreboard players operation #founder.until rw.day *= #hour rw.const",

@@ -192,11 +192,23 @@ try {
     $off = @("$((Read-ServerProperties (Join-Path $server 'server.properties'))['initial-disabled-packs'])" -split ',' |
         ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $available = (Invoke-Monkey @('rcon', 'datapack list available')) -join "`n"
-    $left = @([regex]::Matches($available, 'file/[A-Za-z0-9_.-]+') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    # Paper shortens this reply too once it's long: it ends in "..." (a name may be cut short) and the names
+    # after the cut are gone. Then the count stands in for them: as many available as switched off, and no whole
+    # name that isn't.
+    $names = @([regex]::Matches($available, 'file/[A-Za-z0-9_.-]+') | ForEach-Object { $_.Value })
+    $cut = $available.Contains('...')
+    $left = @($names | Where-Object { -not $_.EndsWith('...') } | Sort-Object -Unique)
     $stray = @($left | Where-Object { $off -notcontains $_ })
     if ($stray.Count) { $failures.Add("datapacks present but not enabled: $($stray -join ', ')") }
-    $on = @($off | Where-Object { $left -notcontains $_ })
-    if ($on.Count) { $failures.Add("datapacks meant to start switched off are not: $($on -join ', ')") }
+    if ($cut) {
+        $shown = if ($available -match 'There are (\d+) data pack') { [int]$Matches[1] } else { -1 }
+        if ($shown -ne $off.Count) {
+            $failures.Add("$shown datapacks available but $($off.Count) are meant to start switched off: $available")
+        }
+    } else {
+        $on = @($off | Where-Object { $left -notcontains $_ })
+        if ($on.Count) { $failures.Add("datapacks meant to start switched off are not: $($on -join ', ')") }
+    }
     Write-Host "--- switched off: $(if ($off.Count) { $off -join ', ' } else { 'none' })"
     if ($isPaper) {
         # Fabric has no plugins command; its mods are checked in the log below.

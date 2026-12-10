@@ -25,7 +25,11 @@ def test_everything_granted_is_cosmetic():
             if parts[3] == "permission":
                 assert parts[5].startswith(store.COSMETIC_NODES), cmd
             else:
-                assert parts[3] == "parent" and parts[5] in {r["id"] for r in store.RANKS} | {store.PASS_GROUP}, cmd
+                allowed = {r["id"] for r in store.RANKS} | {store.PASS_GROUP, store.STARTER_GROUP}
+                assert parts[3] == "parent" and parts[5] in allowed, cmd
+    # The Starter's group may only stand in for a cosmetic rank: its whole setup is inheriting one.
+    setup = [c for c in store.luckperms_commands() if f" {store.STARTER_GROUP} " in c + " "]
+    assert setup == [f"lp creategroup {store.STARTER_GROUP}", f"lp group {store.STARTER_GROUP} parent add ember"]
 
 
 @pytest.mark.parametrize("bad", ["essentials.fly", "essentials.sethome.multiple.vip", "ultracosmetics.gadgets.tsunami",
@@ -92,3 +96,20 @@ def test_nothing_sold_or_given_is_broken_on_bedrock(monkeypatch):
     ranks[-1]["cosmetics"]["Projectile-Effects"].append("MagicCrit")
     monkeypatch.setattr(store, "RANKS", ranks)
     assert any("not on Bedrock" in p for p in store.problems())
+
+
+def test_the_starters_ember_time_is_kept_apart_from_a_subscription():
+    # LuckPerms merges temp time on one group, and `removetemp` with no duration takes all of it. The Starter's 30 days
+    # live on a group of their own (which inherits Ember), so its expiry or refund can't end a paid subscription.
+    starter = next(p for p in store.packages() if p["name"].endswith("Starter (pass + 30 days of Ember)"))
+    monthly = next(p for p in store.packages() if p["name"] == "Ember (monthly)")
+    grant = f"lp user {{username}} parent addtemp {store.STARTER_GROUP} 32d accumulate"
+    take = f"lp user {{username}} parent removetemp {store.STARTER_GROUP}"
+    assert store.STARTER_GROUP != "ember" and grant in starter["initial"]
+    assert starter["expiry"] == [take] and take in starter["refund"]
+    every = [c for p in (starter, monthly) for e in ("initial", "renewal", "expiry", "refund") for c in p[e]]
+    assert not [c for c in starter["initial"] + starter["expiry"] + starter["refund"] if " ember " in c + " "]
+    assert all(store.STARTER_GROUP not in c for c in monthly["expiry"] + monthly["refund"]), every
+    lp = store.luckperms_commands()
+    assert lp.index(f"lp creategroup {store.STARTER_GROUP}") > lp.index("lp creategroup ember")
+    assert f"lp group {store.STARTER_GROUP} parent add ember" in lp

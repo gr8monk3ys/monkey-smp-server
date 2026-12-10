@@ -1,5 +1,6 @@
 """Snapshots of fake Paper and Fabric server folders and a client instance, with Modrinth/Paper/Fabric
 answers keyed to the hashes of the tiny files each test makes."""
+import hashlib
 import json
 
 import pytest
@@ -280,3 +281,32 @@ def test_snapshot_no_longer_captures_a_client(what, capsys):
     with pytest.raises(SystemExit):
         snapshot.main([what, "somewhere"])
     assert "invalid choice" in capsys.readouterr().err
+
+
+def _pin_floodgate(repo, jar):
+    """Put a GeyserMC Floodgate pin (ADR-0010) for `jar` into the repo's current manifest."""
+    build = {"version": "2.2.5", "build": 141,
+             "downloads": {"spigot": {"name": "floodgate-spigot.jar", "sha256": hashlib.sha256(jar).hexdigest()}}}
+    m = repo.load_manifest()
+    m["plugins"] = [*m["plugins"], entries.geysermc("floodgate", build, jar)]
+    repo.save_manifest(m)
+    return m["plugins"][-1]
+
+
+def test_snapshot_server_keeps_a_geysermc_pin_whose_jar_is_unchanged(server, paper_repo):
+    jar = write(server.root / "plugins" / "floodgate-spigot.jar", b"floodgate 141")
+    pin = _pin_floodgate(paper_repo, jar)
+    server.expect_lookup(jar)  # not on Modrinth: the lookup finds nothing for it
+    m = snapshot.snapshot_server(server.root, repo=paper_repo, upstream=Upstream(server.modrinth.http))
+
+    assert pin in m["plugins"]
+    assert [p["file"] for p in m["plugins"]] == ["floodgate-spigot.jar", "Plugin-1.0.jar"]
+    assert validate.validate(m, paper_repo) == []
+
+
+def test_snapshot_server_still_fails_on_a_changed_geysermc_jar(server, paper_repo):
+    _pin_floodgate(paper_repo, b"floodgate 141")
+    changed = write(server.root / "plugins" / "floodgate-spigot.jar", b"floodgate 142")
+    server.expect_lookup(changed)
+    with pytest.raises(SystemExit, match="floodgate-spigot.jar"):
+        snapshot.snapshot_server(server.root, repo=paper_repo, upstream=Upstream(server.modrinth.http))

@@ -96,3 +96,19 @@ def test_money_supply_reads_essentials_userdata(tmp_path: Path):
 def test_money_supply_of_an_empty_folder(tmp_path: Path):
     assert economy.supply(tmp_path) == {"players": 0, "total": 0, "median": 0.0, "top_1pct_share": 0.0,
                                         "top_10_share": 0.0}
+
+
+def test_a_section_dropped_from_the_table_loses_its_shop_files(tmp_path):
+    (tmp_path / economy.TABLE).parent.mkdir(parents=True)
+    (tmp_path / economy.TABLE).write_bytes((REPO.root / economy.TABLE).read_bytes())
+    shops = tmp_path / economy.SHOP_DIR
+    for old in ("sections/Gone.yml", "shops/Gone.yml"):
+        (shops / old).parent.mkdir(parents=True, exist_ok=True)
+        (shops / old).write_text("old section\n", encoding="utf-8")
+    (shops / "config.yml").write_text("hand-written\n", encoding="utf-8")
+
+    assert economy.write(tmp_path, check=True) == 1  # the check reports the leftover files
+    assert economy.write(tmp_path, check=False) == 0
+    assert not (shops / "sections/Gone.yml").exists() and not (shops / "shops/Gone.yml").exists()
+    assert (shops / "config.yml").read_text(encoding="utf-8") == "hand-written\n"  # only the generated folders
+    assert economy.write(tmp_path, check=True) == 0

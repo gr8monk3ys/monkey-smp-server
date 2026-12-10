@@ -74,13 +74,16 @@ def pin_paper(manifest: dict, mc: str, upstream: Upstream) -> dict:
 def pin_stack(manifest: dict, slugs, upstream: Upstream) -> tuple[dict, list[dict]]:
     """The manifest with each plugin added, and one report row per slug (in `slugs` order)."""
     mc = manifest["minecraft"]
-    projects = {p["slug"]: p for p in upstream.modrinth_projects(slugs).values()}
+    # A plugin can be named by slug or by Modrinth project id; either way it's reported and pinned by slug.
+    found = upstream.modrinth_projects(slugs).values()
+    projects = {**{p["slug"]: p for p in found}, **{p["id"]: p for p in found}}
     rows, plugins, deps = [], [], {}
-    for slug in slugs:
-        p = projects.get(slug)
+    for name in slugs:
+        p = projects.get(name)
         if not p:
-            rows.append({"slug": slug, "problem": "not on Modrinth under this slug"})
+            rows.append({"slug": name, "problem": "not on Modrinth under this slug"})
             continue
+        slug = p["slug"]
         allowed = entries.channels(slug)
         v = upstream.newest(p["id"], mc, LOADERS["plugin"], allowed)
         channel = None

@@ -40,11 +40,11 @@
     },
     {
       "label": "Store",
-      "tooltip": "The Server Pass and supporter tiers",
+      "tooltip": "Cosmetics only: ranks, the season pass, pets",
       "width": 140,
       "action": {
         "type": "minecraft:open_url",
-        "url": "https://monkeysmp.lscaturchio.xyz/#pricing"
+        "url": "https://monkeysmp.lscaturchio.xyz/#store"
       }
     }
   ],

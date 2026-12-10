@@ -226,8 +226,13 @@ def snapshot_server(server_dir, *, repo=REPO, upstream: Upstream | None = None, 
     original_paths = (files_in(mod_originals, (".jar",)) if launcher else []) + files_in(pack_originals, (".zip",))
     found = identify(upstream, plugin_paths + mod_paths + pack_paths + original_paths)
 
-    missing = [p for p in plugin_paths if not found[p]]
+    # A GeyserMC pin (ADR-0010) isn't on Modrinth: keep it while the jar on disk is still that exact build.
+    pinned = [e for e in old.get("plugins", []) if entries.is_geysermc(e)]
+    kept = {p: e for p in plugin_paths if not found[p]
+            for e in pinned if entries.matches(e, p.read_bytes())}
+    missing = [p for p in plugin_paths if not found[p] and p not in kept]
     plugins = [entries.from_disk(*found[p], disk_name=p.name) for p in plugin_paths if found[p]]
+    plugins += list(kept.values())
     new_patches = {}
     mods = _match(mod_paths, mod_originals, found, missing, new_patches)
     datapacks = _match(pack_paths, pack_originals, found, missing, new_patches)

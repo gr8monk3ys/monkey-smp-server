@@ -6,7 +6,7 @@ import { ConfigLink } from "@/components/links";
 // (docs/relaunch/marketing/brand.md has the voice and the taglines).
 
 /** The game the server runs (Paper). Older Java clients join through ViaVersion. */
-export const GAME = "Minecraft Java 26.3";
+export const GAME = "Minecraft Java 26.2";
 
 /** The address Bedrock players type. Bedrock can't follow the SRV record Java uses (config.json's ADDRESS), so it
  * needs the A record that SRV points at, and Geyser's port. */

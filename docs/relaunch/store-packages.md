@@ -26,7 +26,7 @@ Every command runs with **Require the player to be online** on, so LuckPerms kno
 | Package | Price | Charged | On purchase | On renewal | On expiry | On refund or chargeback |
 | --- | --- | --- | --- | --- | --- | --- |
 | Monkey Pass, Season 1 | $7.99 | One-time (the season's premium track; its rewards stay for good) | `lp user {username} parent add pass_s1` | - | - | `lp user {username} parent remove pass_s1` |
-| Season 1 Starter (pass + 30 days of Ember) | $10.99 | One-time with Remove After 30 days | `lp user {username} parent add pass_s1`<br>`lp user {username} parent addtemp ember 32d accumulate` | - | `lp user {username} parent removetemp ember` | `lp user {username} parent remove pass_s1`<br>`lp user {username} parent removetemp ember` |
+| Season 1 Starter (pass + 30 days of Ember) | $10.99 | One-time with Remove After 30 days | `lp user {username} parent add pass_s1`<br>`lp user {username} parent addtemp ember_starter 32d accumulate` | - | `lp user {username} parent removetemp ember_starter` | `lp user {username} parent remove pass_s1`<br>`lp user {username} parent removetemp ember_starter` |
 
 ### Bundles
 
@@ -237,6 +237,8 @@ lp group crown permission set deluxetags.tag.silverback true
 lp group crown permission set deluxetags.tag.alpha true
 lp group crown permission set deluxetags.tag.legend true
 lp group crown permission set deluxetags.tag.royal true
+lp creategroup ember_starter
+lp group ember_starter parent add ember
 lp creategroup pass_s1
 lp group pass_s1 permission set battlepass.premium true
 lp group default permission set deluxetags.gui true

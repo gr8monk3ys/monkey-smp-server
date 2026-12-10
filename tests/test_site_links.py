@@ -399,3 +399,10 @@ def test_every_old_pack_redirect_lands_on_the_current_file(tmp_path):
     [crossed] = redirects(("/pack/Old-1.0.0.zip", f"/{pack}"))           # an installer link sent to the pack
     assert "not the current .zip" in crossed
     assert site_links.problems(repo)                                     # and --check fails with it
+
+
+def test_the_front_page_names_the_minecraft_version_the_server_runs():
+    import re
+    front = (REPO.root / "site" / "src" / "content" / "front.tsx").read_text(encoding="utf-8")
+    (game,) = re.findall(r'export const GAME = "Minecraft Java ([^"]+)";', front)
+    assert game == REPO.load_manifest()["minecraft"]

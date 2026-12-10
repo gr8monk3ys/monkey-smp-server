@@ -154,3 +154,15 @@ def test_a_borrowed_build_is_pinned_only_when_the_version_has_none(monkeypatch):
     assert {e["slug"]: e["version"] for e in out["plugins"]} == {"essentialsx": "2.22.0", "luckperms": "5.5"}
     by = {r["slug"]: r for r in rows}
     assert by["essentialsx"]["channel"] == "release, built for 26.1.2" and by["luckperms"]["channel"] == "release"
+
+
+def test_a_candidate_can_be_named_by_its_modrinth_project_id():
+    # BattlePass is listed by project id (its slug isn't a stable name): it's found, and reported by slug.
+    http = RecordedHttp()
+    http.add("GET", f"{MODRINTH}/projects?ids={json_query(['id-battlepass'])}",
+             [{"id": "id-battlepass", "slug": "battlepass"}])
+    http.add("GET", (f"{MODRINTH}/project/id-battlepass/version?game_versions={json_query([MC])}"
+                     f"&loaders={json_query(LOADERS['plugin'])}"),
+             [_version("battlepass", "4.1", "release", "2026-11-01T00:00:00Z")])
+    (row,) = relaunch.check_candidates(MC, ["id-battlepass"], Upstream(http))
+    assert row == {"slug": "battlepass", "version": "4.1", "channel": "release"}

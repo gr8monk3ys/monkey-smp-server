@@ -5,7 +5,7 @@
     season_calendar.LAUNCH            # Season I opens: Saturday 7 November 2026, 5 PM Pacific
     season_calendar.SEASONS[n]        # season n's Season (1, and 2 the relaunch); SEASON is the one being played
     season_calendar.RELAUNCH          # the relaunch's Season 1: Saturday 30 January 2027, 5 PM Pacific
-    season_calendar.RELAUNCH_FINALE   # its finale, Saturday 10 April 2027; RELAUNCH_NEXT the next season, 17 April
+    season_calendar.RELAUNCH_FINALE   # its finale, Saturday 3 April 2027; RELAUNCH_NEXT the next season, 10 April
     season_calendar.WEEK_ONE          # the Monday after the launch: week 1 starts there at 12 AM Pacific
     season_calendar.LAUNCH_END        # the launch weekend ends as week 1 starts
     season_calendar.week_at(when)     # the week a moment falls in: 0 (the launch weekend), then 1, 2, ...

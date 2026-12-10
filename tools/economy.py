@@ -199,6 +199,17 @@ def write(root: Path, check: bool) -> int:
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
+    # A section dropped from the table leaves its files behind in the generated folders: remove them.
+    made = shop_files(items)
+    for folder in ("sections", "shops"):
+        for path in sorted((root / SHOP_DIR / folder).glob("*.yml")):
+            name = f"{folder}/{path.name}"
+            if name in made:
+                continue
+            if check:
+                stale.append(name)
+            else:
+                path.unlink()
     if stale:
         print(f"Out of date: {', '.join(stale)}. Run python tools/economy.py", file=sys.stderr)
         return 1

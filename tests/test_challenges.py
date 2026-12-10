@@ -153,12 +153,14 @@ def founder(name: str) -> list[str]:
     return datapack(f"data/monkey/function/wardrobe/founder/{name}.mcfunction").splitlines()
 
 
-def test_the_launch_opens_the_window_for_season_one_only():
+def test_the_launch_opens_the_window_for_both_launches_only():
+    # Season I (1) and the relaunch (2, season_calendar.SEASONS) each had a launch weekend; later seasons don't.
+    assert max(season_calendar.SEASONS) == 2
     launch = rules.rules_files()["data/monkey/function/rules/launch.mcfunction"].splitlines()
     assert "execute unless score #launched rw.day matches 1 run function monkey:wardrobe/founder/open" in launch
     opening = founder("open")
     guard = next(i for i, line in enumerate(opening) if not line.startswith("#"))
-    assert opening[guard].startswith("execute unless score #season rw.day matches 1 run return run tellraw @s ")
+    assert opening[guard].startswith("execute unless score #season rw.day matches 1..2 run return run tellraw @s ")
     assert "scoreboard players set #founder.open rw.day 1" in opening
     assert "scoreboard players set #founder.auto rw.day 1" in opening
     # It closes on its own after the launch weekend's length of game time, even if nothing on the VPS runs.

@@ -685,6 +685,21 @@ the site (the reasons are in docs/adr/0008-pass-prices-settled-before-the-first-
   to the store's wording ("on the whitelist within a minute or two"), the `<Store when="open">` and
   `when="soon"` text in `site/src/app/page.tsx`.
 
+### Supporter tiers while the wardrobe is off
+
+Diego turned the `monkey-wardrobe` data pack off on 2026-11-06 and the owners kept it off. Since then, Ember,
+Banner and Crown have still been sold with sword and helmet skins that nobody can see in game. The chat name
+color (the `tier_*` team) and the Discord, title, banner, wall and landmark perks don't need the pack. The
+wardrobe's scores are in the world, so `rw.tier` is still set on purchase and taken off on expiry while the
+pack is off. An owner picks one of these:
+
+- **Turn it back on:** `monkey rcon 'datapack enable "file/monkey-wardrobe"'`, then set `monkey-wardrobe` to
+  `on` in `site/live-packs.json`. The timed jobs pick it up by themselves (`JOB_PACKS` in `deploy/lib.sh`). Every
+  supporter's skins show at once, because they depend only on `rw.tier`. The day count restarts from the day
+  it comes back on, since `monkey-day` skipped the days it was off.
+- **Keep it off until Season I ends (23 Jan 2027):** in Tebex, add "Sword and helmet skins are not running on
+  the server this season" to each tier's description. Then tell current supporters, and refund the ones who ask.
+
 ## Monitoring, the daily restart and the update check
 
 | What | Runs on | Does |

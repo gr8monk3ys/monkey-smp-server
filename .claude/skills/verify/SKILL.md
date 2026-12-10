@@ -1,25 +1,50 @@
 ---
 name: verify
-description: Boots the Monkey SMP public site (site/, Next.js with bun) and checks the front page and the player guide render; says how the game server itself is boot-tested.
+description: Launch the Monkey SMP public site (site/, Next.js with bun), drive its top features from features/README.md, and collect evidence for a PR; says how the game server itself is boot-tested.
 ---
 
 # Verify the running site
 
-The site is the part of this repo that boots in seconds. It needs no secrets.
+The site boots in seconds and needs no secrets. Work from `site/` and use one shell, so Cleanup can find the server.
 
-1. Install: `cd site && bun install --frozen-lockfile`
-2. From `site/`, start, probe and stop in one shell (pick a free port):
+## Launch
 
-   ```bash
-   (bun dev -p 3113 >/dev/null 2>&1 &)
-   for i in $(seq 90); do curl -fsS -o /dev/null localhost:3113 2>/dev/null && break; sleep 1; done
-   curl -sS localhost:3113 | grep -o '<title>[^<]*</title>'
-   curl -sS -o /dev/null -w '%{http_code}\n' localhost:3113/guide
-   kill $(lsof -ti tcp:3113)
-   ```
+```bash
+bun install --frozen-lockfile
+(bun dev -p 3113 >/tmp/monkey-dev.log 2>&1 &)
+for i in $(seq 90); do curl -fsS -o /dev/null localhost:3113 2>/dev/null && break; sleep 1; done
+```
 
-3. Expect `<title>Monkey SMP: a Minecraft factions SMP server on Fabric</title>` and `200`.
-4. `next dev` writes an untracked `site/AGENTS.md`. Delete it before committing.
+## Doctor
+
+When `localhost:3113` does not answer after 90 seconds:
+- `tail -20 /tmp/monkey-dev.log` shows the build error.
+- `lsof -ti tcp:3113` prints a PID: another server holds the port. Pick another port.
+- `bun run typecheck` and `bun run lint` find what broke the build.
+- `site/config.json` holds the address, links and launch time. A bad edit there breaks every page.
+
+## Drive
+
+Run the check for each feature in `features/README.md` that your change touches, and always the front page:
+
+```bash
+curl -sS localhost:3113 | grep -o '<title>[^<]*</title>'
+# Monkey SMP: a Minecraft factions SMP server on Fabric
+```
+
+`docs/feature-map.md` has every feature, when a change reaches past the top five.
+
+## Evidence
+
+Paste under `## Evidence` in the PR: each command you ran and its output line. For a visual change, also add a
+screenshot of the page, taken with Playwright's Chromium.
+
+## Cleanup
+
+```bash
+kill $(lsof -ti tcp:3113)
+rm -f AGENTS.md   # `next dev` writes it; never commit it
+```
 
 ## The game server
 

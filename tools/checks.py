@@ -97,6 +97,8 @@ CHECKS = (
           "the manifest, package, client pack and site agree"),
     Check("datapacks", "", lambda root: [[sys.executable, "-X", "utf8", "tools/datapacks.py", "--check"]],
           "the committed generated packs match their tables"),
+    Check("ratchet", "", lambda root: [[sys.executable, "-X", "utf8", "tools/agent_ratchet.py"]],
+          "suppressions and uncited TODOs only fall, CLAUDE.md stays under 200 lines"),
     Check("sh", "dash", lambda root: [["dash", "-n", str(p)] for p in sh_scripts(root)],
           "dash -n on every POSIX sh script"),
     Check("pester", "powershell", pester, "the PowerShell unit tests (Pester 5)"),

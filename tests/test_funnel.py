@@ -1,5 +1,6 @@
 import datetime as dt
 import gzip
+import json
 import re
 
 import pytest
@@ -154,3 +155,19 @@ def test_store_deliveries_with_none_in_the_logs(tmp_path, capsys):
     log(tmp_path, "2026-11-02", joins("10:01:00", "SomeoneFake"))
     assert funnel.deliveries_main([str(tmp_path)]) == 1
     assert "no store deliveries" in capsys.readouterr().out
+
+
+def test_summary_json_is_counts_only(logs, capsys):
+    assert funnel.main([str(PAYMENTS), str(logs), "--summary-json"]) == 0
+    out = capsys.readouterr().out
+    # Kai (3 months), Late (renewed 11-15), the renamed player and NoShow hold a pass on 11-20.
+    assert json.loads(out) == {"as_of": "2026-11-20", "buyers": 6, "paying": 4,
+                               "renewal": 0.5, "d7": 0.4, "paid_4w": 3}
+    assert "Fake" not in out and "@" not in out
+
+
+def test_summary_json_with_nothing_due_says_null(logs, capsys):
+    funnel.main([str(PAYMENTS), str(logs), "--as-of", "2026-09-06", "--summary-json"])
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["renewal"] is None and doc["d7"] is None
+    assert doc["paying"] == 2   # Alex and Sam, both inside their first month

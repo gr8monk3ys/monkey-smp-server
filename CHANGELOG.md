@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`tools/funnel.py --summary-json` prints the pass funnel as counts only** (buyers, players holding a pass,
+  month-2 renewal rate, D7, paid pass payments in the last 4 weeks), never a name, for the orchestrator's weekly
+  product verdict to read over SSH.
+
 ## [3.6.0] - 2026-11-15
 
 ### Fixed

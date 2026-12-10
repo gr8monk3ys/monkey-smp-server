@@ -95,21 +95,21 @@ Running now (since October 2026): a Reizor Hosting "Ryzen 9 9950X VPS 16GB" in D
    weeknight supply drops (docs/ADMIN.md, "Supply drops"), and place the spawn NPCs once the server is up
    (docs/ADMIN.md, "Spawn NPCs"). The outposts, omens, sieges, news and status timers go in the same way
    (`--check`, then `sudo sh ... --install`); docs/upgrades/HISTORY.md has each one's steps.
-8. **DNS** (Cloudflare, which holds the lscaturchio.xyz zone): an `A` record `play.monkeysmp` to the VPS
-   address with the proxy off ("DNS only": Cloudflare's proxy carries only web traffic), and an `SRV` record `_minecraft._tcp.monkeysmp` with priority 0, weight 5, port 25565, target
-   `play.monkeysmp.lscaturchio.xyz`, TTL 60. Players then type `monkeysmp.lscaturchio.xyz` with no
-   port, while the same name serves the website. Voice chat finds the server by itself. For the map, an `A`
-   record `map.monkeysmp` to the same address, also "DNS only": Caddy gets the certificate itself. The zone has
-   a wildcard record that sends any other name to Vercel, so without its own record the map name lands there.
+8. **DNS** (Vercel DNS, team "Personal", which has held the lscaturchio.xyz zone since about 2026-11-29: edit
+   records in the Vercel dashboard under Domains > lscaturchio.xyz, or with `vercel dns add`): an `A` record
+   `play.monkeysmp` to the VPS address, and an `SRV` record `_minecraft._tcp.monkeysmp` with priority 0, weight 5,
+   port 25565, target `play.monkeysmp.lscaturchio.xyz`, all TTL 60. Players then type `monkeysmp.lscaturchio.xyz`
+   with no port, while the same name serves the website. Voice chat finds the server by itself. For the map, an `A`
+   record `map.monkeysmp` to the same address: Caddy gets the certificate itself. The zone has a wildcard `ALIAS`
+   that sends any other name to Vercel, so without its own record the map name lands there.
+   The fleet's website check only fetches the site, so it can't see a broken game address; a join probe being
+   added in gr8monk3ys/orchestrator checks the game address itself.
 9. **The live map over HTTPS** (after step 8, so Let's Encrypt can reach the VPS by name). As root, install
    Caddy from its apt repository (https://caddyserver.com/docs/install), copy the repo's `deploy/Caddyfile`
    to `/etc/caddy/Caddyfile` and run `systemctl reload caddy`. It proxies the map to BlueMap and serves the
    website's status file beside it (docs/upgrades/HISTORY.md, "The website's status"). Caddy gets and renews the certificate and redirects `http://` to `https://`. The site's `MAP_URL` links
    there. Then fit the map to the border (docs/ADMIN.md, "The live map"): before the first fit the map
    shows everything Chunky generated, which is land the border acts haven't opened yet.
-   Caddy rather than Cloudflare's proxy: the proxy would hide the address, but the game's own record shows
-   it anyway, and it would need an Origin Rule for port 8100 plus a firewall list of Cloudflare's address
-   ranges kept up to date by hand.
 10. **Off-site backups**: see "Set up the off-site copy" under "Backups off the machine" below.
 
 ## Day to day
@@ -614,7 +614,7 @@ When the VPS or its provider is down for longer than a restart:
    `server\mods\tebex` this time: here the store should deliver (see "Payments and Discord").
 2. Start the playit.gg agent (set up once, as in `READ ME FIRST.txt`). Its tunnel address and port stay
    the same between runs; a premium playit.gg account adds a UDP tunnel for voice chat.
-3. In Cloudflare DNS, point the `_minecraft._tcp.monkeysmp` SRV record at the playit address and port,
+3. In Vercel DNS (step 8 of the setup), point the `_minecraft._tcp.monkeysmp` SRV record at the playit address and port,
    and each join address's SRV record (`_minecraft._tcp.yt.monkeysmp` and the rest, docs/PROMOTION.md)
    too. With TTL 60, players reconnect to the same name within minutes.
 4. When the VPS is back, stop the home server, copy its `server` folder back to the VPS, swap the SRV
@@ -684,6 +684,21 @@ the site (the reasons are in docs/adr/0008-pass-prices-settled-before-the-first-
   pages say passes are arranged in the Discord and staff whitelist buyers by hand, and setting it switches them
   to the store's wording ("on the whitelist within a minute or two"), the `<Store when="open">` and
   `when="soon"` text in `site/src/app/page.tsx`.
+
+### Supporter tiers while the wardrobe is off
+
+Diego turned the `monkey-wardrobe` data pack off on 2026-11-06 and the owners kept it off. Since then, Ember,
+Banner and Crown have still been sold with sword and helmet skins that nobody can see in game. The chat name
+color (the `tier_*` team) and the Discord, title, banner, wall and landmark perks don't need the pack. The
+wardrobe's scores are in the world, so `rw.tier` is still set on purchase and taken off on expiry while the
+pack is off. An owner picks one of these:
+
+- **Turn it back on:** `monkey rcon 'datapack enable "file/monkey-wardrobe"'`, then set `monkey-wardrobe` to
+  `on` in `site/live-packs.json`. The timed jobs pick it up by themselves (`JOB_PACKS` in `deploy/lib.sh`). Every
+  supporter's skins show at once, because they depend only on `rw.tier`. The day count restarts from the day
+  it comes back on, since `monkey-day` skipped the days it was off.
+- **Keep it off until Season I ends (23 Jan 2027):** in Tebex, add "Sword and helmet skins are not running on
+  the server this season" to each tier's description. Then tell current supporters, and refund the ones who ask.
 
 ## Monitoring, the daily restart and the update check
 
@@ -847,8 +862,8 @@ on a command line. Without it nothing is posted, and Uptime Kuma still says when
 
 Set it up once, on a quiet day, after a release that has it is live:
 
-1. In Cloudflare, an `A` record `staff.monkeysmp` to the same address as `map.monkeysmp`, "DNS only": Caddy gets the
-   certificate itself. Without its own record the name falls to the zone's wildcard and lands on Vercel.
+1. In Vercel DNS (setup step 8), an `A` record `staff.monkeysmp` to the same address as `map.monkeysmp`: Caddy gets
+   the certificate itself. Without its own record the name falls to the zone's wildcard and lands on Vercel.
 2. A login for each person. The password is random, shown once and kept only as a hash in `/etc/caddy/staff-logins`,
    so put it straight in a password manager and pass it on privately:
 
@@ -1533,6 +1548,6 @@ The question for Reizor support (the owner sends it):
 4. **A new address.** The current one is already public, so the proxy only hides a new one. The map's
    `A` record names the same machine and would leak the new address too, so the map moves behind an HTTP
    proxy or off the VPS at the same time.
-5. **DNS last.** Point the `_minecraft._tcp.monkeysmp` SRV record at the TCPShield address, and each join
+5. **DNS last.** In Vercel DNS, point the `_minecraft._tcp.monkeysmp` SRV record at the TCPShield address, and each join
    address's SRV record with it (docs/PROMOTION.md), as for a failover. Then check the Uptime Kuma game
    monitor still answers through it.

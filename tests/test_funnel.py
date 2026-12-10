@@ -1,5 +1,6 @@
 import datetime as dt
 import gzip
+import json
 import re
 
 import pytest
@@ -42,7 +43,7 @@ def logs(tmp_path):
 
 
 def test_sessions_close_on_leave_stop_midnight_and_log_end(logs):
-    played, names, first, last = funnel.sessions(logs, funnel.UTC)
+    played, names, first, last, _ = funnel.sessions(logs, funnel.UTC)
     def at(*when):
         return dt.datetime(*when, tzinfo=funnel.UTC)
     assert played["kaifake"][0] == (at(2026, 9, 15, 20), at(2026, 9, 15, 20, 45))
@@ -119,3 +120,54 @@ def test_the_fixture_holds_no_real_buyers():
     assert emails and set(emails) == {"example.com"}
     assert set(re.findall(r",(\d+\.\d+\.\d+)\.\d+\n", text)) == {"203.0.113"}   # documentation addresses
     assert all(name.endswith("Fake") for name in re.findall(r"^tbx-fake-\d+,[^,]+,(\w+),", text, re.MULTILINE))
+
+
+def tebex(t, name, offline=True):
+    """Tebex's mod logs each command it runs (Tebex-Minecraft's BasePluginPlatform). On Fabric its log4j logger
+    name isn't in the server log's pattern, so the line has no "[Tebex]" in front."""
+    kind = "offline command" if offline else "command"
+    return t, "pool-3-thread-1/INFO", f"Dispatching {kind} 'whitelist add {name}' for player '{name}'."
+
+
+def test_store_deliveries_and_first_joins_without_the_csv(tmp_path, capsys):
+    log(tmp_path, "2026-11-02",
+        tebex("10:00:00", "BuyerFake"), tebex("10:00:10", "BuyerFake"),   # Tebex re-ran it: still one delivery
+        joins("10:01:00", "BuyerFake"), joins("11:00:00", "BuyerFake", "left"),
+        tebex("12:00:00", "SlowFake", offline=False), tebex("13:00:00", "GhostFake"),
+        server("13:30:00", "<ChatFake> Dispatching offline command 'whitelist add ChatFake' for player 'x'."),
+        server("14:00:00", "Dispatching offline command 'scoreboard players add SlowFake rw.months 1' "
+                           "for player 'SlowFake'."))
+    log(tmp_path, "2026-11-04", joins("09:00:00", "SlowFake"), joins("09:30:00", "SlowFake", "left"))
+    log(tmp_path, "2026-11-10", tebex("08:00:00", "BuyerFake"), tebex("08:05:00", "LateFake"))
+    assert funnel.deliveries_main([str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "Fake" not in out                     # counts only: no player names in the numbers
+    lines = out.splitlines()
+    assert lines[0] == "store deliveries (Tebex's whitelist add) and first joins, logs 2026-11-02 to 2026-11-10"
+    rows = {line.split()[0]: line.split()[1:] for line in lines if re.match(r"\d{4}-\d{2}-\d{2} ", line)}
+    # Week of 2 Nov: Buyer (joined in a minute), Slow (two days later), Ghost (never). Week of 9 Nov: Late only;
+    # Buyer's second whitelist add is the same buyer, not a new delivery.
+    assert rows == {"2026-11-02": ["3", "2", "1"], "2026-11-09": ["1", "0", "0"]}
+    assert lines[-1] == "total: 4 delivered, 2 joined, 1 within a day"
+
+
+def test_store_deliveries_with_none_in_the_logs(tmp_path, capsys):
+    log(tmp_path, "2026-11-02", joins("10:01:00", "SomeoneFake"))
+    assert funnel.deliveries_main([str(tmp_path)]) == 1
+    assert "no store deliveries" in capsys.readouterr().out
+
+
+def test_summary_json_is_counts_only(logs, capsys):
+    assert funnel.main([str(PAYMENTS), str(logs), "--summary-json"]) == 0
+    out = capsys.readouterr().out
+    # Kai (3 months), Late (renewed 11-15), the renamed player and NoShow hold a pass on 11-20.
+    assert json.loads(out) == {"as_of": "2026-11-20", "buyers": 6, "paying": 4,
+                               "renewal": 0.5, "d7": 0.4, "paid_4w": 3}
+    assert "Fake" not in out and "@" not in out
+
+
+def test_summary_json_with_nothing_due_says_null(logs, capsys):
+    funnel.main([str(PAYMENTS), str(logs), "--as-of", "2026-09-06", "--summary-json"])
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["renewal"] is None and doc["d7"] is None
+    assert doc["paying"] == 2   # Alex and Sam, both inside their first month

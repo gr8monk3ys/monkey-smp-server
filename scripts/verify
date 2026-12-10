@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-uv run --frozen python tools/checks.py ruff pytest validate datapacks sh pester staff-ui
+uv run --frozen python tools/checks.py ruff pytest validate datapacks ratchet sh pester staff-ui
 
 cd site
 bun install --frozen-lockfile

@@ -13,5 +13,31 @@
     "mattpocock-skills@lorenzos-claude-code": true,
     "impeccable@lorenzos-claude-code": true,
     "ponytail@lorenzos-claude-code": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(credentials*)",
+      "Read(serviceAccount*.json)",
+      "Read(secrets/**)",
+      "Read(!.env*.example)",
+      "Read(!.env*.template)",
+      "Read(!.env*.sample)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(credentials*)",
+      "Edit(secrets/**)",
+      "Edit(!.env*.example)",
+      "Edit(!.env*.template)",
+      "Edit(!.env*.sample)",
+      "Read(./package/server/server.properties)",
+      "Read(./deploy/*.env)",
+      "Read(./*.csv)"
+    ]
   }
 }

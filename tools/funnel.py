@@ -1,6 +1,7 @@
 """The pass funnel: Tebex payments matched to the server's join logs.
 
-    python tools/funnel.py PAYMENTS.csv PATH/TO/server/logs [--as-of YYYY-MM-DD]
+    python tools/funnel.py PAYMENTS.csv PATH/TO/server/logs [--as-of YYYY-MM-DD] [--summary-json]
+    python tools/funnel.py deliveries PATH/TO/server/logs
 
 Follows everyone who bought an access pass through five steps: the purchase, their first join after it,
 30 minutes played, coming back 7 or more days after that first join (D7), and the pass renewed. Prints
@@ -13,11 +14,16 @@ Tebex doesn't publish the export's columns, so this finds them by name and says 
 guesses wrong, name the column with --col, e.g. --col username="Minecraft Username". Tebex dates are UTC;
 log times are the server's clock, UTC unless TZ is set in package/docker/.env (then pass --log-tz).
 
+`deliveries` needs no export: it counts the buyers Tebex's mod whitelisted (its "Dispatching ... 'whitelist add
+NAME'" log line, the first per name, since Tebex can run one command more than once) by week, and how many of
+them joined afterwards, and within a day. It prints counts only, never a name.
+
 Stdlib only; nothing leaves the machine.
 """
 import argparse
 import csv
 import datetime as dt
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -32,6 +38,8 @@ LINE = re.compile(r"^\[(\d{2}):(\d{2}):(\d{2})\] \[[^\]]*\]: (.*)$")
 JOINED = re.compile(r"^(?:System chat: )?([A-Za-z0-9_]{1,16})(?: \(formerly known as [A-Za-z0-9_]+\))? "
                     r"(joined|left) the game$")
 UUID_LINE = re.compile(r"^UUID of player ([A-Za-z0-9_]{1,16}) is ([0-9a-fA-F-]{32,36})$")
+# Tebex's Fabric mod logs each command it runs; the server log's pattern leaves out its logger name, so no "[Tebex]".
+DELIVERED = re.compile(r"^Dispatching (?:offline )?command 'whitelist add ([A-Za-z0-9_]{1,16})'")
 
 # Column names to look for, per field, compared without case, spaces or punctuation.
 COLUMNS = {
@@ -156,13 +164,16 @@ def norm_uuid(text: str) -> str:
 
 
 def sessions(logs: Path, tz: dt.tzinfo) -> tuple[dict[str, list[tuple[dt.datetime, dt.datetime]]],
-                                                 dict[str, set[str]], dt.date | None, dt.date | None]:
-    """{lowercase name: [(start, end) in UTC]}, {uuid: names}, and the first and last day the logs cover.
+                                                 dict[str, set[str]], dt.date | None, dt.date | None,
+                                                 dict[str, dt.datetime]]:
+    """{lowercase name: [(start, end) in UTC]}, {uuid: names}, the first and last day the logs cover, and
+    {lowercase name: when Tebex first whitelisted them}.
 
     A session ends when the player leaves, the server stops or the log ends. Someone still online when the
     log rolls over at midnight shows up in the next log as leaving, and counts from that log's start."""
     out: dict[str, list[tuple[dt.datetime, dt.datetime]]] = defaultdict(list)
     names: dict[str, set[str]] = defaultdict(set)
+    delivered: dict[str, dt.datetime] = {}
     first_day = last_day = None
     for day, text in logs_by_day(logs):
         first_day, last_day = min(first_day or day, day), max(last_day or day, day)
@@ -189,6 +200,8 @@ def sessions(logs: Path, tz: dt.tzinfo) -> tuple[dict[str, list[tuple[dt.datetim
                     out[who].append((online.pop(who, start), now))
             elif u := UUID_LINE.match(msg):
                 names[norm_uuid(u.group(2))].add(u.group(1).lower())
+            elif d := DELIVERED.match(msg):
+                delivered.setdefault(d.group(1).lower(), now)
             elif msg.startswith("Stopping server"):
                 for who, since in online.items():
                     out[who].append((since, now))
@@ -196,7 +209,7 @@ def sessions(logs: Path, tz: dt.tzinfo) -> tuple[dict[str, list[tuple[dt.datetim
         if now:
             for who, since in online.items():
                 out[who].append((since, now))
-    return dict(out), dict(names), first_day, last_day
+    return dict(out), dict(names), first_day, last_day, delivered
 
 
 def follow(payments: list[Payment], played: dict[str, list[tuple[dt.datetime, dt.datetime]]],
@@ -259,6 +272,22 @@ def report(buyers: list[Buyer], as_of: dt.date, logs_from: dt.date | None) -> li
     return lines
 
 
+def summary(payments: list[Payment], buyers: list[Buyer], as_of: dt.date) -> dict:
+    """Counts only, for the fleet's weekly product verdict: never a name."""
+    last: dict[str, Payment] = {}
+    for p in payments:
+        last[p.uuid or p.name.lower()] = p
+
+    def share(hits: list[bool | None]) -> float | None:
+        due = [h for h in hits if h is not None]
+        return round(sum(due) / len(due), 4) if due else None
+    return {"as_of": as_of.isoformat(), "buyers": len(buyers),
+            "paying": sum(1 for p in last.values() if (p.time + p.months * MONTH).date() >= as_of),
+            "renewal": share([b.renewed for b in buyers if b.months == 1]),
+            "d7": share([b.d7 for b in buyers]),
+            "paid_4w": sum(1 for p in payments if (as_of - p.time.date()).days < 28)}
+
+
 def log_zone(text: str) -> dt.tzinfo:
     if m := re.fullmatch(r"([+-])(\d{2}):?(\d{2})", text):
         offset = dt.timedelta(hours=int(m.group(2)), minutes=int(m.group(3)))
@@ -266,7 +295,35 @@ def log_zone(text: str) -> dt.tzinfo:
     return UTC if text.upper() == "UTC" else ZoneInfo(text)
 
 
+def deliveries_main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="funnel.py deliveries",
+                                 description="Store deliveries and first joins, from the server logs alone.")
+    ap.add_argument("logs", type=Path, help="the server's logs/ folder")
+    ap.add_argument("--log-tz", default="UTC", help="the server clock's zone, e.g. America/Los_Angeles (default UTC)")
+    args = ap.parse_args(argv)
+    played, _, logs_from, logs_to, delivered = sessions(args.logs, log_zone(args.log_tz))
+    if not delivered:
+        print(f"no store deliveries (Tebex's whitelist add) in {args.logs}")
+        return 1
+    weeks: dict[dt.date, list[int]] = defaultdict(lambda: [0, 0, 0])
+    for name, when in delivered.items():
+        starts = [begin for begin, end in played.get(name, []) if end >= when]
+        row = weeks[when.date() - dt.timedelta(days=when.weekday())]
+        row[0] += 1
+        row[1] += bool(starts)
+        row[2] += bool(starts and min(starts) - when <= dt.timedelta(days=1))
+    total = [sum(col) for col in zip(*weeks.values(), strict=True)]
+    print("\n".join([f"store deliveries (Tebex's whitelist add) and first joins, logs {logs_from} to {logs_to}",
+                     f"{'week of':<12}{'delivered':>10}{'joined':>8}{'in a day':>10}",
+                     *(f"{w.isoformat():<12}{a:>10}{b:>8}{c:>10}" for w, (a, b, c) in sorted(weeks.items())),
+                     f"total: {total[0]} delivered, {total[1]} joined, {total[2]} within a day"]))
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["deliveries"]:
+        return deliveries_main(argv[1:])
     ap = argparse.ArgumentParser(description="The pass funnel: Tebex payments matched to the join logs.")
     ap.add_argument("payments", type=Path, help="Tebex's payments export (CSV)")
     ap.add_argument("logs", type=Path, help="the server's logs/ folder")
@@ -277,6 +334,8 @@ def main(argv=None) -> int:
     ap.add_argument("--col", action="append", default=[], metavar="FIELD=COLUMN",
                     help=f"name the column for a field ({', '.join(COLUMNS)})")
     ap.add_argument("--date-format", help="strptime format for the date column, if it isn't read right")
+    ap.add_argument("--summary-json", action="store_true",
+                    help="print only counts as JSON (buyers, paying, renewal, d7, paid_4w), no names")
     args = ap.parse_args(argv)
     overrides = dict(c.split("=", 1) for c in args.col)
     payments, notes = read_payments(args.payments, overrides, re.compile(args.pass_re, re.IGNORECASE),
@@ -284,11 +343,14 @@ def main(argv=None) -> int:
     if not payments:
         print("\n".join(notes + ["no paid pass payments in the export (check --pass and the status column)"]))
         return 1
-    played, uuid_names, logs_from, logs_to = sessions(args.logs, log_zone(args.log_tz))
+    played, uuid_names, logs_from, logs_to, _ = sessions(args.logs, log_zone(args.log_tz))
     as_of = args.as_of or max(filter(None, [logs_to, payments[-1].time.date()]))
     payments = [p for p in payments if p.time.date() <= as_of]
     played = {n: [s for s in spans if s[0].date() <= as_of] for n, spans in played.items()}
     buyers = follow(payments, played, uuid_names, as_of)
+    if args.summary_json:
+        print(json.dumps(summary(payments, buyers, as_of), sort_keys=True))
+        return 0
     print("\n".join([f"pass funnel as of {as_of}: {len(buyers)} buyers, {len(payments)} paid pass payments",
                      *notes, f"logs: {logs_from} to {logs_to}" if logs_from else f"logs: none in {args.logs}",
                      "", *report(buyers, as_of, logs_from)]))

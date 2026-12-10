@@ -151,7 +151,7 @@ settle (about 14 days). The owner honours the promise by hand, so keep the line 
 
 **Steps**
 1. Add DNS records for `rd.monkeysmp` (A + SRV, as in `docs/PROMOTION.md`, "The DNS records"). This lets
-   us count Reddit players separately. It's a Cloudflare change, so it's the owner's step.
+   us count Reddit players separately. It's a DNS change in Vercel, so it's the owner's step (done 2026-12-09).
 2. Read r/mcservers' sidebar rules and flair list on the day you post. Fit the title to their format.
 3. Post once, on a weekday evening Pacific (my guess for when the most US players are online). Answer every
    comment from the same account that day.

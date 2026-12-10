@@ -259,6 +259,31 @@ Worth checking monthly, next to the pass funnel below:
   invite ladder and the site matter more than features.
 - **Pass churn** (passes not renewed, divided by passes active at the start of the month).
 
+### From a site visit to a first join
+
+Whether promotion works shows in four numbers, each read in one place. None of them holds a player's name or
+email.
+
+| Step | Where to read it |
+| --- | --- |
+| Visits to the site | Vercel, project `monkey-smp-server`, Analytics: visitors and page views, with the referring sites |
+| Clicks on a store link | The same Analytics page, Events, `Store click` (its `page` says which page the click came from). Counted only while `STORE_URL` is set (`site/src/components/store-clicks.tsx`) |
+| Purchases | Tebex, creator panel, Payments |
+| Buyers whitelisted, and how many joined | `funnel.py deliveries` on the VPS, below |
+
+```sh
+python3 /srv/monkey/repo/tools/funnel.py deliveries /srv/monkey/MonkeySMP-Server/server/logs --log-tz America/Los_Angeles
+```
+
+This needs no export. For each week it counts the buyers Tebex's mod whitelisted (its `Dispatching ... 'whitelist
+add NAME'` line in the server log), and how many of them joined afterwards, and how many within a day. Tebex can run
+one command more than once, so a buyer counts once, at their first `whitelist add`. Purchases in Tebex minus
+deliveries here is purchases that never reached the server: check the mod's connection (`tebex info` in the
+console). Deliveries minus joins is buyers stuck at the install: the full funnel below names them.
+
+Read the four together each week: visits without store clicks is the site's pitch, store clicks without
+purchases is the store page or the price, and deliveries without joins is the install.
+
 ### The pass funnel: from purchase to renewal
 
 ```sh

@@ -152,7 +152,9 @@ CX = 500  # a little left of centre: TikTok, Reels and Shorts put their buttons 
 
 def teaser_frame(t):
     bar = int(t // BAR)
-    b = lambda n: n * BEAT  # noqa: E731  (beats from the start)
+    def b(n):  # beats from the start
+        return n * BEAT
+
     frame = bg((TW, TH), "dark" if bar < 2 else f"canopy{min(bar, 8) // 3}").copy()
 
     if bar < 2:  # Cold open: the heart beats twice, the monkey grabs it.

@@ -42,6 +42,7 @@ export function pacificIso(when: Date): string {
 
 const ORG_ID = siteUrl("/#organization");
 const SITE_ID = siteUrl("/#website");
+const PERSON_ID = "https://lscaturchio.xyz/#person";
 
 /** Who runs the site and what it is: on every page. */
 export function siteGraph() {
@@ -52,6 +53,12 @@ export function siteGraph() {
         "@type": "Organization", "@id": ORG_ID, name: SITE_NAME, url: siteUrl("/"),
         logo: { "@type": "ImageObject", url: siteUrl("/kit/mark-512.png"), width: 512, height: 512 },
         ...(config.DISCORD_INVITE && { sameAs: [config.DISCORD_INVITE] }),
+        // The hosts, as the rulebook names them. Lorenzo's Person is the one every site of his points to by @id.
+        founder: [{ "@id": PERSON_ID }, { "@type": "Person", name: "Diego A. Scaturchio" }],
+      },
+      {
+        "@type": "Person", "@id": PERSON_ID, name: "Lorenzo Scaturchio", url: "https://lscaturchio.xyz",
+        sameAs: ["https://github.com/gr8monk3ys", "https://linkedin.com/in/lorenzo-scaturchio"],
       },
       {
         "@type": "WebSite", "@id": SITE_ID, name: SITE_NAME, url: siteUrl("/"), inLanguage: "en",

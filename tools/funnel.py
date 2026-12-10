@@ -1,6 +1,6 @@
 """The pass funnel: Tebex payments matched to the server's join logs.
 
-    python tools/funnel.py PAYMENTS.csv PATH/TO/server/logs [--as-of YYYY-MM-DD]
+    python tools/funnel.py PAYMENTS.csv PATH/TO/server/logs [--as-of YYYY-MM-DD] [--summary-json]
     python tools/funnel.py deliveries PATH/TO/server/logs
 
 Follows everyone who bought an access pass through five steps: the purchase, their first join after it,
@@ -23,6 +23,7 @@ Stdlib only; nothing leaves the machine.
 import argparse
 import csv
 import datetime as dt
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -271,6 +272,22 @@ def report(buyers: list[Buyer], as_of: dt.date, logs_from: dt.date | None) -> li
     return lines
 
 
+def summary(payments: list[Payment], buyers: list[Buyer], as_of: dt.date) -> dict:
+    """Counts only, for the fleet's weekly product verdict: never a name."""
+    last: dict[str, Payment] = {}
+    for p in payments:
+        last[p.uuid or p.name.lower()] = p
+
+    def share(hits: list[bool | None]) -> float | None:
+        due = [h for h in hits if h is not None]
+        return round(sum(due) / len(due), 4) if due else None
+    return {"as_of": as_of.isoformat(), "buyers": len(buyers),
+            "paying": sum(1 for p in last.values() if (p.time + p.months * MONTH).date() >= as_of),
+            "renewal": share([b.renewed for b in buyers if b.months == 1]),
+            "d7": share([b.d7 for b in buyers]),
+            "paid_4w": sum(1 for p in payments if (as_of - p.time.date()).days < 28)}
+
+
 def log_zone(text: str) -> dt.tzinfo:
     if m := re.fullmatch(r"([+-])(\d{2}):?(\d{2})", text):
         offset = dt.timedelta(hours=int(m.group(2)), minutes=int(m.group(3)))
@@ -317,6 +334,8 @@ def main(argv=None) -> int:
     ap.add_argument("--col", action="append", default=[], metavar="FIELD=COLUMN",
                     help=f"name the column for a field ({', '.join(COLUMNS)})")
     ap.add_argument("--date-format", help="strptime format for the date column, if it isn't read right")
+    ap.add_argument("--summary-json", action="store_true",
+                    help="print only counts as JSON (buyers, paying, renewal, d7, paid_4w), no names")
     args = ap.parse_args(argv)
     overrides = dict(c.split("=", 1) for c in args.col)
     payments, notes = read_payments(args.payments, overrides, re.compile(args.pass_re, re.IGNORECASE),
@@ -329,6 +348,9 @@ def main(argv=None) -> int:
     payments = [p for p in payments if p.time.date() <= as_of]
     played = {n: [s for s in spans if s[0].date() <= as_of] for n, spans in played.items()}
     buyers = follow(payments, played, uuid_names, as_of)
+    if args.summary_json:
+        print(json.dumps(summary(payments, buyers, as_of), sort_keys=True))
+        return 0
     print("\n".join([f"pass funnel as of {as_of}: {len(buyers)} buyers, {len(payments)} paid pass payments",
                      *notes, f"logs: {logs_from} to {logs_to}" if logs_from else f"logs: none in {args.logs}",
                      "", *report(buyers, as_of, logs_from)]))

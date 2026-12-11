@@ -39,7 +39,7 @@ Paste these as they are. Lists that have a field this kit doesn't cover get the 
 > (phone, tablet, console or PC), with nothing to install: Java `monkeysmp.lscaturchio.xyz`, Bedrock
 > `play.monkeysmp.lscaturchio.xyz` port 19132.
 >
-> Website: https://monkeysmp.lscaturchio.xyz · Discord: https://discord.gg/C25hy9Ca9W ·
+> Website: https://monkeysmp.lscaturchio.xyz · Discord: https://playmonkeysmp.com/discord ·
 > Contact: lorenzosca7@protonmail.ch
 >
 > Not an official Minecraft server. Not approved by or associated with Mojang or Microsoft.
@@ -61,7 +61,7 @@ would be disappointed.
 https://monkeysmp.lscaturchio.xyz/kit/server-list-468x60.png. **Icon** (64 × 64): `marketing/server-icon.png`.
 The logo and the Discord banner are in `site/public/kit/` too.
 
-**Links:** website https://monkeysmp.lscaturchio.xyz, Discord https://discord.gg/C25hy9Ca9W, map
+**Links:** website https://monkeysmp.lscaturchio.xyz, Discord https://playmonkeysmp.com/discord, map
 https://map.monkeysmp.lscaturchio.xyz.
 
 **Paid-server field:** where a list asks, say yes and link the pricing section,
@@ -224,7 +224,7 @@ answer comments from the same account that day. Other subreddits only after read
 > sold. [needs the Founder skin]
 >
 > - Website: https://monkeysmp.lscaturchio.xyz
-> - Discord: https://discord.gg/C25hy9Ca9W
+> - Discord: https://playmonkeysmp.com/discord
 > - Address, from launch: `monkeysmp.lscaturchio.xyz`
 > - Live map: https://map.monkeysmp.lscaturchio.xyz
 

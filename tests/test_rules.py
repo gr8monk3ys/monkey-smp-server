@@ -145,3 +145,12 @@ def test_the_pause_menu_store_link_opens_the_cosmetic_store():
     (store,) = [(url, blurb) for label, url, blurb in rules.LINKS if label == "Store"]
     assert store[0] == f"{rules.SITE}/#store"  # the site's #pricing section is gone
     assert "cosmetic" in store[1].lower() and "Server Pass" not in store[1]
+
+
+def test_every_discord_link_goes_through_the_sites_own_redirect():
+    # One stable address: when the Discord server or its invite changes, site/vercel.json changes and nothing
+    # baked into the data pack, the trailer or old posts has to.
+    assert rules.DISCORD == "https://playmonkeysmp.com/discord"
+    vercel = json.loads((REPO.root / "site" / "vercel.json").read_text(encoding="utf-8"))
+    (hop,) = [r for r in vercel["redirects"] if r["source"] == "/discord"]
+    assert hop["destination"].startswith("https://discord.gg/") and hop["permanent"] is False

@@ -5,6 +5,11 @@
   "ignoreCommand": "[ \"$VERCEL_ENV\" = production ] || exit 0; [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] || exit 1; git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . && exit 0; exit 1",
   "redirects": [
     {
+      "source": "/discord",
+      "destination": "https://discord.gg/C25hy9Ca9W",
+      "permanent": false
+    },
+    {
       "source": "/pack/:file*",
       "destination": "/#join",
       "permanent": false

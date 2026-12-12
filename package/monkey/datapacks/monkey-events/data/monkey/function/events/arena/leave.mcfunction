@@ -1,4 +1,4 @@
-# Out of the arena: nothing comes with you, and your real Strength comes back.
+# Out of the arena: nothing comes with you.
 tag @s remove ev.arena
 tag @s remove ev.away
 clear @s
@@ -63,9 +63,6 @@ execute if items entity @s enderchest.25 #minecraft:bundles run item replace ent
 execute if items entity @s enderchest.26 *[custom_data~{monkey_kit:{}}] run item replace entity @s enderchest.26 with minecraft:air
 execute if items entity @s enderchest.26 #minecraft:bundles run item replace entity @s enderchest.26 with minecraft:air
 effect clear @s
-scoreboard players operation @s Strength_SMP+Strength_Level = @s ev.strength
-scoreboard players reset @s ev.strength
-function monkey:events/arena/strength_sync
 gamemode survival @s
 $execute in minecraft:overworld positioned $(lx) $(ly) $(lz) run tp @s ~ ~ ~
-tellraw @s [{"text":"You left the arena. Your Strength is back to +","color":"gray"},{"score":{"name":"@s","objective":"Strength_SMP+Strength_Level"},"color":"white"},{"text":".","color":"gray"}]
+tellraw @s {"text":"You left the arena.","color":"gray"}

@@ -2,7 +2,7 @@
   "about": "Which of package/monkey/datapacks/ run on the live server this season: on; off; returning (staff decided it comes back this season, but it isn't enabled on the server yet); or unknown (not read yet). The site shows a pack's features only when it is on. To flip one, change its line. See tools/live_packs.py.",
   "read": "2026-11-10",
   "packs": {
-    "monkey-armor-repair": "on",
+    "monkey-armor-repair": "off",
     "monkey-boss": "on",
     "monkey-camera": "on",
     "monkey-clips": "off",
@@ -18,7 +18,7 @@
     "monkey-outposts": "off",
     "monkey-rules": "on",
     "monkey-sieges": "off",
-    "monkey-standings": "on",
+    "monkey-standings": "off",
     "monkey-wardrobe": "off"
   }
 }

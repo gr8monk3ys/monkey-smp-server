@@ -1,0 +1,49 @@
+{
+  "criteria": {
+    "shovel": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:all_of",
+            "terms": [
+              {
+                "condition": "minecraft:entity_scores",
+                "entity": "this",
+                "scores": {
+                  "rq.state": {
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:inverted",
+                "term": {
+                  "condition": "minecraft:entity_scores",
+                  "entity": "this",
+                  "scores": {
+                    "rq.claim": {
+                      "min": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "location": [
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "minecraft:golden_shovel"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "monkey:quest/reward/claim"
+  }
+}

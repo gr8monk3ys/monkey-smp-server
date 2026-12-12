@@ -139,15 +139,13 @@ def pack_files() -> dict[str, str]:
         *new_bar(grace_s, "green"),
         "title @a times 10 80 20",
         "title @a subtitle " + js({"text": "Grace: no PvP, Nether closed for 90 minutes", "color": "yellow"}),
-        "title @a title " + js({"text": "The Path To Strength", "color": "gold"}),
+        "title @a title " + js({"text": "Season 1", "color": "gold"}),
         "execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 1",
-        tell("@a", TAG, {"text": "Season I has begun! For 90 minutes there is no PvP and the Nether is closed. "
-                                 "Make your faction with ", "color": "yellow"},
-             {"text": "/oparties create", "color": "aqua"},
-             {"text": ", name it with ", "color": "yellow"},
-             {"text": "/opac player-config set parties.name <name>", "color": "aqua"},
-             {"text": ", and claim your land with ", "color": "yellow"},
-             {"text": "/oclaims", "color": "aqua"},
+        tell("@a", TAG, {"text": "Season 1 has begun! For 90 minutes there is no PvP and the Nether is closed. "
+                                 "Claim your land with a golden shovel, let friends build with ", "color": "yellow"},
+             {"text": "/trust <name>", "color": "aqua"},
+             {"text": ", and set a home with ", "color": "yellow"},
+             {"text": "/sethome", "color": "aqua"},
              {"text": ". At 6:30 the Rise of Kingdoms build battle starts.", "color": "yellow"}),
     )
     f[f"{FN}/grace/end.mcfunction"] = lines(
@@ -162,7 +160,7 @@ def pack_files() -> dict[str, str]:
         f"function {F}/build/start",
     )
     f[f"{FN}/build/start.mcfunction"] = lines(
-        "# Rise of Kingdoms: 3 hours, judged by staff per faction at the end.",
+        "# Rise of Kingdoms: 3 hours, judged by staff per base at the end.",
         f"function {F}/load",  # makes the scores if the server hasn't ticked since the pack came on
         f"execute if score #phase {OBJ_STATE} matches 1.. run return run "
         + tell("@s", BUSY),
@@ -172,13 +170,13 @@ def pack_files() -> dict[str, str]:
         "title @a subtitle " + js({"text": "PvP and the Nether are open. Build until 9:30!", "color": "red"}),
         "title @a title " + js({"text": "Rise of Kingdoms", "color": "gold"}),
         "execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 1",
-        tell("@a", TAG, {"text": "Rise of Kingdoms has started! Staff judge each faction's base at the end:",
+        tell("@a", TAG, {"text": "Rise of Kingdoms has started! Staff judge each team's base at the end:",
                          "color": "yellow"}),
-        tell("@a", {"text": " custom faction banner (1-3), a full 3-high custom wall around your land (1-3), "
+        tell("@a", {"text": " custom team banner (1-3), a full 3-high custom wall around your land (1-3), "
                             "animal farm (1-2), trading post (1-2), house (1-5), automated build (1-3), "
                             "rare items (1-4), "
                             "and 2 points for each block we call out tonight.", "color": "gray"}),
-        tell("@a", {"text": " Prizes: a mace, a smithing template and 64 golden apples, plus +1 Strength.",
+        tell("@a", {"text": " Prizes: a mace, a smithing template and 64 golden apples.",
                     "color": "gray"}),
     )
     f[f"{FN}/build/end.mcfunction"] = lines(
@@ -232,7 +230,7 @@ def pack_files() -> dict[str, str]:
         "title @a title " + js({"text": "Called-out block", "color": "gold"}),
         tell("@a", TAG, {"text": "Called-out block: ", "color": "yellow"},
              {"storage": f"{NS}:nights", "nbt": "call", "color": "aqua"},
-             {"text": " (2 points for each faction that uses it in its base)", "color": "gray"}),
+             {"text": " (2 points for each team that uses it in its base)", "color": "gray"}),
     )
 
     def cmd(c: str, note: str) -> str:

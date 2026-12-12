@@ -187,13 +187,50 @@ try {
     $enabled = (Invoke-Monkey @('rcon', 'datapack list enabled')) -join "`n"
     $count = if ($enabled -match 'There are (\d+) data pack') { [int]$Matches[1] } else { 0 }
     if ($count -lt $datapacks.Count + 1) { $failures.Add("only $count datapacks enabled: $enabled") }
+    # The packs server.properties switches off for a new world (initial-disabled-packs) must be the only ones left
+    # available: each one there, and nothing else.
+    $off = @("$((Read-ServerProperties (Join-Path $server 'server.properties'))['initial-disabled-packs'])" -split ',' |
+        ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $available = (Invoke-Monkey @('rcon', 'datapack list available')) -join "`n"
-    if ($available -match 'file/') { $failures.Add("datapacks present but not enabled: $available") }
+    # Paper shortens this reply too once it's long: it ends in "..." (a name may be cut short) and the names
+    # after the cut are gone. Then the count stands in for them: as many available as switched off, and no whole
+    # name that isn't.
+    $names = @([regex]::Matches($available, 'file/[A-Za-z0-9_.-]+') | ForEach-Object { $_.Value })
+    $cut = $available.Contains('...')
+    $left = @($names | Where-Object { -not $_.EndsWith('...') } | Sort-Object -Unique)
+    $stray = @($left | Where-Object { $off -notcontains $_ })
+    if ($stray.Count) { $failures.Add("datapacks present but not enabled: $($stray -join ', ')") }
+    if ($cut) {
+        $shown = if ($available -match 'There are (\d+) data pack') { [int]$Matches[1] } else { -1 }
+        if ($shown -ne $off.Count) {
+            $failures.Add("$shown datapacks available but $($off.Count) are meant to start switched off: $available")
+        }
+    } else {
+        $on = @($off | Where-Object { $left -notcontains $_ })
+        if ($on.Count) { $failures.Add("datapacks meant to start switched off are not: $($on -join ', ')") }
+    }
+    Write-Host "--- switched off: $(if ($off.Count) { $off -join ', ' } else { 'none' })"
     if ($isPaper) {
         # Fabric has no plugins command; its mods are checked in the log below.
         $plugins = (Invoke-Monkey @('rcon', 'plugins')) -join "`n"
         Write-Host $plugins
         if ($plugins -notmatch "Server Plugins \($($addOns.Count)\)") { $failures.Add('not every plugin loaded') }
+        # Each player feature's command, by the plugin that registers it: a command missing from /help means
+        # its plugin enabled without it. Reported, not failed: a plugin can rename a command in an update.
+        $features = [ordered]@{
+            'balance' = 'essentialsx'; 'pay' = 'essentialsx'; 'home' = 'essentialsx'; 'tpa' = 'essentialsx'
+            'spawn' = 'essentialsx-spawn'; 'shop' = 'economyshopgui'; 'ah' = 'donut-auction'
+            'lifestealz' = 'lifestealz'; 'trust' = 'griefprevention'; 'luckperms' = 'luckperms'
+            'tags' = 'deluxetags'; 'ultracosmetics' = 'ultracosmetics'; 'bluemap' = 'bluemap'; 'npc' = 'fancynpcs'
+            'tebex' = 'tebex'; 'coreprotect' = 'coreprotect'; 'pvp' = 'pvpmanager'
+        }
+        $pinned = @($addOns | ForEach-Object { $_.slug })
+        $missing = @(foreach ($c in $features.Keys) {
+            if ($pinned -notcontains $features[$c]) { continue }
+            $help = (Invoke-Monkey @('rcon', "help $c")) -join ' '
+            if ($help -match 'No help for') { "/$c ($($features[$c]))" }
+        })
+        Write-Host "--- feature commands: $(if ($missing.Count) { 'missing ' + ($missing -join ', ') } else { 'all registered' })"
     }
     $seed = (Invoke-Monkey @('rcon', 'seed')) -join ''
     if ($seed -notmatch [regex]::Escape("[$($manifest.world.seed)]")) { $failures.Add("world seed is not the pinned one: $seed") }

@@ -1,4 +1,4 @@
-"""The first-week quest: five steps a new player can follow in their first days, and a wardrobe skin at the end.
+"""The first-week quest: three steps a new player can follow in their first days.
 
     python tools/datapacks.py          regenerate it with every other generated pack (--check: only compare)
 
@@ -7,28 +7,29 @@ at most ENROLL_DAYS days played, gets the quest (docs/RETENTION.md, "The first w
 and once a day after that (their first second online in a wardrobe day) while it is unfinished, for their
 first REMIND_DAYS days played, with how many steps are done. `/trigger quest` (or the Guide's "Your first week")
 shows the steps with a tick or the player's progress and a hover that says what counts. Each step done says so
-in chat; all of them unlock the Pathfinder blade (rw.quest, tools/wardrobe.py). Anyone can hide it from the
+in chat; all of them finish the quest (rw.quest, which tools/wardrobe.py keeps). It used to unlock the Pathfinder
+blade, a wardrobe skin; the skins are retired, so it gives nothing now but the mark. Anyone can hide it from the
 menu ([Hide]) and bring it back the same way. Veterans never see it: they are marked not taking part the first
 second they are seen after the launch, and the menu tells them so.
 
 How each step is counted: each one reads a score something else on the server already keeps, never a poll of
 its own (STEPS, "score"):
-  guide    rq.guide, which the Guide's right-click sets (an Easy NPC scoreboard action, tools/npcs.py)
+  guide    rq.guide, which the Guide's right-click sets (its talk function, tools/npcs.py)
   home     a hidden advancement on vanilla's any_block_use trigger for a bed, which fires only while the step
            is open for that player (tools/challenges.py's visit advancements do the same)
-  faction  st.faction: tools/diplomacy.py's faction number, written in game by the hourly standings run
-  claim    st.claimed: 1 once the player has claimed a chunk, from the same hourly run (tools/standings.py)
-  outpost  op.visit: 1 once the player has stood in an outpost's square (tools/outposts.py)
-A step, once done, stays done: leaving a faction or giving up land later takes nothing back.
+  claim    a hidden advancement on vanilla's item_used_on_block trigger for a golden shovel, the tool that
+           marks a GriefPrevention claim's corners; it fires only while the step is open, like home
+A step, once done, stays done: giving up land later takes nothing back. Season 1 (Paper) has no factions or
+outposts, so the old faction, chunk-claim and outpost steps are gone (docs/relaunch/season-1.md).
 
 The switch: `#on rq` (1 on, 0 off; QUEST_ON is what a new world starts with). While it is off nobody new is
 signed up, no step is checked, nothing is said, and /trigger quest says it is off; turned on again, everyone
 carries on where they were. Pre-season and test play never count: nothing runs before the launch
-(#launched rw.day), and the first launch of a world clears every rq.* score and the skin from test play
+(#launched rw.day), and the first launch of a world clears every rq.* score and rw.quest from test play
 (quest/launch, from monkey:challenges/launch), as it clears the challenges.
 
 It lives in the monkey-wardrobe data pack, as the challenges do: wardrobe's second calls quest/second, its tick
-answers the trigger. Stdlib only.
+answers the trigger, and its menu shows quest/status. Stdlib only.
 """
 import json
 
@@ -42,39 +43,32 @@ OBJ = "rq"                 # #on: the switch; #n: scratch
 STATE = "rq.state"         # per player: unset until seen after the launch; then NOT_IN, ON, DONE or HIDDEN
 NOT_IN, ON, DONE, HIDDEN = 0, 1, 2, 3
 REMINDED = "rq.day"        # the wardrobe day (#today rw.day) the player was last reminded on
-REWARD = "rw.quest"        # 1: the quest is done (the Pathfinder blade); carried into later seasons like every rw.*
+REWARD = "rw.quest"        # 1: the quest is done; carried into later seasons like every rw.*
 QUEST_ON = 1               # the switch in a new world (docs/SEASONS.md, "Switches")
 ENROLL_DAYS = 3            # at most this many days played when first seen after the launch: new to the server
 REMIND_DAYS = 7            # the daily line stops after this many days played
 # /trigger quest values: 1 the menu, 2 hide it, 3 bring it back. Add new ones at the end.
 MENU, HIDE, SHOW = 1, 2, 3
-WARDROBE_PAGE = 1          # the wardrobe page the Pathfinder blade is on (wardrobe.page(); a test checks)
 
 # ---------------------------------------------------------------- the steps: edit here
 #
 # id      stable and short: it names the step's done mark (rq.done.<id>)
 # name    the menu line; about: its hover, what counts
-# score   (objective, n): the step is done once the player's score in it is n or more. For guide and home the
-#         score is the step's own (rq.guide, rq.home): the Guide and the advancement set it; for the others
-#         another pack keeps it. The second it is reached the step sets its done mark, so it stays done.
+# score   (objective, n): the step is done once the player's score in it is n or more. Each score is the step's
+#         own (rq.guide, rq.home, rq.claim): the Guide or the step's advancement sets it. The second it is
+#         reached the step sets its done mark, so it stays done.
 # The order is the order a new player meets them: spawn first, then out into the world.
 STEPS = [
     dict(id="guide", name="Talk to the Guide at spawn", score=("rq.guide", 1),
          about="Right-click the Guide, the gold name at spawn."),
     dict(id="home", name="Set your spawn at a bed", score=("rq.home", 1),
-         about="Right-click a bed: you wake up there after you die. There's no /home on this server, so "
-               "your bed is your home."),
-    dict(id="faction", name="Join or start a faction", score=("st.faction", 1),
-         about="/oparties create to start one, or ask in #smp-forum on the Discord to join one. "
-               "Counted within the hour."),
-    dict(id="claim", name="Claim a chunk", score=("st.claimed", 1),
-         about="Right-click a chunk on the world map (M), or stand in it and type /oclaims claim. "
-               "Counted within the hour."),
-    dict(id="outpost", name="Visit an outpost", score=("op.visit", 1),
-         about="Stand in one of the four outposts' squares. /trigger outposts says where they are."),
+         about="Right-click a bed: you wake up there after you die. /sethome saves a spot you can /home to."),
+    dict(id="claim", name="Claim your land", score=("rq.claim", 1),
+         about="Right-click two opposite corners with a golden shovel to claim the land between them. "
+               "/trust lets friends build there."),
 ]
 NAME_MAX = 30              # a step's name, so its menu line fits one line of chat
-OWN = {"rq.guide", "rq.home"}   # step scores this pack creates (the others are another pack's)
+OWN = {"rq.guide", "rq.home", "rq.claim"}   # step scores this pack creates
 
 
 def done_score(step: dict) -> str:
@@ -104,15 +98,29 @@ def home_advancement() -> dict:
     """Any use of a bed while the step is open for the player (signed up, not done). The bed sets the respawn
     point, which no other trigger reports; it fires once and the reward makes the step done, so a player who
     finished it never fires it again."""
-    player = {"condition": "minecraft:all_of", "terms": [
-        {"condition": "minecraft:entity_scores", "entity": "this", "scores": {STATE: {"min": ON, "max": ON}}},
-        {"condition": "minecraft:inverted", "term": {
-            "condition": "minecraft:entity_scores", "entity": "this", "scores": {"rq.home": {"min": 1}}}},
-    ]}
+    player = open_step("rq.home")
     bed = {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "#minecraft:beds"}}}
     return {"criteria": {"bed": {"trigger": "minecraft:any_block_use",
                                  "conditions": {"player": [player], "location": [bed]}}},
             "rewards": {"function": f"{NS}:quest/reward/home"}}
+
+
+def open_step(score: str) -> dict:
+    """The player condition every step advancement shares: signed up, and this step not done yet."""
+    return {"condition": "minecraft:all_of", "terms": [
+        {"condition": "minecraft:entity_scores", "entity": "this", "scores": {STATE: {"min": ON, "max": ON}}},
+        {"condition": "minecraft:inverted", "term": {
+            "condition": "minecraft:entity_scores", "entity": "this", "scores": {score: {"min": 1}}}},
+    ]}
+
+
+def claim_advancement() -> dict:
+    """A golden shovel used on a block while the step is open: GriefPrevention's claim tool, whose right-click
+    marks a claim's corner. Paper's plugin keeps no score a data pack can read, so the tool's use is the sign."""
+    shovel = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:golden_shovel"}}
+    return {"criteria": {"shovel": {"trigger": "minecraft:item_used_on_block",
+                                    "conditions": {"player": [open_step("rq.claim")], "location": [shovel]}}},
+            "rewards": {"function": f"{NS}:quest/reward/claim"}}
 
 
 def datapack_files() -> dict[str, str]:
@@ -146,8 +154,8 @@ def datapack_files() -> dict[str, str]:
         f"scoreboard players operation @s {REMINDED} = #today rw.day",
         f"function {NS}:quest/count",
         "tellraw @s " + text("", {"text": "Your first week: ", "color": "gold"},
-                             {"text": f"{len(STEPS)} steps to find your feet, and the Pathfinder blade at the "
-                                      "end. ", "color": "yellow"}, OPEN, " ", HIDE_LINK),
+                             {"text": f"{len(STEPS)} steps to find your feet. ", "color": "yellow"}, OPEN, " ",
+                             HIDE_LINK),
     )
     remind = ["# Once a wardrobe day, at this player's first second online that day, for their first "
               f"{REMIND_DAYS} days",
@@ -194,8 +202,14 @@ def datapack_files() -> dict[str, str]:
         "scoreboard players set @s rq.home 1",
         f"advancement revoke @s only {NS}:quest/home",
     )
+    f[f"{ADVANCEMENT}/claim.json"] = json.dumps(claim_advancement(), indent=2)
+    f[f"{FN}/reward/claim.mcfunction"] = lines(
+        "# The golden shovel advancement fired: the step's score, picked up within a second, as for the bed.",
+        "scoreboard players set @s rq.claim 1",
+        f"advancement revoke @s only {NS}:quest/claim",
+    )
     f[f"{FN}/finish.mcfunction"] = lines(
-        "# Every step done: the quest is over, and the Pathfinder blade is theirs (the wardrobe announces it).",
+        "# Every step done: the quest is over (rw.quest marks it).",
         f"scoreboard players set @s {STATE} {DONE}",
         f"scoreboard players set @s {REWARD} 1",
         "playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 0.8 1",
@@ -220,7 +234,7 @@ def datapack_files() -> dict[str, str]:
     menu = [
         "# The quest's menu. Only a player taking part (or who hid it, or finished it) sees the steps.",
         "tellraw @s " + text("", {"text": "\nYour first week", "color": "gold", "bold": True},
-                             {"text": "  five steps, and a skin at the end", "color": "gray"}),
+                             {"text": "  five steps to find your feet", "color": "gray"}),
         f"execute unless score #on {OBJ} matches 1 run return run tellraw @s " + text(
             {"text": " The first-week quest is off for now.", "color": "gray"}),
         f"execute unless {launched} run return run tellraw @s " + text(
@@ -230,24 +244,33 @@ def datapack_files() -> dict[str, str]:
         f"function {NS}:quest/count",
         *(f"function {NS}:quest/line/{s['id']}" for s in STEPS),
         f"execute if score @s {STATE} matches {DONE} run return run tellraw @s " + text(
-            " ", {"text": "Done: the Pathfinder blade is in your wardrobe. ", "color": "green"},
-            {"text": "[Wardrobe]", "color": "aqua", "click_event": {
-                "action": "run_command", "command": f"/trigger wardrobe set {WARDROBE_PAGE}"}}),
+            " ", {"text": "Done: every step, in your first days.", "color": "green"}),
         f"execute if score @s {STATE} matches {HIDDEN} run return run tellraw @s " + text(
             " ", {"text": "Hidden: no reminders. ", "color": "gray"}, SHOW_LINK),
-        "tellraw @s " + text(" ", {"text": "Reward: the Pathfinder blade. ", "color": "gray"}, DONE_COUNT,
+        "tellraw @s " + text(" ", DONE_COUNT,
                              {"text": f"/{len(STEPS)} done  ", "color": "gray"}, HIDE_LINK),
     ]
     f[f"{FN}/menu.mcfunction"] = lines(*menu)
+    f[f"{FN}/status.mcfunction"] = lines(
+        "# One line for the wardrobe's menu (/trigger wardrobe, /trigger challenges): how far a player taking the",
+        "# quest is, or that they finished it. Nothing for anyone else, or while the quest is off.",
+        f"execute unless score #on {OBJ} matches 1 run return 0",
+        f"execute if score @s {STATE} matches {DONE} run return run tellraw @s " + text(
+            {"text": "First week: ", "color": "gold"}, {"text": "done", "color": "green"}),
+        f"execute unless score @s {STATE} matches {ON} run return 0",
+        f"function {NS}:quest/count",
+        "tellraw @s " + text({"text": "First week: ", "color": "gold"}, DONE_COUNT,
+                             {"text": f"/{len(STEPS)} steps done ", "color": "gray"}, OPEN),
+    )
     f[f"{FN}/launch.mcfunction"] = lines(
         "# Run by monkey:challenges/launch, before it sets #launched. At a world's first launch, everything test play",
-        "# did goes: who was signed up, every step, the skin. A launch run again later clears nothing.",
+        "# did goes: who was signed up, every step, the quest done. A launch run again later clears nothing.",
         f"execute if {launched} run return 0",
         *(f"scoreboard players reset * {o}" for o, crit in objectives() if crit == "dummy" and o != OBJ),
-        "# The skin only in Season I: a later season's world carries what players earned before.",
+        "# The quest done only in Season I: a later season's world carries what players earned before.",
         f"execute if score #season rw.day matches 1 run scoreboard players reset * {REWARD}",
-        f"execute if score #season rw.day matches 1 run scoreboard players reset * {REWARD}.seen",
         f"advancement revoke @a only {NS}:quest/home",
+        f"advancement revoke @a only {NS}:quest/claim",
     )
     f[f"{FN}/on.mcfunction"] = lines(
         "# Staff: the quest on. Players carry on where they were; anyone first seen while it was off signs up now",

@@ -10,7 +10,8 @@ ingots.
 
 It reaches every piece of netherite armor, but rule 24 (docs/RULES.md) keeps other netherite armor out, so in
 practice it only changes the Armor power's pieces. Owners decided 2026-11-07. Turn it off with
-`datapack disable "file/monkey-armor-repair"`. Stdlib only.
+`datapack disable "file/monkey-armor-repair"`. The relaunch has no Strength SMP, so its new world starts with the
+pack off (initial-disabled-packs in package/monkey/defaults/server.properties). Stdlib only.
 """
 import json
 from pathlib import Path

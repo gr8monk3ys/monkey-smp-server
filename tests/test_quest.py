@@ -4,9 +4,7 @@ import re
 import challenges
 import datapacks
 import npcs
-import outposts
 import quest
-import standings
 import wardrobe
 from repo import REPO
 
@@ -30,7 +28,7 @@ def body(text: str) -> list[str]:
 
 def test_the_steps_are_well_formed():
     ids = [s["id"] for s in quest.STEPS]
-    assert len(ids) == len(set(ids)) == 5
+    assert len(ids) == len(set(ids)) == 3
     for s in quest.STEPS:
         assert re.fullmatch(r"[a-z]+", s["id"]), s["id"]
         assert 0 < len(s["name"]) <= quest.NAME_MAX, s["name"]
@@ -46,26 +44,21 @@ def test_every_step_reads_a_score_a_pack_creates():
         assert quest.done_score(s) in created, s["id"]
 
 
-def test_the_shared_steps_come_from_the_packs_that_keep_them():
-    standings_load = standings.datapack_files()["data/monkey/function/standings/load.mcfunction"]
-    assert f"scoreboard objectives add {standings.CLAIMED} dummy" in standings_load
-    out = outposts.datapack_files()
-    for i in range(1, outposts.COUNT + 1):
-        near = out[f"data/monkey/function/outposts/o/{i}/near.mcfunction"]
-        assert f"$scoreboard players set {outposts.zone(False)} {outposts.VISIT} 1" in near
-    # Test play's visits go at the launch, with the rest of the outposts' scores.
-    assert outposts.VISIT in out["data/monkey/function/outposts/launch.mcfunction"]
-    assert {s["score"][0] for s in quest.STEPS} == {"rq.guide", "rq.home", "st.faction", standings.CLAIMED,
-                                                     outposts.VISIT}
+def test_every_step_is_counted_by_this_pack():
+    """Season 1 (Paper) has no factions, standings or outposts: every step's score is the quest's own."""
+    assert {s["score"][0] for s in quest.STEPS} == quest.OWN == {"rq.guide", "rq.home", "rq.claim"}
+    text = "\n".join(s["name"] + " " + s["about"] for s in quest.STEPS)
+    for gone in ("faction", "outpost", "/oparties", "/oclaims", "no /home"):
+        assert gone not in text, gone
 
 
 def test_the_guide_sets_its_step_and_opens_the_quest():
-    guide = npcs.guide()
-    assert npcs.GUIDE_STEP in guide["events"]["ON_INTERACTION"]
-    assert guide["events"]["ON_INTERACTION"][-1] == {"Type": "OPEN_DEFAULT_DIALOG"}
-    assert npcs.GUIDE_STEP["Cmd"] == "set:rq.guide:1"
-    buttons = {b["Name"]: b for d in guide["dialogs"] for b in d["Buttons"]}
-    assert npcs.trigger("quest") in buttons["Your first week"]["Actions"]
+    talk = npcs.datapack_files()[f"{npcs.FN}/guide/talk.mcfunction"]
+    assert npcs.GUIDE_STEP == "rq.guide" and "scoreboard players set @s rq.guide 1\n" in talk
+    assert any(s["id"] == "guide" and s["score"] == (npcs.GUIDE_STEP, 1) for s in quest.STEPS)
+    buttons = {b["label"]: b["action"] for b in npcs.dialogs()["guide"]["actions"]}
+    assert buttons["Your first week"] == npcs.trigger("quest") == {"type": "minecraft:run_command",
+                                                                  "command": "/trigger quest"}
 
 
 def test_the_bed_step_is_an_advancement_open_only_while_the_step_is():
@@ -79,6 +72,22 @@ def test_the_bed_step_is_an_advancement_open_only_while_the_step_is():
     assert adv["rewards"]["function"] == "monkey:quest/reward/home"
     reward = fn("reward/home")
     assert "scoreboard players set @s rq.home 1" in reward and "advancement revoke @s only monkey:quest/home" in reward
+
+
+def test_the_claim_step_is_a_golden_shovel_advancement_open_only_while_the_step_is():
+    adv = json.loads(pack()["data/monkey/advancement/quest/claim.json"])
+    crit = adv["criteria"]["shovel"]
+    assert crit["trigger"] == "minecraft:item_used_on_block"
+    [player] = crit["conditions"]["player"]
+    assert {"min": quest.ON, "max": quest.ON} in [t.get("scores", {}).get(quest.STATE) for t in player["terms"]]
+    assert {"rq.claim": {"min": 1}} in [t.get("term", {}).get("scores") for t in player["terms"]]
+    [tool] = crit["conditions"]["location"]
+    assert tool == {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:golden_shovel"}}
+    assert adv["rewards"]["function"] == "monkey:quest/reward/claim"
+    reward = fn("reward/claim")
+    assert "scoreboard players set @s rq.claim 1" in reward
+    assert "advancement revoke @s only monkey:quest/claim" in reward
+    assert "advancement revoke @a only monkey:quest/claim" in fn("launch")
 
 
 # ---------------------------------------------------------------- the wiring
@@ -122,7 +131,7 @@ def test_reminders_are_once_a_day_and_stop():
     assert remind[1] == f"execute unless score @s rw.days matches ..{quest.REMIND_DAYS} run return 0"
 
 
-def test_a_step_done_stays_done_and_the_last_gives_the_skin():
+def test_a_step_done_stays_done_and_the_last_finishes_the_quest():
     check = fn("check")
     for s in quest.STEPS:
         objective, n = s["score"]
@@ -178,18 +187,20 @@ def test_the_switch():
     assert "function monkey:quest/off" in seasons and "function monkey:quest/on" in seasons
 
 
-# ---------------------------------------------------------------- the skin
+# ---------------------------------------------------------------- the menu's line
 
 
-def test_pathfinder_is_added_at_the_end_so_no_trigger_value_moves():
-    values = {s["id"]: value for value, _, s in wardrobe.skins()}
-    assert values["twinmoon"] == wardrobe.FIRST_BLADE + 18 and values["pathfinder"] == wardrobe.FIRST_BLADE + 19
-    assert wardrobe.BLADES[-1]["unlock"] == (quest.REWARD, 1)
-    assert wardrobe.page(wardrobe.BLADES[-1]["unlock"]) == quest.WARDROBE_PAGE
-    assert quest.REWARD in wardrobe.NOTIFY
+def test_the_wardrobe_menu_shows_how_far_a_player_is():
+    status = body(fn("status"))
+    assert status[0] == "execute unless score #on rq matches 1 run return 0"
+    assert status[1].startswith(f"execute if score @s rq.state matches {quest.DONE} run return run tellraw @s ")
+    assert status[2] == f"execute unless score @s rq.state matches {quest.ON} run return 0"
+    assert "function monkey:quest/status" in pack()["data/monkey/function/wardrobe/menu.mcfunction"]
 
 
-def test_veterans_never_see_pathfinder_locked():
-    menu = pack()["data/monkey/function/wardrobe/menu.mcfunction"]
-    locked = [x for x in menu.splitlines() if x.startswith("execute unless") and '"text":"Pathfinder"' in x]
-    assert len(locked) == 1 and f" if score @s rq.state matches {quest.ON}.. run tellraw" in locked[0]
+def test_the_quest_promises_no_skin():
+    """The Pathfinder blade was the quest's reward until the wardrobe skins were retired: nothing may promise it."""
+    for path, text in pack().items():
+        if path.startswith("data/monkey/function/quest/"):
+            said = " ".join(body(text))
+            assert "Pathfinder" not in said and "skin" not in said and "trigger wardrobe" not in said, path

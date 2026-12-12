@@ -39,14 +39,21 @@ def test_config_json_must_be_an_object():
 
 def test_the_real_config_has_every_setting_and_nothing_else():
     assert site_links.config_problems(site_links.links()) == []
-    assert set(site_links.links()) == set(site_links.KEYS)
+    assert set(site_links.KEYS) <= set(site_links.links()) <= set(site_links.SETTINGS)
+
+
+def test_the_old_pack_and_installer_settings_may_be_left_out():
+    """The relaunch has no client pack or player installer: config.json may drop their two settings."""
+    given = {k: v for k, v in SETTINGS.items() if k not in ("MODPACK_URL", "INSTALLER_URL")}
+    assert site_links.config_problems(given) == []
+    assert site_links.config_problems(links(MODPACK_URL=3)) == ["config.json: MODPACK_URL should be a string"]
 
 
 def test_a_missing_misspelt_or_non_string_setting_is_reported():
     given = {k: v for k, v in links(MAP_URL=3, STORE_URLS="x").items() if k != "ADDRESS"}
     assert site_links.config_problems(given) == [
         "config.json: ADDRESS is missing",
-        f"config.json: STORE_URLS is not a setting the site has (the settings: {', '.join(site_links.KEYS)})",
+        f"config.json: STORE_URLS is not a setting the site has (the settings: {', '.join(site_links.SETTINGS)})",
         "config.json: MAP_URL should be a string",
     ]
 
@@ -160,26 +167,12 @@ def test_check_reports_a_stale_wrapped_stylesheet_and_writing_fixes_it(tmp_path)
     assert site_links.main(["--check"], repo=repo) == 1
 
 
-def test_the_served_pack_must_be_the_pinned_version(tmp_path):
+def test_the_served_pack_need_not_be_the_pinned_version(tmp_path):
+    """Nothing builds a client pack any more, so an old one left on the site is not held to the manifest."""
     repo = fake_site(tmp_path, manifest_version="1.3.0")
-    site_links.main([], repo=repo)
-    [error] = site_links.problems(repo)
-    assert "1.2.3 client pack, but the manifest is 1.3.0" in error
-    assert "site/public/pack/" in error and "site/config.json" in error
-
-
-def test_a_site_build_of_the_pinned_version_is_accepted(tmp_path):
-    repo = fake_site(tmp_path, pack_version="1.2.3-ships")
     site_links.main([], repo=repo)
     assert site_links.problems(repo) == []
 
-
-@pytest.mark.parametrize("pack_version", ["1.2.30", "1.2.3-", "1.2.3-Ships", "1.2.4-ships"])
-def test_only_a_labelled_build_of_the_pinned_version_passes(tmp_path, pack_version):
-    repo = fake_site(tmp_path, pack_version=pack_version)
-    site_links.main([], repo=repo)
-    [error] = site_links.problems(repo)
-    assert f"{pack_version} client pack, but the manifest is 1.2.3" in error
 
 def test_a_missing_pack_is_reported(tmp_path):
     repo = fake_site(tmp_path)
@@ -359,20 +352,31 @@ def test_the_rulebook_page_is_the_players_part_of_the_rulebook():
     assert site_links.rulebook_copy().read_text(encoding="utf-8") == site_links.rulebook_text(
         site_links.rulebook().read_text(encoding="utf-8"))
     copy = site_links.rulebook_copy().read_text(encoding="utf-8")
-    assert "1. No private bases." in copy and "Notes for admins" not in copy
-    # MDX would read these as JSX; the admin notes have them, the players' part mustn't.
+    # Season 1's rulebook from its short version on: the note for maintainers above it stays out.
+    assert "1. **No cheats.**" in copy and "replaces `docs/RULES.md`" not in copy
+    # MDX would read these as JSX, and it has no tables: the punishment ladder comes as a list.
     assert "<" not in copy.split("*/}", 1)[1]
+    assert not [line for line in copy.splitlines() if line.startswith("|")]
+    assert "* **Severe**: Rules: 1, 2, 4, 18, 22, 27; 1st: 30-day ban; 2nd: Permanent." in copy
 
 
 def test_a_stale_rulebook_is_reported_or_replaced(tmp_path):
     repo = Repo(tmp_path)
-    (tmp_path / "docs").mkdir()
-    book = "# Title\n\nHosted by us.\n\n1. Rule.\n\n## Notes for admins\n\nSecret\n"
-    (tmp_path / "docs" / "RULES.md").write_text(book, encoding="utf-8")
+    (tmp_path / "docs" / "relaunch").mkdir(parents=True)
+    book = "# Title\n\nFor maintainers.\n\n## The short version\n\n1. Rule.\n"
+    (tmp_path / "docs" / "relaunch" / "rules.md").write_text(book, encoding="utf-8")
     assert "run python tools/site_links.py" in site_links.rulebook_problems(repo)[0]
     assert site_links.rulebook_problems(repo, write=True) == []
     assert site_links.rulebook_problems(repo) == []
-    assert "Secret" not in site_links.rulebook_copy(repo).read_text(encoding="utf-8")
+    copy = site_links.rulebook_copy(repo).read_text(encoding="utf-8")
+    assert "For maintainers" not in copy and "1. Rule." in copy
+
+
+def test_a_table_in_the_rulebook_becomes_a_list():
+    table = ["| Kind | Rules | 1st | 2nd |", "| --- | --- | --- | --- |", "| Minor | 8, 9 | Warning | |"]
+    assert site_links.table_as_list(table) == ["* **Minor**: Rules: 8, 9; 1st: Warning."]
+    book = "## The short version\n\nBefore.\n\n" + "\n".join(table) + "\n\n- After.\n"
+    assert site_links.rulebook_text(book).endswith("Before.\n\n* **Minor**: Rules: 8, 9; 1st: Warning.\n\n- After.\n")
 
 
 def test_every_old_pack_redirect_lands_on_the_current_file(tmp_path):
@@ -395,3 +399,10 @@ def test_every_old_pack_redirect_lands_on_the_current_file(tmp_path):
     [crossed] = redirects(("/pack/Old-1.0.0.zip", f"/{pack}"))           # an installer link sent to the pack
     assert "not the current .zip" in crossed
     assert site_links.problems(repo)                                     # and --check fails with it
+
+
+def test_the_front_page_names_the_minecraft_version_the_server_runs():
+    import re
+    front = (REPO.root / "site" / "src" / "content" / "front.tsx").read_text(encoding="utf-8")
+    (game,) = re.findall(r'export const GAME = "Minecraft Java ([^"]+)";', front)
+    assert game == REPO.load_manifest()["minecraft"]

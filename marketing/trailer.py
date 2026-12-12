@@ -41,7 +41,7 @@ from build import (
 W, H, FPS = 1920, 1080, 30
 SECTION = 2 * music.BAR
 FADE = 0.5  # crossfade between sections, seconds
-DISCORD = "discord.gg/C25hy9Ca9W"
+DISCORD = "playmonkeysmp.com/discord"
 SOFT = (226, 221, 210)
 FOOTAGE = DATA / "footage"
 

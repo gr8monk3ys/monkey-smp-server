@@ -1,6 +1,6 @@
 {
   "eslint-disable": 6,
-  "noqa": 94,
+  "noqa": 93,
   "only-skip": 5,
   "ts-ignore": 0,
   "type-ignore": 0,

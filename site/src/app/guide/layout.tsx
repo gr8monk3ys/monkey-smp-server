@@ -13,7 +13,9 @@ export default function GuideLayout({ children }: { children: ReactNode }) {
 
       <div className="docs">
         <GuideNav />
-        <main id="main">{children}</main>
+        <main id="main">
+          {children}
+        </main>
       </div>
 
       <Footer here="guide" />

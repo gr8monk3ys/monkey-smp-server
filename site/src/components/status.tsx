@@ -61,7 +61,7 @@ function show(report: Report | null, now: number, launch: number, mapUrl: string
   let server: Cell;
   let state: Shown["state"] = "quiet";
   if (phase === "preseason") {
-    server = { main: "Pre-season", sub: "Opens with Season I" };
+    server = { main: "Pre-season", sub: "Opens with Season 1" };
   } else if (!report) {
     server = { main: "Status not available", sub: "See What changed" };
   } else if (!fresh) {
@@ -81,7 +81,7 @@ function show(report: Report | null, now: number, launch: number, mapUrl: string
   const next: Cell = upcoming
     ? { main: upcoming.what, sub: shortWhen(new Date(upcoming.at)) }
     : phase === "preseason"
-      ? { main: "Season I opens", sub: opens }
+      ? { main: "Season 1 opens", sub: opens }
       : phase === "offseason" ? { main: "The next season", sub: "Dates on What changed" }
         : { main: "The weekly event", sub: "Saturdays, 6 PM Pacific" };
 

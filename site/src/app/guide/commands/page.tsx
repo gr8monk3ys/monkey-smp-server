@@ -5,8 +5,8 @@ export const metadata = guideMetadata("/guide/commands");
 
 export default function Ranks() {
   return (
-    <GuidePage href="/guide/commands" lede="Each rank can do everything the ranks above it can. Supporters and faction
-      leaders are players with a few extras, not staff.">
+    <GuidePage href="/guide/commands" lede="Each rank can do everything the ranks above it can. Supporters are
+      players with cosmetics, not staff.">
       <dl className="ranks">
         {ranks.map((rank) => (
           <div key={rank.name}>
@@ -15,7 +15,7 @@ export default function Ranks() {
           </div>
         ))}
       </dl>
-      <p className="small">On the Discord, <code>/smp</code> has a few commands of its own:{" "}
+      <p className="small">Reports, appeals and payment problems go in a ticket on the Discord:{" "}
         <a href="/guide/discord">Monkey SMP on Discord</a>.</p>
     </GuidePage>
   );

@@ -9,12 +9,9 @@ execute if items entity @s weapon.offhand * run return run tellraw @s {"text":"E
 # Leaving strips kit gear from the ender chest's slots, but not from inside a bundle kept there.
 execute if items entity @s enderchest.* #minecraft:bundles run return run tellraw @s {"text":"Take the bundles out of your ender chest first.","color":"red"}
 tag @s add ev.arena
-scoreboard players operation @s ev.strength = @s Strength_SMP+Strength_Level
-scoreboard players set @s Strength_SMP+Strength_Level 3
-function monkey:events/arena/strength_sync
 scoreboard players set @s ev.deaths 0
 effect clear @s
 gamemode adventure @s
 $execute in minecraft:overworld positioned $(px) $(py) $(pz) run tp @s ~ ~ ~
 function monkey:events/attend
-tellraw @s [{"text":"You're in. Your Strength is +3 until you leave, and nothing you get here leaves with you. ","color":"green"},{"text":"[leave]","color":"aqua","click_event":{"action":"run_command","command":"/trigger arena set 2"}}]
+tellraw @s [{"text":"You're in. Hearts don't move in the arena, and nothing you get here leaves with you. ","color":"green"},{"text":"[leave]","color":"aqua","click_event":{"action":"run_command","command":"/trigger arena set 2"}}]

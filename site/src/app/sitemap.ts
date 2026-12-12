@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: url(page.href), changeFrequency: "monthly" as const, priority: page.href === "/guide" ? 0.8 : 0.6,
     })),
     { url: url("/changes"), changeFrequency: "weekly", priority: 0.5 },
+    { url: url("/season-1"), changeFrequency: "weekly", priority: 0.8 },
     { url: url("/creators"), changeFrequency: "monthly", priority: 0.4 },
     { url: url("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: url("/terms"), changeFrequency: "yearly", priority: 0.2 },

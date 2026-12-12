@@ -125,6 +125,16 @@ h3 { font: 700 1.3rem/1.2 var(--display); }
 .button.ghost:hover { border-image-source: var(--frame-bone-hover); }
 .button.ghost:active { transform: translateY(2px); }
 
+/* Until the cutover: the Season 1 strip above the canopy, in gold like every call to action. */
+.next-season {
+  margin: 0; padding: 10px var(--gutter); color: var(--ink); background: var(--gold);
+  font-size: 1rem; line-height: 1.4; text-align: center;
+}
+.next-season a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; padding-block: 10px; }
+.next-season a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+.season-list { max-width: var(--measure); padding-left: 1.2em; font-size: 1.125rem; }
+.season-list li { margin-bottom: 0.6em; }
+
 /* The canopy: the nav sits in a band of leaves whose blocks hang over the top of the page. */
 .canopy {
   position: relative; z-index: 2;

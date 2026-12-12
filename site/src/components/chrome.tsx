@@ -7,12 +7,24 @@ import { Dock, Plaque } from "./plaque";
 export type NavItem = { label: string; href: string } | { label: string; to: LinkKey };
 
 /** Where a page sits in the site, for the nav: its link is marked as the current page. */
-export type Here = "home" | "guide" | "changes" | "elsewhere";
+export type Here = "home" | "guide" | "changes" | "season-1" | "elsewhere";
 
 function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
   return "to" in item
     ? <ConfigLink to={item.to}>{item.label}</ConfigLink>
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
+}
+
+/** The strip above the canopy until the cutover: Season I is still running here, and Season 1 (free, no mods, Java
+ * and Bedrock) is what people arriving from the new marketing are looking for. Remove it when the relaunch site
+ * replaces this one. */
+function NextSeason({ here }: { here: Here }) {
+  return (
+    <p className="next-season">
+      <strong>Season 1 opens Sat 30 Jan, 5 PM PT:</strong> a fresh world, free to play, Java and Bedrock, no
+      mods.{here !== "season-1" && <> <a href="/season-1">What&apos;s changing</a></>}
+    </p>
+  );
 }
 
 /** The canopy: the logo and the site's nav, in a band of leaves that hang over the top of the page. Every page
@@ -31,6 +43,7 @@ export function Canopy({ here = "elsewhere" }: { here?: Here }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      <NextSeason here={here} />
       <header className="canopy">
         <a className="brand" href={here === "home" ? "#" : "/"}>
           <img src="/kit/logo-1408w.png" alt="Monkey SMP" width={264} height={48} />

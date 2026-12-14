@@ -86,84 +86,55 @@ the other cores. The current Reizor VPS has the right CPU (Ryzen 9 9950X, Dallas
 why launch night maxed out.
 
 **Decided 9 Dec 2026: the hobby plan.** Lorenzo chose to run Monkey SMP as a self-funding hobby (the "Can Monkey
-SMP make money?" doc): one small host, month to month, upgraded only when players fill it. It runs the beta (18 to 27
-Jan) beside Season I, which keeps the Reizor VPS until 23 Jan, and then the launch on 30 Jan. Two checkpoints decide
+SMP make money?" doc): one small host, month to month, upgraded only when players fill it. Two checkpoints decide
 what happens next: **1 Mar** (about 10 online on average and 6 or more paying players covers the host) and **31 Mar**
-(under about 5 online on average: pause after Season 1). Nothing is bought yet: the order is Lorenzo's.
+(under about 5 online on average: pause after Season 1).
 
-### The host: Netcup Root Server RS 1000 G12.5 (prices read on Netcup's own pages, 9 Dec 2026)
+**Decided 14 Dec 2026: stay on the Reizor VPS.** Lorenzo chose to keep the current server for now instead of
+ordering a new one (a Netcup RS 1000 was the plan from 9 Dec). Nothing is bought. Season 1 launches on the same
+machine Season I runs on, so the beta can't run beside Season I: the machine can't hold two heaps, and two servers
+would share its two CPU threads (the same reason the load test stops the live server, docs/LIVE.md). The beta moves
+to the days between Season I's end and the launch.
 
-- **What it is:** 4 dedicated AMD EPYC 9645/9655 cores (up to 3.7 GHz), 8 GB DDR5 ECC, 128 GB NVMe, 2.5 Gbit/s,
-  traffic flat rate (slowed to 300 Mbit/s after 3 TB in 24 hours, which this server won't reach). DDoS protection
-  is included.
-- **Where:** Manassas, Virginia (US East). A little more ping for West Coast evenings than Dallas.
-- **Cost:** about €23 a month on a 1-month term (€15.52 base, +€5.48 for the 1-month term, +€2.33 for Manassas;
-  no setup fee), about $34 a month with off-site backups and the domain.
-- **One host for the beta and the launch.** The hobby doc suggested a beta on the RS 500 first, but its 4 GB can't
-  hold the server with a useful heap, so its load test wouldn't say anything about launch night, and moving hosts
-  between beta and launch means doing the setup twice. A month of RS 1000 costs about €6 more.
-- **Buy it on the 1-month term**, so it can go back within Netcup's 30-day money-back guarantee if the load test
-  fails. Keep it month to month until the 31 Mar decision.
-- **If players fill it:** upgrade in place to the RS 2000 (8 cores, 16 GB, about €44 a month on a 1-month term)
-  in Netcup's customer panel. Same generation, so no move, only a restart. Netcup's guarantee doesn't cover
-  upgrades, so upgrade only after the load test or real players show the need.
-- **Order by Fri 8 Jan 2027,** so it has a week before the beta. Netcup's order page warned (9 Dec) that some
-  locations were temporarily unavailable and setup could be slightly delayed: check that Manassas can be booked
-  when ordering. Prices change, so read them again on the day.
+What two threads and 16 GB mean for the relaunch:
 
-What 8 GB and 4 cores mean for the relaunch, compared with the 16 GB plan:
+- **Capacity is unknown until the load test.** Launch night maxed this machine at 12 players on the modded
+  server; Paper without the content mods is far lighter, but the game thread, chunk loading, Geyser, BlueMap and
+  the garbage collector share two threads. The load test on 24 Jan aims at **30 players** with MSPT under about
+  40 and gives the real number. `max-players` stays 60; lower it to what the load test carries.
+- **Keep `MEMORY_GB=10`,** as Season I runs today.
+- **If players outgrow it,** the upgrade is a new host (Reizor's 4-thread plans or the Netcup RS 1000 from
+  9 Dec), set up with docs/LIVE.md's steps. That is Lorenzo's call and purchase, after the 1 Mar checkpoint or
+  sooner if the server lags with real players.
+- **No release tag before Season I ends.** The VPS deploys the newest `vX.Y.Z` tag (`TRACK=tags`), and `main`
+  has carried the Paper build since 11 Dec, so a tag before 23 Jan would put Season 1 onto Season I's world.
+  Merging to `main` is fine; tagging waits for cutover step 1.
 
-- **About half the headroom.** The load test aims at **30 to 40 players** with MSPT under about 40, not 60 to 100.
-  The hobby plan needs about 10 online on average, and launch weekend's peak is the real test. `max-players` stays
-  60; the view distance (8) and simulation distance (5) stay as they are unless the load test says otherwise.
-- **A 5 GB heap** (`MEMORY_GB=5`), leaving about 3 GB for Debian, Docker, Java's own memory outside the heap and
-  Caddy. BlueMap keeps one render thread (its default here).
-- **The restore drill can't run beside the live server.** It boots a second server and needs 3 GB free. Run it on
-  the new VPS before the beta opens, while nothing is live, and later on the home PC ("The restore drill on the
-  VPS" and the home PC drill in docs/LIVE.md). Don't turn on its monthly timer on this host.
-- **Chunky pre-generation takes longer** on 4 cores. Start it as soon as the server is up, so it is done before
-  18 Jan.
+### The week of the switch (Sat 23 Jan to Sat 30 Jan)
 
-### Setting up the new VPS (about a week, before Mon 18 Jan)
+| When | What |
+| --- | --- |
+| Sat 23 Jan, evening | Season I ends. Stop the server and archive its world (cutover step 2). |
+| Sun 24 Jan | Cutover steps 1 to 5: tag the release, open 19132, deploy with a new world, pre-generate with Chunky, then the load test and the restore drill. |
+| Mon 25 to Thu 28 Jan | Closed beta on `play.monkeysmp`: turn the whitelist on and add the testers who signed up. Film the trailer takes on 25 and 26 Jan. |
+| Fri 29 Jan | Wipe: deploy again with the launch seed, pre-generate again, and turn the whitelist off. |
+| Sat 30 Jan, 5 PM PT | Launch. |
 
-The steps are the live server's (docs/LIVE.md), with these differences for the relaunch:
-
-1. **Debian 12**, SSH key only, then "Set up (once)" steps 1 to 4 in docs/LIVE.md. In step 2's firewall, also
-   open **19132 UDP and TCP** for Bedrock, and open it in the provider's own firewall too if it has one.
-2. **Follow this PR's branch for the beta.** In `/etc/monkey-deploy.env` set `TRACK=relaunch/integration`, so the
-   deploy timer runs the branch without a merge (the release gate still waits for CI on each commit). Set it
-   back to `TRACK=tags` at cutover, once the release is tagged.
-3. **First deploy** (step 5) with a new world: in `docker/.env` set `MEMORY_GB=5` (the RS 1000 has 8 GB) and
-   leave `BEDROCK_PORT` at 19132.
-4. **DNS for the beta:** an `A` record `beta.monkeysmp` to the new address, "DNS only". Testers join there, and
-   Season I stays on `play.monkeysmp` until cutover.
-5. **Pre-generate** with Chunky (step 6), then the **timers** (step 7).
-6. **Off-site backups** to a second R2 bucket with its own token and restic password, so the beta and Season I
-   never share a repository ("Set up the off-site copy (once)"). Then **the restore drill** and its manual checks
-   (cutover step 2), with the server stopped, since the RS 1000 can't run two servers at once. Leave the drill's
-   monthly timer off.
-7. **The load test** ("Load test" in docs/LIVE.md) at 30 to 40 fake players, with a spark profile. This is the
-   keep-or-return test for the first week: if MSPT stays well over 40, upgrade to the RS 2000 or return it.
-8. **DDoS:** Netcup includes DDoS protection. Before the address is public, ask Netcup support the rest of the
-   question in "DDoS protection" in docs/LIVE.md: whether it covers game traffic (TCP 25565, UDP 19132 and 24454)
-   and whether it filters or null-routes.
-
-At cutover (step 3 below) the `play.monkeysmp` A record and the SRV record move to the new VPS, and the Reizor
-VPS can be cancelled once Season I's world is archived.
+Chunky on two threads is slow, so pre-generate a border it can finish overnight, smaller than planned if need be,
+and widen it during the season. DNS doesn't change: `play.monkeysmp` already points at this machine.
 
 ## Cutover
 
-Season I runs on the Fabric server until it ends on 23 Jan 2027. Nothing here merges or deploys before then,
-and the live server isn't touched until cutover.
+Season I runs on the Fabric server until it ends on 23 Jan 2027. No release is tagged and the live server isn't
+touched before then. Everything below happens on the Reizor VPS, in the week above.
 
-1. After 23 Jan: merge this PR and the Fabric removal PR together, then tag a release.
+1. After 23 Jan: merge the Fabric removal PR, then tag a release (the relaunch build is on `main` since 11 Dec).
 2. Back up the Season I world and keep it (the archive copy, not the live server).
    - Off-server backups keep running for the new world: `monkey-backup.timer` already sends the whole server folder (world, nether, end and every plugin's data, such as balances, claims, hearts, ranks and auction listings) to the R2 bucket every hour, without jars or BlueMap tiles (docs/LIVE.md, "Backups off the machine").
-   - Before the beta, run the restore drill (`monkey-restore-drill.service`) on the new server and time it. Then check by hand that the restored copy still has a test player's balance, claim, hearts, rank and an auction listing, because the drill only checks the world and that the server boots. Run it again before the season finale.
+   - Before the beta, run the restore drill (`monkey-restore-drill.service`) and time it. Then check by hand that the restored copy still has a test player's balance, claim, hearts, rank and an auction listing, because the drill only checks the world and that the server boots. Run it again before the season finale.
 3. On the host (Lorenzo):
-   - Open 19132 UDP and TCP in the VPS firewall.
-   - Set `BEDROCK_PORT` if it isn't 19132, and set `MEMORY_GB`.
-   - Point the `play.monkeysmp` A record at the new VPS (Hosting, above) and set `TRACK=tags` there.
+   - Open 19132 UDP and TCP in the VPS firewall (ufw), and in Reizor's panel firewall if it has one.
+   - Keep `BEDROCK_PORT` at 19132 and `MEMORY_GB=10` in `docker/.env`.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
 5. Pre-generate with Chunky and run the load test.
 6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
@@ -181,6 +152,6 @@ Lorenzo took every recommendation on 25 Nov 2026:
 
 Still Lorenzo's to do, because each changes or costs money on his host:
 
-- **Hosting:** order the Netcup RS 1000 in Manassas, 1-month term, by 8 Jan (Hosting, above). Decided on 9 Dec:
-  the hobby plan, on one small host that runs the beta beside Season I and then the launch.
-- **Firewall:** open 19132 UDP and TCP on the new VPS.
+- **Hosting:** none to buy. Decided on 14 Dec: Season 1 launches on the Reizor VPS, and the beta runs there
+  from 25 to 28 Jan, after Season I ends.
+- **Firewall:** open 19132 UDP and TCP on the Reizor VPS on 24 Jan (cutover step 3).

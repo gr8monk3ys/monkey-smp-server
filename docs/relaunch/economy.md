@@ -7,7 +7,7 @@ server with lifesteal PvP outside safe zones, 8 to 10 week seasons, Java and Bed
 store that sells cosmetics only. **In-game money is never sold for real money**, because money buys gear.
 
 Prices here are a starting point, not a measurement. Nobody publishes earn rates for a server like this, so the
-closed beta (about 18 to 27 Jan) and the first two weeks set the real numbers, and the price table is built to be
+closed beta (25 to 28 Jan) and the first two weeks set the real numbers, and the price table is built to be
 changed weekly.
 
 ## In short

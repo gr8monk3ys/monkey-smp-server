@@ -69,8 +69,8 @@ def test_paper_and_java_entries_from_recorded_responses(recorded):
     java = entries.java({p: up.adoptium_latest_jre(25, p) for p in JAVA_PLATFORMS})
     assert server["type"] == "paper" and server["file"].startswith("paper-26.1.2-")
     assert java["vendor"] == "Eclipse Temurin JRE" and list(java["builds"]) == list(JAVA_PLATFORMS)
-    assert java["builds"]["windows-x64"]["file"].endswith("_x64_windows_hotspot_25.0.4.1_1.zip")
-    assert java["builds"]["mac-aarch64"]["file"].endswith("_aarch64_mac_hotspot_25.0.4.1_1.tar.gz")
+    assert java["builds"]["windows-x64"]["file"].endswith("_x64_windows_hotspot_25.0.5.1_2.zip")
+    assert java["builds"]["mac-aarch64"]["file"].endswith("_aarch64_mac_hotspot_25.0.5.1_2.tar.gz")
     assert entries.check("server", server) == []
     assert all(entries.check("java", b) == [] for b in java["builds"].values())
     assert entries.check_java({"version": "2.3.0", "java": java}) == []
@@ -79,7 +79,7 @@ def test_paper_and_java_entries_from_recorded_responses(recorded):
 def test_java_entry_needs_one_release_for_every_platform(recorded):
     up = Upstream(recorded)
     assets = {p: up.adoptium_latest_jre(25, p) for p in JAVA_PLATFORMS}
-    assets["linux-x64"] = {**assets["linux-x64"], "release_name": "jdk-25.0.5+9"}
+    assets["linux-x64"] = {**assets["linux-x64"], "release_name": "jdk-25.0.6+9"}
     with pytest.raises(ValueError, match="different releases"):
         entries.java(assets)
 
@@ -100,8 +100,8 @@ def java_manifest():
     (lambda m: m["java"]["builds"].pop("linux-aarch64"), "java: no build for linux-aarch64"),
     (lambda m: m["java"]["builds"].update(solaris=m["java"]["builds"]["linux-x64"]), "unknown platform solaris"),
     (lambda m: m["java"]["builds"].update({"mac-x64": m["java"]["builds"]["mac-aarch64"]}),
-     "java mac-x64: OpenJDK25U-jre_aarch64_mac_hotspot_25.0.4.1_1.tar.gz is not the x64 mac .tar.gz build"),
-    (lambda m: m["java"].update(version="jdk-25.0.5+9"), "url is not from release jdk-25.0.5+9"),
+     "java mac-x64: OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz is not the x64 mac .tar.gz build"),
+    (lambda m: m["java"].update(version="jdk-25.0.6+9"), "url is not from release jdk-25.0.6+9"),
     (lambda m: m["java"]["builds"]["linux-x64"].update(file="other.tar.gz"), "url doesn't end in the file name"),
     (lambda m: m["java"].pop("vendor"), "java: missing 'vendor'"),
     (lambda m: m.update(java={k: v for k, v in m["java"]["builds"]["windows-x64"].items()}),

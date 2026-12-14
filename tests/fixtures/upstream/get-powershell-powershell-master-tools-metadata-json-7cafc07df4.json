@@ -5,9 +5,8 @@
  },
  "response": {
   "LTSReleaseTag": [
-   "v7.4.20",
-   "v7.6.6"
+   "v7.6.11"
   ],
-  "StableReleaseTag": "v7.6.6"
+  "StableReleaseTag": "v7.7.1"
  }
 }

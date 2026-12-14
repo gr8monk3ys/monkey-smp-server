@@ -1,0 +1,59 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.github.com/repos/PowerShell/PowerShell/releases/tags/v7.6.11"
+ },
+ "response": {
+  "tag_name": "v7.6.11",
+  "assets": [
+   {
+    "name": "powershell-7.6.11-linux-arm32.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-arm32.tar.gz",
+    "size": 70623416,
+    "digest": "sha256:a8a1bdf58716004e7208adb9bbdb8fd60e93c3f3e7ca427c7449d8d7b328a5fe"
+   },
+   {
+    "name": "powershell-7.6.11-linux-arm64.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-arm64.tar.gz",
+    "size": 69467644,
+    "digest": "sha256:92e565d57588b625d3f086b94101bc5b1250cc22d07f50b02b1f7313fee7ebb0"
+   },
+   {
+    "name": "powershell-7.6.11-linux-musl-x64.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-musl-x64.tar.gz",
+    "size": 73389137,
+    "digest": "sha256:7327250d33634acefd802b007a2e05f70b9cde1aace7ffa1d812b31d47dac735"
+   },
+   {
+    "name": "powershell-7.6.11-linux-x64-fxdependent.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-x64-fxdependent.tar.gz",
+    "size": 21083782,
+    "digest": "sha256:a0e53f5cdfdcd6e49f78ed5ab84b64e146f3530d8116e6d42ee2e84d885af21f"
+   },
+   {
+    "name": "powershell-7.6.11-linux-x64-musl-noopt-fxdependent.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-x64-musl-noopt-fxdependent.tar.gz",
+    "size": 21120280,
+    "digest": "sha256:8b3b91aec1e1be835ed7a514f5b1cf9397ed28feb46012514f0cd2c57bd86b90"
+   },
+   {
+    "name": "powershell-7.6.11-linux-x64.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-linux-x64.tar.gz",
+    "size": 73419197,
+    "digest": "sha256:8c0150127a24e1d2058b725d205fde9c64217934f9ff7bb1b5e14ccc68a2d798"
+   },
+   {
+    "name": "powershell-7.6.11-osx-arm64.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-osx-arm64.tar.gz",
+    "size": 68141729,
+    "digest": "sha256:6af1cfb0751ba648e58a200c25dd90aed7407b4ea07c6b22cb7791fe6ddb5b69"
+   },
+   {
+    "name": "powershell-7.6.11-osx-x64.tar.gz",
+    "browser_download_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/powershell-7.6.11-osx-x64.tar.gz",
+    "size": 72223036,
+    "digest": "sha256:8d6eece785c833d39c28460c782dbf144b32036d408da5d9c763dca3b85d2a6c"
+   }
+  ]
+ }
+}

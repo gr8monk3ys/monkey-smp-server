@@ -8,6 +8,16 @@
   month-2 renewal rate, D7, paid pass payments in the last 4 weeks), never a name, for the orchestrator's weekly
   product verdict to read over SSH.
 
+## [3.6.1] - 2026-12-13
+
+### Changed
+
+- **Plugin and runtime updates, taken as pinned** (`check_updates.py --apply`): BlueMap 5.29 to 5.31, Chunky 1.5.66 to
+  1.5.120, DeluxeTags 1.10.0 to 1.10.1 (rewrites its own config on first start; back it up first),
+  EconomyShopGUI 7.3.4 to 7.4.0, LuckPerms 5.5.71 to 5.5.95, VaultUnlocked 2.20.3 to 2.21.0, ViaVersion and
+  ViaBackwards 5.12.3 to 5.13.0, Java 25.0.4.1+1 to 25.0.5.1+2 and the portable PowerShell 7.6.6 to 7.6.11.
+  CoreProtect stays on 24.1: 25.0 changes its storage and needs a trial against a copy of the live database first.
+
 ## [3.6.0] - 2026-11-15
 
 ### Fixed

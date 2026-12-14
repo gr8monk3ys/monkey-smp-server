@@ -271,15 +271,15 @@ def adoptium_latest(platform: str) -> str:
     return f"{ADOPTIUM}/assets/latest/25/hotspot?os={os_}&architecture={arch}&image_type=jre"
 
 
-def release_newer_java(http, platforms, name="jdk-25.0.5+9"):
+def release_newer_java(http, platforms, name="jdk-25.0.6+9"):
     """Serve a newer Temurin release as the latest for `platforms`."""
     for p in platforms:
         os_, arch = JAVA_PLATFORMS[p]
         ext = "zip" if os_ == "windows" else "tar.gz"
-        file = f"OpenJDK25U-jre_{arch}_{os_}_hotspot_25.0.5_9.{ext}"
+        file = f"OpenJDK25U-jre_{arch}_{os_}_hotspot_25.0.6_9.{ext}"
         http.add("GET", adoptium_latest(p), [{"release_name": name, "binary": {"package": {
             "name": file, "size": 1234, "checksum": "ab" * 32,
-            "link": f"https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B9/{file}"}}}])
+            "link": f"https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.6%2B9/{file}"}}}])
 
 
 def test_java_is_current_in_the_recordings(up):
@@ -289,7 +289,7 @@ def test_java_is_current_in_the_recordings(up):
 def test_java_update_waits_until_every_platform_has_the_release(up):
     release_newer_java(up.http, ["windows-x64", "linux-x64"])
     u = check_updates.java_update(REPO.load_manifest(), up)
-    assert (u.pinned, u.newest, u.entry) == ("jdk-25.0.4.1+1", "jdk-25.0.5+9", None)
+    assert (u.pinned, u.newest, u.entry) == ("jdk-25.0.5.1+2", "jdk-25.0.6+9", None)
     assert u.note == "not out for linux-aarch64, mac-x64, mac-aarch64 yet"
 
 
@@ -297,13 +297,13 @@ def test_java_update_pins_every_platform(up):
     release_newer_java(up.http, JAVA_PLATFORMS)
     m = REPO.load_manifest()
     u = check_updates.java_update(m, up)
-    assert u.entry["version"] == "jdk-25.0.5+9" and list(u.entry["builds"]) == list(JAVA_PLATFORMS)
+    assert u.entry["version"] == "jdk-25.0.6+9" and list(u.entry["builds"]) == list(JAVA_PLATFORMS)
     new = check_updates.apply(m, [u])
-    assert new["java"] == u.entry and m["java"]["version"] == "jdk-25.0.4.1+1"
+    assert new["java"] == u.entry and m["java"]["version"] == "jdk-25.0.5.1+2"
     assert entries.check_java(new) == []
 
 
-def lts(http, tags, version="7.6.7"):
+def lts(http, tags, version="7.6.12"):
     http.add("GET", POWERSHELL_METADATA, {"LTSReleaseTag": tags, "StableReleaseTag": f"v{version}"})
     http.add("GET", f"{POWERSHELL_RELEASES}/tags/v{version}", {"tag_name": f"v{version}", "assets": [
         {"name": f"powershell-{version}-{t}.tar.gz", "size": 1000, "digest": "sha256:" + "cd" * 32,
@@ -317,11 +317,11 @@ def test_pwsh_is_current_in_the_recordings(up):
 
 
 def test_pwsh_update_takes_the_newest_lts(up):
-    lts(up.http, ["v7.4.21", "v7.6.7"])
+    lts(up.http, ["v7.4.21", "v7.6.12"])
     u = check_updates.pwsh_update(REPO.pwsh_lock.read_text(), up)
-    assert (u.kind, u.pinned, u.newest) == ("pwsh", "7.6.6", "7.6.7")
+    assert (u.kind, u.pinned, u.newest) == ("pwsh", "7.6.11", "7.6.12")
     text = u.entry["pwsh.lock"]
-    assert pwsh_lock.check(text) == [] and pwsh_lock.version(pwsh_lock.parse(text)) == "7.6.7"
+    assert pwsh_lock.check(text) == [] and pwsh_lock.version(pwsh_lock.parse(text)) == "7.6.12"
     assert "osx-arm64.tar.gz " + "cd" * 32 in text
 
 
@@ -337,7 +337,7 @@ def test_verify_pins_reports_java_and_pwsh_pins_upstream_no_longer_lists(up):
     problems = check_updates.verify_pins(m, up, lock.replace(pin.sha256, "1" * 64))
     assert len(problems) == 2
     assert problems[0].startswith("java mac-x64: Adoptium lists OpenJDK25U-jre_x64_mac_hotspot")
-    assert problems[1] == ("pwsh.lock linux-aarch64: GitHub does not list powershell-7.6.6-linux-arm64.tar.gz "
+    assert problems[1] == ("pwsh.lock linux-aarch64: GitHub does not list powershell-7.6.11-linux-arm64.tar.gz "
                            "with the pinned sha256")
     assert "### Pins that no longer match upstream" in check_updates.report(m, [], problems)
 
@@ -345,12 +345,12 @@ def test_verify_pins_reports_java_and_pwsh_pins_upstream_no_longer_lists(up):
 def test_main_apply_pins_java_and_pwsh(up, old, paper_repo, tmp_path, monkeypatch):
     paper_repo.save_manifest({**old, "java": REPO.load_manifest()["java"]})
     release_newer_java(up.http, JAVA_PLATFORMS)
-    lts(up.http, ["v7.6.7"])
+    lts(up.http, ["v7.6.12"])
     gh = tmp_path / "gh_output"
     monkeypatch.setenv("GITHUB_OUTPUT", str(gh))
     check_updates.main(["--apply"], repo=paper_repo, upstream=up)
-    assert paper_repo.load_manifest()["java"]["version"] == "jdk-25.0.5+9"
-    assert pwsh_lock.version(pwsh_lock.parse(paper_repo.pwsh_lock.read_text())) == "7.6.7"
+    assert paper_repo.load_manifest()["java"]["version"] == "jdk-25.0.6+9"
+    assert pwsh_lock.version(pwsh_lock.parse(paper_repo.pwsh_lock.read_text())) == "7.6.12"
     assert b"\r" not in paper_repo.pwsh_lock.read_bytes()
     # Paper, LuckPerms, two datapacks, Java and PowerShell; the old pins still match what upstream lists.
     assert gh.read_text() == "count=6\n"

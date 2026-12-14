@@ -54,7 +54,7 @@ JOINED = "monkey.joined"             # tag: seen before, so no welcome
 
 # The welcome and the pause menu's links. The Discord invite and the map are site/config.json's.
 DISCORD = "https://playmonkeysmp.com/discord"  # site/vercel.json sends it to the current invite
-SITE = "https://monkeysmp.lscaturchio.xyz"
+SITE = "https://playmonkeysmp.com"
 MAP = "https://map.monkeysmp.lscaturchio.xyz"
 LINKS = (("Discord", DISCORD, "Events, teams and tickets"),
          ("Live map", MAP, "The world as it is, in your browser"),

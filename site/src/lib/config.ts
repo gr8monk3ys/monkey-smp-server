@@ -28,7 +28,7 @@ export const config: Config = settings;
 /** The settings a page can link to. */
 export type LinkKey = Exclude<keyof Config, "ADDRESS" | "LAUNCH_AT" | "STATUS_URL" | "STANDINGS_URL">;
 
-export const SITE_URL = "https://monkeysmp.lscaturchio.xyz";
+export const SITE_URL = "https://playmonkeysmp.com";
 
 /** What a link not set yet says (tools/site_links.py's SOON). */
 export const SOON = "Coming soon: ask in the Discord";

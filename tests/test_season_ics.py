@@ -138,7 +138,7 @@ def test_uids_are_unique_stable_and_do_not_depend_on_the_time():
 
 def test_dtstamp_comes_from_the_data_not_the_clock():
     _, events = parse(COMMITTED)
-    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261130T230000Z"}
+    assert {e["DTSTAMP"] for e in events} == {e["LAST-MODIFIED"] for e in events} == {"20261214T070000Z"}
     assert season_calendar.RELAUNCH.launch > season_ics.PUBLISHED
     assert "datetime.now" not in (REPO.root / "tools" / "season_ics.py").read_text(encoding="utf-8")
     assert season_ics.render() == season_ics.render()
@@ -146,7 +146,7 @@ def test_dtstamp_comes_from_the_data_not_the_clock():
 
 # The events as of the last SEQUENCE bump. When this fails: bump SEQUENCE and PUBLISHED in tools/season_ics.py, rerun
 # it, then copy the digest and the new values here.
-EVENTS_AS_PUBLISHED = ("914b4a77c20966a2d20a39f09866f4346b22aaf7c4c4e7a1ce806a2ceb257a7d", 2, "20261130T230000Z")
+EVENTS_AS_PUBLISHED = ("9473798863d65be9cebbc4934fac70ce7db5f843b752bc806c0d1e9546346d88", 3, "20261214T070000Z")
 
 
 def test_changed_events_come_with_a_new_sequence_so_phones_take_them():

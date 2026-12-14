@@ -35,7 +35,7 @@
       "width": 140,
       "action": {
         "type": "minecraft:open_url",
-        "url": "https://monkeysmp.lscaturchio.xyz/guide/rules"
+        "url": "https://playmonkeysmp.com/guide/rules"
       }
     },
     {
@@ -44,7 +44,7 @@
       "width": 140,
       "action": {
         "type": "minecraft:open_url",
-        "url": "https://monkeysmp.lscaturchio.xyz/#store"
+        "url": "https://playmonkeysmp.com/#store"
       }
     }
   ],

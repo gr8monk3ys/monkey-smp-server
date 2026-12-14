@@ -129,7 +129,7 @@ def test_build_writes_the_index_and_a_page_each(tmp_path):
     assert "Wardrobe" not in page and "skin" not in page
     assert ('<meta property="og:description" content="Alex on Monkey SMP, Season I: 84 hours over 31 days, '
             '12 PvP kills, 2 Server Firsts, 9 weekly challenges.">') in page
-    assert '<meta property="og:url" content="https://monkeysmp.lscaturchio.xyz/wrapped/season-1/alex.html">' in page
+    assert '<meta property="og:url" content="https://playmonkeysmp.com/wrapped/season-1/alex.html">' in page
     assert "None this season." in text(out / "mod.html") and "No faction" not in text(out / "mod.html")
 
 

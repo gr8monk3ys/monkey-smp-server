@@ -29,7 +29,7 @@ from pathlib import Path
 import season_calendar as calendar
 from repo import REPO, Repo
 
-SITE = "https://monkeysmp.lscaturchio.xyz"   # site/src/lib/config.ts's SITE_URL (a test keeps them in step)
+SITE = "https://playmonkeysmp.com"   # site/src/lib/config.ts's SITE_URL (a test keeps them in step)
 ADDRESS = "monkeysmp.lscaturchio.xyz"        # the server address (site/config.json's ADDRESS; a test checks it)
 NAME = "monkey-smp-season-1.ics"
 DOMAIN = "monkeysmp.lscaturchio.xyz"         # UIDs end @DOMAIN
@@ -37,8 +37,8 @@ PRODID = "-//Monkey SMP//Season 1 calendar//EN"
 # The events' revision: bump both when an event moves or its words change, so a phone that has the old file takes the
 # new one (calendars rank by SEQUENCE). PUBLISHED, for DTSTAMP, is not the clock: the file has to come out the same
 # every time.
-SEQUENCE = 2
-PUBLISHED = dt.datetime(2026, 11, 30, 23, 0, tzinfo=calendar.UTC)  # launch moved to 30 Jan
+SEQUENCE = 3
+PUBLISHED = dt.datetime(2026, 12, 14, 7, 0, tzinfo=calendar.UTC)  # links moved to playmonkeysmp.com
 LENGTH = "PT1H"
 DESCRIPTION = "The launch, the Saturday events and the finale of Monkey SMP Season 1, in your own time zone."
 EVENT_TIME = dt.time(18, 0)   # Saturday's event, Pacific (the launch itself is at 5 PM)

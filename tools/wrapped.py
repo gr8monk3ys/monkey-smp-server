@@ -58,7 +58,7 @@ from challenges import LAUNCHED
 from firsts import First
 from standings import BOUNTY, KILLS, folded, gained
 
-SITE = "https://monkeysmp.lscaturchio.xyz"    # site/src/lib/config.ts's SITE_URL
+SITE = "https://playmonkeysmp.com"    # site/src/lib/config.ts's SITE_URL
 ROOT = "../../"                              # from site/public/wrapped/season-<n>/ back to site/public/
 GENERATOR = "tools/wrapped.py"               # in every page's generator meta: a re-run may replace those
 FINALE_WEEK = 11                             # docs/SEASONS.md: the finale is week 11, the world locks after it

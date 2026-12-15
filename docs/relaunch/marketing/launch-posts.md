@@ -1,7 +1,7 @@
 # Launch announcement drafts
 
-Drafts for Lorenzo. Nothing here is posted. Dates assume Season I ends 23 Jan, the closed beta runs about 18 to
-27 Jan on the new host, and Season 1 opens Saturday 30 Jan 2027 at 5 PM Pacific (8 PM Eastern). Swap in the real addresses, links and
+Drafts for Lorenzo. Nothing here is posted. Dates assume Season I ends 23 Jan, the closed beta runs 25 to
+28 Jan on the same server (decided 14 Dec), and Season 1 opens Saturday 30 Jan 2027 at 5 PM Pacific (8 PM Eastern). Swap in the real addresses, links and
 store date once they're settled.
 
 ## 1. Discord, to current players first (before any public post)
@@ -19,7 +19,7 @@ store date once they're settled.
 > **What this means for you:**
 > - Pass renewals stop when Season I ends, so nobody pays for a server that's closing.
 > - Every Season I player gets a **Founder** cosmetic on the new server, for good.
-> - You're invited to the **closed beta** from about 18 January. React with 🐒 if you want in.
+> - You're invited to the **closed beta** from 25 January. React with 🐒 if you want in.
 >
 > Season 1 opens **Saturday 30 January, 5 PM Pacific / 8 PM Eastern.** Thank you for playing Season I with us.
 

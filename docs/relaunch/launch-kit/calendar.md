@@ -8,7 +8,7 @@ Ground rules:
 - One vertical video goes to TikTok, YouTube Shorts and Instagram Reels the same day. X gets the same clip or image.
 - Post verticals between 3 and 6 PM Pacific on weekdays and late morning on weekends, when US players are out of
   school. Keep the address in bios and pinned comments, not in every caption.
-- Until the beta opens (about 18 Jan), there is no Season 1 gameplay to film, so December and early January use the
+- Until the beta opens (25 Jan, after Season I ends), there is no Season 1 gameplay to film, so December and early January use the
   drawn teaser, explainers and build footage.
 
 | When | Where | What | Asset |
@@ -27,13 +27,14 @@ Ground rules:
 | Fri 8 Jan | Verticals, X | "Three weeks" countdown with the teaser cut to 10 s | teaser |
 | Tue 12 Jan | Verticals | Spawn build timelapse, part 2, or the safe zone reveal | builder footage |
 | Fri 15 Jan | Server lists | Listings go live with the new banner and copy (brand's server-lists.md) | `server-list-468x60` (brand) |
-| Mon 18 Jan | Beta | **Closed beta opens on the new host** (Season I keeps running on the old one; new VPS ordered by 8 Jan and set up that week: `platform.md`, Hosting): film the takes in `recording.md` | |
 | Tue 19 Jan | Verticals | "Season I ends Saturday. Season 1 starts 30 Jan." | teaser |
-| 20 to 22 Jan | Verticals | One beta clip a day: first auction, first heart stolen, Bedrock POV | beta footage |
 | Sat 23 Jan | Discord, X | Season I ends; public announcement (launch-posts #2), one week out | invite splash |
-| Sat 23 Jan | Lorenzo | Footage handed over for the trailer cut | |
-| Tue 26 Jan | YouTube, X, Discord | **Trailer premiere** (45 s), plus 30 s and 15 s verticals | trailer |
-| Wed 27 Jan | Beta | Closed beta ends; the world is wiped for launch | |
+| Sun 24 Jan | Lorenzo | Season 1 build goes onto the same server (decided 14 Dec: no new host; `platform.md`, Hosting) | |
+| Mon 25 Jan | Beta | **Closed beta opens** on the Reizor VPS, whitelisted to testers: film the takes in `recording.md` | |
+| Tue 26 Jan | Lorenzo | Footage handed over for the trailer cut | |
+| Tue 26 to Wed 27 Jan | Verticals | One beta clip a day: first auction, first heart stolen, Bedrock POV | beta footage |
+| Thu 28 Jan | YouTube, X, Discord | **Trailer premiere** (45 s), plus 30 s and 15 s verticals | trailer |
+| Thu 28 Jan | Beta | Closed beta ends; the world is wiped for launch on Fri 29 Jan | |
 | Wed 27 to Fri 29 Jan | Verticals, X | Daily countdown: "3 days until everyone starts with nothing", 2, 1 | trailer cuts |
 | Sat 30 Jan, 4 PM PT | Everywhere | "One hour." | sting |
 | **Sat 30 Jan, 5 PM PT** | Everywhere | **Launch post (launch-posts #3)**; optional Twitch stream of the first hour | end card |

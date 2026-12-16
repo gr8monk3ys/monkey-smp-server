@@ -5,13 +5,13 @@
  },
  "response": [
   {
-   "release_name": "jdk-25.0.4.1+1",
+   "release_name": "jdk-25.0.5.1+2",
    "binary": {
     "package": {
-     "name": "OpenJDK25U-jre_x64_windows_hotspot_25.0.4.1_1.zip",
-     "link": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_x64_windows_hotspot_25.0.4.1_1.zip",
-     "size": 58475080,
-     "checksum": "4c95451cea98556def2c54f7782933f52a26d4a36bd85e1d59f0364464828b07"
+     "name": "OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+     "link": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+     "size": 58599439,
+     "checksum": "3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25"
     }
    }
   }

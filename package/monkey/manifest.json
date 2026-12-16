@@ -1,49 +1,49 @@
 {
   "name": "Monkey SMP",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "minecraft": "26.2",
   "java": {
     "vendor": "Eclipse Temurin JRE",
-    "version": "jdk-25.0.4.1+1",
+    "version": "jdk-25.0.5.1+2",
     "builds": {
       "windows-x64": {
-        "file": "OpenJDK25U-jre_x64_windows_hotspot_25.0.4.1_1.zip",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_x64_windows_hotspot_25.0.4.1_1.zip",
-        "size": 58475080,
+        "file": "OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+        "size": 58599439,
         "hashes": {
-          "sha256": "4c95451cea98556def2c54f7782933f52a26d4a36bd85e1d59f0364464828b07"
+          "sha256": "3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25"
         }
       },
       "linux-x64": {
-        "file": "OpenJDK25U-jre_x64_linux_hotspot_25.0.4.1_1.tar.gz",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_x64_linux_hotspot_25.0.4.1_1.tar.gz",
-        "size": 61718288,
+        "file": "OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+        "size": 61751939,
         "hashes": {
-          "sha256": "1731a34baadec5479258ea0202e4d5d865d2efeee60cb0c7d7eb056fe96ca219"
+          "sha256": "2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf"
         }
       },
       "linux-aarch64": {
-        "file": "OpenJDK25U-jre_aarch64_linux_hotspot_25.0.4.1_1.tar.gz",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_aarch64_linux_hotspot_25.0.4.1_1.tar.gz",
-        "size": 60479792,
+        "file": "OpenJDK25U-jre_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+        "size": 60526698,
         "hashes": {
-          "sha256": "34828cbb93ed31c281c84ecb31ddab655d11a802f263c1fc019d42e9e0230fed"
+          "sha256": "c6161dcfb365024fbfbcda265343d562d6f821c78dd8e7aeaeaf294893f6ff8b"
         }
       },
       "mac-x64": {
-        "file": "OpenJDK25U-jre_x64_mac_hotspot_25.0.4.1_1.tar.gz",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_x64_mac_hotspot_25.0.4.1_1.tar.gz",
-        "size": 42138276,
+        "file": "OpenJDK25U-jre_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+        "size": 42215950,
         "hashes": {
-          "sha256": "099cbc182af99ab454991a4230f0bdbf2b2ee3f61ce462d637aceaa12709380d"
+          "sha256": "fac7e81bba96b45cfc3381dbc8bbca6ffd129e3e30aed70493245b61dde7d639"
         }
       },
       "mac-aarch64": {
-        "file": "OpenJDK25U-jre_aarch64_mac_hotspot_25.0.4.1_1.tar.gz",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_aarch64_mac_hotspot_25.0.4.1_1.tar.gz",
-        "size": 56208642,
+        "file": "OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+        "size": 56303568,
         "hashes": {
-          "sha256": "5b02bcc908da092e7e00b9772d4f9bbb87f44a60b7c90f7cf5a91a1d98f37e1b"
+          "sha256": "70adbb3ce5cf924c8b60dd84272fdd5fba6d021014aa0c1f5cf66a198bd270c5"
         }
       }
     }
@@ -66,13 +66,13 @@
     {
       "slug": "bluemap",
       "project_id": "swbUV1cr",
-      "version": "5.29-spigot",
-      "version_id": "wIycjaQ7",
-      "file": "bluemap-5.29-spigot.jar",
-      "url": "https://cdn.modrinth.com/data/swbUV1cr/versions/wIycjaQ7/bluemap-5.29-spigot.jar",
-      "size": 7141104,
+      "version": "5.31-spigot",
+      "version_id": "EonDa1SQ",
+      "file": "bluemap-5.31-spigot.jar",
+      "url": "https://cdn.modrinth.com/data/swbUV1cr/versions/EonDa1SQ/bluemap-5.31-spigot.jar",
+      "size": 7224779,
       "hashes": {
-        "sha512": "920bf14fd5de4cab7dcc2feda6b0580d6ba1f052399aea33ce67f31dce00cb78b9de4ecd12b7f135c563ebd577496d3789bf2366f56bd31445de20c7d81072c9"
+        "sha512": "db8c35a0fc7a407557e86c708caad23e42460047b13fa85a42053e74fa4661b1979412e141f339985b2b79c580ab078fc552897ce9048091a3a824983bb1944c"
       }
     },
     {
@@ -90,13 +90,13 @@
     {
       "slug": "chunky",
       "project_id": "fALzjamp",
-      "version": "1.5.66",
-      "version_id": "RBuKjN4k",
-      "file": "Chunky-Paper-1.5.66.jar",
-      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/RBuKjN4k/Chunky-Paper-1.5.66.jar",
-      "size": 396960,
+      "version": "1.5.120",
+      "version_id": "IGu4woND",
+      "file": "Chunky-Paper-1.5.120.jar",
+      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/IGu4woND/Chunky-Paper-1.5.120.jar",
+      "size": 405400,
       "hashes": {
-        "sha512": "c67b14569b8624d8d4ca550f0a064703e144d388073b4c34a913c3bd34ea39351bef504542101d7f85b499b4de95c24d027a62ee64aad3f9a7051ae4bec80c52"
+        "sha512": "27437952d829682fd8b066244ce1de236f13ebc7d6bdb8ae766bcc7b9bb440dd661c6a00971b080531066d61b03fc921011a5b32e5dcf517ae95911b09ee4182"
       }
     },
     {
@@ -114,13 +114,13 @@
     {
       "slug": "deluxetags",
       "project_id": "wtpLgugo",
-      "version": "1.10.0",
-      "version_id": "TGEsOyX9",
-      "file": "DeluxeTags-1.10.0-Release.jar",
-      "url": "https://cdn.modrinth.com/data/wtpLgugo/versions/TGEsOyX9/DeluxeTags-1.10.0-Release.jar",
-      "size": 6452876,
+      "version": "1.10.1",
+      "version_id": "9qzo19MM",
+      "file": "DeluxeTags-1.10.1-Release.jar",
+      "url": "https://cdn.modrinth.com/data/wtpLgugo/versions/9qzo19MM/DeluxeTags-1.10.1-Release.jar",
+      "size": 6469850,
       "hashes": {
-        "sha512": "0adb16e87462e7ffb837fbc7f85843fb047b6cbfe7087870794ea164bc7eb5fcc5ef245997fe105d0df1f2e5eff45de36aaa57607b4b34bc5024d530116d3dc3"
+        "sha512": "8484cddb92fdb6e2e18ea739dfceca8ef15c6f10d5d0ba3eccc9f2b455e299b62c3b13b4dbce333fe56466f097885b5244eea5802dc1cfbeda77fcc49d1a10a0"
       }
     },
     {
@@ -138,13 +138,13 @@
     {
       "slug": "economyshopgui",
       "project_id": "khsXZqla",
-      "version": "7.3.4",
-      "version_id": "vMyzN3k4",
-      "file": "EconomyShopGUI-7.3.4.jar",
-      "url": "https://cdn.modrinth.com/data/khsXZqla/versions/vMyzN3k4/EconomyShopGUI-7.3.4.jar",
-      "size": 1897109,
+      "version": "7.4.0",
+      "version_id": "hgq1ZuDM",
+      "file": "EconomyShopGUI-7.4.0.jar",
+      "url": "https://cdn.modrinth.com/data/khsXZqla/versions/hgq1ZuDM/EconomyShopGUI-7.4.0.jar",
+      "size": 1948801,
       "hashes": {
-        "sha512": "5c09b6a9f03b6fcfb1682af329722fb1f3f3503ff1cd7efb8dc9dbc21e0113fbb11d419d79300a3b61a37409a27c9f4fe898ed37527934a349d488a7e06bb0f0"
+        "sha512": "b313e0a046d5ca64e9238f78d16f1bc9f87657f8140329e47187314387bba789229441c7e002f3bbf55559f01c444398aea6a12a8ede4d5714a62fc96edc1914"
       }
     },
     {
@@ -258,13 +258,13 @@
     {
       "slug": "luckperms",
       "project_id": "Vebnzrzj",
-      "version": "v5.5.71-bukkit",
-      "version_id": "b0mk8uS6",
-      "file": "LuckPerms-Bukkit-5.5.71.jar",
-      "url": "https://cdn.modrinth.com/data/Vebnzrzj/versions/b0mk8uS6/LuckPerms-Bukkit-5.5.71.jar",
-      "size": 1501521,
+      "version": "v5.5.95-bukkit",
+      "version_id": "kDV5uNjT",
+      "file": "LuckPerms-Bukkit-5.5.95.jar",
+      "url": "https://cdn.modrinth.com/data/Vebnzrzj/versions/kDV5uNjT/LuckPerms-Bukkit-5.5.95.jar",
+      "size": 1509558,
       "hashes": {
-        "sha512": "188a91f0a543d23bfda32385fca6db63d61e49c8a422bd452a260bd9cbc6a7d7fe45071199e9fca8f3ce43c2b41ee84fd315bd15464577028ff3951a7d4fab27"
+        "sha512": "4d9fab157dafa710fb3277b2b5ade1d01590e14cef17e0210acc36360aa3d5a0987d5878424c8c4f643ea1922870c63e2026180092a49cf33d6eaa0db111648f"
       }
     },
     {
@@ -318,37 +318,37 @@
     {
       "slug": "vaultunlocked",
       "project_id": "ayRaM8J7",
-      "version": "2.20.3",
-      "version_id": "qZgRzoYs",
-      "file": "VaultUnlocked-2.20.3.jar",
-      "url": "https://cdn.modrinth.com/data/ayRaM8J7/versions/qZgRzoYs/VaultUnlocked-2.20.3.jar",
-      "size": 134932,
+      "version": "2.21.0",
+      "version_id": "m3BBeOb5",
+      "file": "VaultUnlocked-2.21.0.jar",
+      "url": "https://cdn.modrinth.com/data/ayRaM8J7/versions/m3BBeOb5/VaultUnlocked-2.21.0.jar",
+      "size": 216827,
       "hashes": {
-        "sha512": "0eedea1591459e7e327315b43afa834a173c8c2ae31b3b235586d31963df29a4a6c0ef4b8f3fdc746e15afd47ee50c1ff93584543b5c2ef7c2a80135dba1136a"
+        "sha512": "d8ddfaf782f07b1d77e27a0b7e3292f4e92c840915743e245eb7b44e850d6934f0cf0a4ceb2b3d372c65d5988c15cd2b60077677fc0ef1043d28b8804b1275df"
       }
     },
     {
       "slug": "viabackwards",
       "project_id": "NpvuJQoq",
-      "version": "5.12.3",
-      "version_id": "Z5xofDU6",
-      "file": "ViaBackwards-5.12.3.jar",
-      "url": "https://cdn.modrinth.com/data/NpvuJQoq/versions/Z5xofDU6/ViaBackwards-5.12.3.jar",
-      "size": 1438124,
+      "version": "5.13.0",
+      "version_id": "LXAcsvtV",
+      "file": "ViaBackwards-5.13.0.jar",
+      "url": "https://cdn.modrinth.com/data/NpvuJQoq/versions/LXAcsvtV/ViaBackwards-5.13.0.jar",
+      "size": 1440114,
       "hashes": {
-        "sha512": "b12ab40b131cef51458548bbd462a0c1322c66367749bb667ba869c0c8ccd17ad02633a6374356e420ff4ab7fe04086d865a9ab30fad6091588c988c0108fd7e"
+        "sha512": "d4eafb0f69c1d342dc88b56779526faf92c0873ed801b5d87f342d62eab3eecf81c4e658650a9ddd61e2854a0f8480675b1b7c7ca70d66e145fb7addb8a269d8"
       }
     },
     {
       "slug": "viaversion",
       "project_id": "P1OZGk5p",
-      "version": "5.12.3",
-      "version_id": "MBRBVfoZ",
-      "file": "ViaVersion-5.12.3.jar",
-      "url": "https://cdn.modrinth.com/data/P1OZGk5p/versions/MBRBVfoZ/ViaVersion-5.12.3.jar",
-      "size": 6542407,
+      "version": "5.13.0",
+      "version_id": "pUWEudRB",
+      "file": "ViaVersion-5.13.0.jar",
+      "url": "https://cdn.modrinth.com/data/P1OZGk5p/versions/pUWEudRB/ViaVersion-5.13.0.jar",
+      "size": 6597425,
       "hashes": {
-        "sha512": "9255b7d27e4753b4f1c276136f238cb62f6e72205b84179f9968b1334188f9adb4ed88e7db8f3784008434cfcbaf3ccdacd0bc4267b0c5da7aaa227b4bde65fe"
+        "sha512": "9d43d3664a01412a8013b227f5e2df8b0d52c13028ed527fc246ab2805a53b37afa51257dd9df92ae6a4905c6330c27cc4526bc526457f5378bb5ddbd311e636"
       }
     },
     {

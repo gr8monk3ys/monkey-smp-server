@@ -1,0 +1,19 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-25.0.5.1%2B2?os=mac&architecture=aarch64&image_type=jre&jvm_impl=hotspot&project=jdk"
+ },
+ "response": {
+  "release_name": "jdk-25.0.5.1+2",
+  "binaries": [
+   {
+    "package": {
+     "name": "OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+     "link": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+     "size": 56303568,
+     "checksum": "70adbb3ce5cf924c8b60dd84272fdd5fba6d021014aa0c1f5cf66a198bd270c5"
+    }
+   }
+  ]
+ }
+}

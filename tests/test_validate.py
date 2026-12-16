@@ -237,7 +237,7 @@ def lock_lines(repo):
     (lambda ls: ls + ["windows-x64 https://example.com/x.zip " + "a" * 64 + "\n"], "url must be a PowerShell release"),
     (lambda ls: [x.replace("osx-x64", "osx-arm64") if x.startswith("mac-x64 ") else x for x in ls],
      "pwsh.lock mac-x64: url is the osx-arm64 build, not osx-x64"),
-    (lambda ls: [x.replace("7.6.6", "7.6.5") if x.startswith("linux-x64 ") else x for x in ls],
+    (lambda ls: [x.replace("7.6.11", "7.6.10") if x.startswith("linux-x64 ") else x for x in ls],
      "same PowerShell version"),
     (lambda ls: [x.upper() if x.startswith("linux-aarch64 ") else x for x in ls], "unknown platform LINUX-AARCH64"),
     (lambda ls: ls + [ls[-1]], "listed twice"),
@@ -258,10 +258,10 @@ def test_verify_pwsh_online(paper_repo, capsys):
     for p in pins:
         http.add("GET", p.url, p.platform.encode())
     assert validate.verify_pwsh_online(Upstream(http), paper_repo) == []
-    assert "ok  pwsh     powershell-7.6.6-osx-arm64.tar.gz" in capsys.readouterr().out
+    assert "ok  pwsh     powershell-7.6.11-osx-arm64.tar.gz" in capsys.readouterr().out
     http.add("GET", pins[0].url, b"tampered")
     assert validate.verify_pwsh_online(Upstream(http), paper_repo) == [
-        "pwsh.lock linux-x64 powershell-7.6.6-linux-x64.tar.gz: download doesn't match the pinned sha256"]
+        "pwsh.lock linux-x64 powershell-7.6.11-linux-x64.tar.gz: download doesn't match the pinned sha256"]
 
 
 def test_verify_online_downloads_every_java_build(capsys):

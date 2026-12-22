@@ -29,7 +29,7 @@ Run the check for each feature in `features/README.md` that your change touches,
 
 ```bash
 curl -sS localhost:3113 | grep -o '<title>[^<]*</title>'
-# Monkey SMP: a Minecraft factions SMP server on Fabric
+# Monkey SMP: a free economy lifesteal SMP for Java and Bedrock
 ```
 
 `docs/feature-map.md` has every feature, when a change reaches past the top five.
@@ -49,8 +49,8 @@ rm -f AGENTS.md   # `next dev` writes it; never commit it
 ## The game server
 
 A change under `package/` is proved by booting the real server, which this skill does not do:
-`pwsh tests/smoke.ps1 -Root <a copy of package/>` installs Java and every pinned mod, boots, checks
-each mod and datapack loaded, and stops. It downloads several hundred MB, wants 3 GB of memory and
+`pwsh tests/smoke.ps1 -Root <a copy of package/>` installs Java and every pinned download, boots, checks
+each plugin and datapack loaded, and stops. It downloads several hundred MB, wants 3 GB of memory and
 free game, RCON, voice and map ports, and takes up to 20 minutes. CI's boot jobs run it;
 `python tools/checks.py --boots` says which of them a change needs.
 

@@ -128,9 +128,11 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
   co rollback u:NAME t:1h r:20  undo griefing (CoreProtect)
   stop                          save and shut down
 
-  In game, players claim land on the map (press M, right-click chunks) and use
-  /openpac-parties  to make parties and allies. Claimed land is protected.
-  Near spawn only admins can build. PvP is on everywhere else.
+  In game, players claim land with a golden shovel (right-click two corners) and share it
+  with /trust NAME. Nobody else can build or open chests on claimed land.
+  PvP is on everywhere except spawn and the market, and a kill takes a heart.
+  To put up spawn on a new world, stand where its middle should be and type
+  /function monkey:spawn/build  (once, before anyone else joins).
 
 
 8. IF SOMETHING GOES WRONG

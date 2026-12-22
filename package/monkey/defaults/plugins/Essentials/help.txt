@@ -1,0 +1,34 @@
+&6&lMonkey SMP
+&e/spawn &7back to spawn, a safe zone
+&e/sethome &7and &e/home &7your base, $10 a trip
+&e/shop &7sell what you dug up, or buy blocks
+&e/sellall &7sells everything the shop buys
+&e/ah &7the auction house, where players sell
+&e/tpa <player> &7asks to teleport, $25
+&7More: &e/help money&7, &e/help hearts&7, &e/help claims
+
+#money
+&6&lMoney
+&e/bal &7and &e/baltop &7yours, and the richest players
+&e/pay <player> <amount> &7no fee
+&e/sellgui &7a menu to drop things into and sell
+&e/ah sell <price> &7lists what's in your hand
+&7Listing costs 1%, and 5% comes off the sale.
+&e/ah collect &7what you bought, or didn't sell
+
+#hearts
+&c&lHearts
+&7Everyone starts with 10. A player who kills you takes one.
+&7Mobs, falls and lava take none.
+&7At 0 you're out for 24 hours, then back with 3.
+&e/withdrawheart &7turns hearts above 10 into items
+&e/newbie disable &7ends your protection early
+
+#claims
+&a&lClaims
+&7Right-click two corners with a golden shovel.
+&7Nobody else can build, break or open chests inside.
+&7PvP stays on inside.
+&e/trust <player> &7lets a friend in
+&e/untrust <player> &7takes it back
+&7Right-click with a stick to see the borders.

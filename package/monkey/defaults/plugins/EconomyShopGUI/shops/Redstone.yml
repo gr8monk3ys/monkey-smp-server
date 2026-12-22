@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Redstone'
+    title: '&2&lRedstone'
     items:
       1:
         material: redstone_torch

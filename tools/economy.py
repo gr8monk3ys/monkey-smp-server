@@ -33,6 +33,8 @@ MIN_SPREAD = 4.0     # the shop's buy price is at least this many times its sell
 PER_PAGE = 45        # 6-row menus; the bottom row is EconomyShopGUI's navigation bar
 ICONS = {"Blocks": "stone_bricks", "Wood": "oak_log", "Farming": "wheat", "Mob Drops": "bone", "Ores": "diamond",
          "Food": "bread", "Utility": "chest", "Redstone": "redstone"}   # a section's button in the main menu
+SLOTS = (10, 12, 14, 16, 28, 30, 32, 34)   # the main menu: two rows of four, with room round each
+FILL = "brown_stained_glass_pane"          # the empty slots of a section
 
 # Items that win fights stay out of the server shop: players earn them in play and trade them on the auction
 # house, so money can't be turned straight into combat power at a fixed price.
@@ -145,6 +147,19 @@ def section_id(section: str) -> str:
     return section.replace(" ", "_")
 
 
+def named(material: str) -> str:
+    return material.replace("_", " ").capitalize()
+
+
+def pitch(rows: list[Item]) -> list[str]:
+    """The line under a section's button: what the shop pays most for in it, or that there is only buying."""
+    paid = [it for it in rows if it.sell and not it.material.endswith("_block")]
+    if not paid:
+        return ["&7Buy only"]
+    best = max(paid, key=lambda it: it.sell)
+    return [f"&7Pays best for &f{named(best.material)}&7: &a${best.sell:,g}"]
+
+
 def shop_files(items: list[Item]) -> dict[str, str]:
     """The EconomyShopGUI files: sections/<Section>.yml (the main menu's buttons) and shops/<Section>.yml."""
     sections: dict[str, list[Item]] = {}
@@ -157,22 +172,22 @@ def shop_files(items: list[Item]) -> dict[str, str]:
         sid = section_id(section)
         files[f"sections/{sid}.yml"] = header + "\n".join([
             "enable: true",
-            f"slot: {10 + slot}",
-            f"title: '&8{section}'",
+            f"slot: {SLOTS[slot]}",
+            f"title: '&2&l{section}'",
             "hidden: false",
             "economy: VAULTUNLOCKED",
             "fill-item:",
-            "  material: gray_stained_glass_pane",
+            f"  material: {FILL}",
             "item:",
             f"  material: {ICONS.get(section, rows[0].material)}",
-            f"  name: '&e&l{section}'",
+            f"  name: '&6&l{section}'",
             "  lore:",
-            f"  - '&7{len(rows)} items'",
+            *[f"  - '{line}'" for line in pitch(rows)],
             "",
         ])
         lines = [header.rstrip("\n"), "pages:"]
         for page in range(0, len(rows), PER_PAGE):
-            lines += [f"  page{page // PER_PAGE + 1}:", "    gui-rows: 6", f"    title: '&8{section}'", "    items:"]
+            lines += [f"  page{page // PER_PAGE + 1}:", "    gui-rows: 6", f"    title: '&2&l{section}'", "    items:"]
             for n, it in enumerate(rows[page:page + PER_PAGE]):
                 lines += [f"      {page + n + 1}:", f"        material: {it.material}",
                           f"        buy: {number(it.buy) if it.buy else -1}",

@@ -112,3 +112,16 @@ def test_a_section_dropped_from_the_table_loses_its_shop_files(tmp_path):
     assert not (shops / "sections/Gone.yml").exists() and not (shops / "shops/Gone.yml").exists()
     assert (shops / "config.yml").read_text(encoding="utf-8") == "hand-written\n"  # only the generated folders
     assert economy.write(tmp_path, check=True) == 0
+
+
+def test_a_section_says_what_it_pays_most_for():
+    def item(material, buy, sell):
+        return economy.Item("Ores", material, buy, sell, "")
+    assert economy.pitch([item("coal", 12, 1), item("diamond", None, 100), item("diamond_block", None, 900)]) == [
+        "&7Pays best for &fDiamond&7: &a$100"]
+    assert economy.pitch([item("hopper", 60, None)]) == ["&7Buy only"]
+
+
+def test_the_menu_has_a_place_for_every_section():
+    sections = {i.section for i in economy.read_table(REPO.root / economy.TABLE)}
+    assert len(sections) <= len(economy.SLOTS) == len(set(economy.SLOTS))

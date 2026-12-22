@@ -16,11 +16,13 @@ Axes are Minecraft's: +x east, +z south, +y up. The gate is north of the plaza a
 GROUND, and (C, GROUND, C) is the block the player stands on when they build it.
 """
 import gzip
+import json
 import math
 import random
 import struct
 from functools import cache
 
+import drops
 from datapacks import NS, lines, mcmeta
 from repo import Repo
 
@@ -33,6 +35,7 @@ HEIGHT = 96
 C = SIZE // 2
 GROUND = 30          # the plaza floor's y inside the grid
 RADIUS = 58          # the edge of the plateau, and of the safe zone
+STEPS = 18           # how far the stairs at the end of each road can go down to meet the land
 PIECE = 43           # three structure files a side; the game's own limit for one is 48
 DATA_VERSION = 4440  # 1.21.8, whose block names these are; the game updates older structures as it loads them
 
@@ -95,7 +98,8 @@ def surface(x: int, z: int) -> int | None:
     """The land's height at a column, or None off the plateau."""
     dx, dz = x - C, z - C
     d = math.hypot(dx, dz)
-    if d > RADIUS + 3 * (_noise(x, z, 9, 1) - 0.5) * 2:
+    ragged = 0 if abs(dx) < 7 else 3 * (_noise(x, z, 9, 1) - 0.5) * 2      # but straight where a road leaves
+    if (abs(dz) if abs(dx) < 7 else d) > RADIUS + ragged:
         return None
     rise = 0.0
     if dz < -14:                                     # the cliffs either side of the gate
@@ -127,7 +131,7 @@ def land(g: Grid) -> None:
                 g.set(x, y, z, block)
             east, south = (x > C) - (x < C), (z > C) - (z < C)
             edge = surface(x + east, z) is None or surface(x, z + south) is None
-            if edge and rng.random() < 0.6:                   # leaves over the plateau's edge, so it ends in jungle
+            if edge and abs(x - C) > 7 and rng.random() < 0.6:    # leaves over the edge, so it ends in jungle
                 for y in range(h - rng.randrange(1, 9), h + 2):
                     g.set(x + east, y, z + south, LEAF, over=False)
             if not steep and d > 24 and rng.random() < 0.10:
@@ -473,13 +477,13 @@ def auction_house(g: Grid, cx: int, cz: int) -> None:
 
 
 HEART = """
-.XXX.XXX.
-XHHXXXXXX
-XHXXXXXXD
-XXXXXXXXD
-.XXXXXXD.
-..XXXXD..
-...XXD...
+.RRR.RRR.
+RHHRRRRRR
+RHRRRRRRD
+RRRRRRRRD
+.RRRRRRD.
+..RRRRD..
+...RRD...
 ....D....
 """
 
@@ -487,7 +491,7 @@ XXXXXXXXD
 def heart(g: Grid, x0: int, z0: int, y0: int, small: bool = False, axis: str = "x") -> None:
     """The stolen heart, over the pool in the middle of the plaza, or a flat one as a sign."""
     rows = HEART.strip().splitlines()
-    ink = {"X": "red_concrete", "H": "pink_concrete", "D": "red_terracotta"}
+    ink = {"R": "red_concrete", "H": "pink_concrete", "D": "red_terracotta"}
     for row, line in enumerate(rows):
         for col, c in enumerate(line):
             if c == ".":
@@ -646,20 +650,35 @@ def pieces() -> dict[tuple[int, int, int], dict[tuple[int, int, int], str]]:
     return dict(sorted(out.items()))
 
 
+def stairs() -> list[str]:
+    """Down from the end of each road to whatever land is there: out of the mouth on its tongue, and south to the
+    jungle. A step is skipped once it would be inside the ground."""
+    out = []
+    for way, rise, half, step, under in ((-1, "south", 5, "red_nether_brick_stairs", "red_nether_bricks"),
+                                         (1, "north", 4, "mud_brick_stairs", "mud_bricks")):
+        for i in range(STEPS):
+            y, z = -i, way * (RADIUS + 1 + i)
+            unless = f"execute unless block ~ ~{y} ~{z} #{NS}:spawn/land run fill ~-{half}"
+            out += [f"{unless} ~{y + 1} ~{z} ~{half} ~{y + 5} ~{z} air",
+                    f"{unless} ~{y - 3} ~{z} ~{half} ~{y - 1} ~{z} {under}",
+                    f"{unless} ~{y} ~{z} ~{half} ~{y} ~{z} {step}[facing={rise}]"]
+    return out
+
+
 def functions() -> dict[str, str]:
     """`build` keeps the chunks loaded, clears the air above the plateau a slab at a time, places the pieces, and
     puts everyone's first steps on the plaza."""
     clear, place = [], []
+    reach, top = RADIUS + 1 + STEPS, RADIUS + 2
     for y in range(GROUND + 1, HEIGHT):
-        reach = RADIUS + 2
-        clear.append(f"fill ~{-reach} ~{y - GROUND} ~{-reach} ~{reach} ~{y - GROUND} ~{reach} air strict")
+        clear.append(f"fill ~{-top} ~{y - GROUND} ~{-top} ~{top} ~{y - GROUND} ~{top} air strict")
     for (i, j, k) in pieces():
         place.append(f"place template {NS}:spawn/p{i}{j}{k} ~{i * PIECE - C} ~{j * 48 - GROUND} ~{k * PIECE - C} "
                      "none none 1.0 0 strict")
     return {
         "build.mcfunction": lines(
             "# Run once, standing where the middle of the plaza should be. Takes a few seconds.",
-            f"forceload add ~{-C} ~{-C} ~{C} ~{C}",
+            f"forceload add ~{-reach} ~{-reach} ~{reach} ~{reach}",
             "tellraw @s " + '{"text":"Building spawn. Don\'t move for a few seconds.","color":"gold"}',
             f"schedule function {NS}:spawn/raise 5s",
             "kill @e[type=marker,tag=monkey.spawn]",
@@ -670,10 +689,11 @@ def functions() -> dict[str, str]:
         "clear.mcfunction": lines(*clear),
         "place.mcfunction": lines(
             *place,
+            *stairs(),
             f"fillbiome ~{-C} ~-20 ~{-C} ~{C} ~60 ~{C} jungle",
             "setworldspawn ~ ~1 ~14 180 0",
             "gamerule respawn_radius 2",
-            f"forceload remove ~{-C} ~{-C} ~{C} ~{C}",
+            f"forceload remove ~{-reach} ~{-reach} ~{reach} ~{reach}",
             'tellraw @a[gamemode=creative] {"text":"Spawn is up.","color":"gold"}'),
     }
 
@@ -683,5 +703,6 @@ def packs(repo: Repo) -> dict:
     for (i, j, k), blocks in pieces().items():
         size = tuple(1 + max(p[a] for p in blocks) for a in range(3))
         out[f"{STRUCTURES}/p{i}{j}{k}.nbt"] = structure(blocks, size)
+    out[f"data/{NS}/tags/block/spawn/land.json"] = json.dumps({"values": drops.GROUND}, indent=2) + "\n"
     out.update({f"{FN}/{name}": body for name, body in functions().items()})
     return {repo.monkey / "datapacks" / DATAPACK: out}

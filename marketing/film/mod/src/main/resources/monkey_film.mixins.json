@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "monkey.film.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CameraMixin", "HudAccessor", "MinecraftMixin", "MouseAccessor", "ScreenAccessor", "TimerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

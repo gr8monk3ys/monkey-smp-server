@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "monkey_film",
+  "version": "1",
+  "name": "Monkey SMP film camera",
+  "environment": "client",
+  "entrypoints": { "client": ["monkey.film.Film"] },
+  "mixins": ["monkey_film.mixins.json"],
+  "depends": { "minecraft": "26.2" }
+}

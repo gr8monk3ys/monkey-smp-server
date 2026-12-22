@@ -44,8 +44,8 @@ export const shots: { name: string; alt: string; caption: string }[] = [
     alt: "The spawn plaza in Minecraft: market stalls, a pool with a red heart over it and a stone monkey's head behind" },
   { name: "in-game-tree", caption: "The Heart Tree. You can climb it.",
     alt: "A huge jungle tree with two wooden decks and a staircase round its trunk, lanterns in its leaves" },
-  { name: "in-game-shop", caption: "The shop's ore page. Hover to see what it pays.",
-    alt: "The server shop's ore menu open in Minecraft, with the sell price of a diamond showing" },
+  { name: "in-game-shop", caption: "The server shop. Hover to see what it pays best for.",
+    alt: "The server shop's menu open in Minecraft, with Ores picked out: pays best for netherite scrap, $600" },
   { name: "in-game-gate", caption: "The way out, just after sunset.",
     alt: "The monkey gate at dusk: a stone monkey's head with lit eyes, and a red road through its open mouth" },
 ];

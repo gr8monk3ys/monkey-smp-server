@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of
+  what you'd ask, instead of 46 pages of plugin names), the server-list line, the shop's menus and the host's READ ME
+  described the old factions server or came as the plugins ship them.
+
 ### Added
 
 - **`tools/funnel.py --summary-json` prints the pass funnel as counts only** (buyers, players holding a pass,

@@ -119,6 +119,7 @@ def test_a_section_says_what_it_pays_most_for():
         return economy.Item("Ores", material, buy, sell, "")
     assert economy.pitch([item("coal", 12, 1), item("diamond", None, 100), item("diamond_block", None, 900)]) == [
         "&7Pays best for &fDiamond&7: &a$100"]
+    assert economy.pitch([item("oak_log", 4, 1), item("spruce_log", 4, 1)]) == ["&7Pays up to &a$1&7 each"]
     assert economy.pitch([item("hopper", 60, None)]) == ["&7Buy only"]
 
 

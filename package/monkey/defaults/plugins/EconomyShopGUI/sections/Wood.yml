@@ -10,4 +10,4 @@ item:
   material: oak_log
   name: '&6&lWood'
   lore:
-  - '&7Pays best for &fOak log&7: &a$1'
+  - '&7Pays up to &a$1&7 each'

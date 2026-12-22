@@ -152,11 +152,14 @@ def named(material: str) -> str:
 
 
 def pitch(rows: list[Item]) -> list[str]:
-    """The line under a section's button: what the shop pays most for in it, or that there is only buying."""
+    """The line under a section's button: what the shop pays most for in it (only the price, if several things tie),
+    or that there is only buying."""
     paid = [it for it in rows if it.sell and not it.material.endswith("_block")]
     if not paid:
         return ["&7Buy only"]
     best = max(paid, key=lambda it: it.sell)
+    if sum(it.sell == best.sell for it in paid) > 1:
+        return [f"&7Pays up to &a${best.sell:,g}&7 each"]
     return [f"&7Pays best for &f{named(best.material)}&7: &a${best.sell:,g}"]
 
 

@@ -6,10 +6,9 @@ import random
 import sys
 from pathlib import Path
 
+import blocks
 import numpy as np
 from PIL import Image
-
-import blocks
 
 WIDE, TALL = 32, 4      # blocks
 # layer: (the page's colour under it, what caps it, what it is made of)
@@ -58,7 +57,8 @@ def land(size: int = 125) -> Image.Image:
     middle = np.exp(-(((x - size / 2) ** 2 + (y - size / 2) ** 2) / (2 * 16 ** 2)))
     high, warm = high * (1 - middle) + 0.53 * middle, warm * (1 - middle) + 0.62 * middle   # jungle round spawn
     out = np.zeros((size, size, 3))
-    for test, colour in ((high >= 0, "#1f5d8c"), (high > 0.36, "#2f7fae"), (high > 0.42, "#dcc98a"), (high > 0.45, "#5f9e43"),
+    for test, colour in ((high >= 0, "#1f5d8c"), (high > 0.36, "#2f7fae"), (high > 0.42, "#dcc98a"),
+                         (high > 0.45, "#5f9e43"),
                          ((high > 0.45) & (warm > 0.52), "#2f7d33"), ((high > 0.45) & (warm < 0.4), "#c9ad62"),
                          (high > 0.64, "#7c8279"), (high > 0.72, "#eef1f0")):
         out[test] = blocks.rgb(colour)

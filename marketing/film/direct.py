@@ -1,7 +1,5 @@
-"""Directs the film: talks to the server over RCON and to the camera (marketing/film/mod) over a socket.
-
-    python3 direct.py <server folder> <output folder>
-"""
+"""The crew: talks to the server over RCON and to the camera (marketing/film/mod) over a socket. shots.py says what
+to film."""
 import json
 import re
 import socket
@@ -125,8 +123,8 @@ def take(name: str, seconds: float, path=None, look=None, mouse=None, cues=None)
     ticks = round(seconds * 20)
     rcon(f"tick rate {TICK_RATE}")
     started = time.time()
-    client.order("rec", file=str(OUT / f"{name}.mp4"), frames=ticks * 3, ms=1000 / (TICK_RATE * 3), path=path, look=look,
-                 mouse=mouse)
+    client.order("rec", file=str(OUT / f"{name}.mp4"), frames=ticks * 3, ms=1000 / (TICK_RATE * 3), path=path,
+                 look=look, mouse=mouse)
     while True:
         line = client.file.readline().strip()
         if line.startswith("done"):
@@ -148,5 +146,3 @@ def take(name: str, seconds: float, path=None, look=None, mouse=None, cues=None)
     print(f"take {name}: {ticks * 3} frames in {took:.0f} s, {ticks * 3 / took:.1f} a second")
     rcon("tick rate 20")
 
-
-exec(compile((Path(__file__).parent / "shots.py").read_text(), "shots.py", "exec"))

@@ -14,7 +14,6 @@ root=/tmp/monkey/MonkeySMP-Server
 "$root/monkey/monkey.sh" install -AcceptEula -NonInteractive -NoOwner > "$out/install.log" 2>&1
 wait $gradle || { tail -50 "$out/gradle.log"; exit 1; }
 
-
 # The film copy: offline names for the stand-in players, and none of the jobs that only cost the runner time.
 server="$root/server"
 rm -f "$server"/plugins/grimac-*.jar "$server"/plugins/bluemap-*.jar "$server"/plugins/tebex-*.jar
@@ -36,7 +35,7 @@ grep 'Done (' "$server/logs/latest.log" || { tail -60 "$out/server.log"; exit 1;
 (cd "$here/mod" && xvfb-run -a -s "-screen 0 1920x1080x24" gradle --no-daemon runClient \
   --args="--username ${FILM_NAME:-Kiko} --width 1920 --height 1080 --quickPlayMultiplayer 127.0.0.1:25565" > "$out/client.log" 2>&1) &
 
-python3 "$here/direct.py" "$server" "$out" || echo "director stopped: $?"
+python3 "$here/shots.py" "$server" "$out" || echo "director stopped: $?"
 cp "$server/logs/latest.log" "$out/server-latest.log"
 ls -la "$out"
 kill $(jobs -p) 2>/dev/null || true

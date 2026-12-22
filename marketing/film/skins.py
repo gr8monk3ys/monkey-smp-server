@@ -101,7 +101,8 @@ def skin(name: str) -> Image.Image:
         if wears == "band":
             return trim if y == 2 and face not in ("top", "bottom") else None
         if wears == "hood":
-            return top if face in ("top", "back", "left", "right") and not (face == "left" and x == 0) or y < 1 else None
+            cloth = face in ("top", "back", "left", "right") and not (face == "left" and x == 0)
+            return top if cloth or y < 1 else None
         return trim if y > 6 and face != "top" else None
     box(32, 0, 8, 8, 8, over)
     return im

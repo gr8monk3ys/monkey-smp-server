@@ -17,7 +17,8 @@ import blocks  # noqa: E402
 import spawn  # noqa: E402
 
 FUR, FUR2, DARK, SKIN, SKIN2 = "#7d4a28", "#935a31", "#4c2b18", "#e9b98a", "#d69c69"
-MASK, MASK2, EYE, PUPIL, HEART, HEART2, HEARTD = "#26304a", "#35426a", "#fff8e6", "#15181f", "#f0453d", "#ff8f86", "#b3261f"
+MASK, MASK2, EYE, PUPIL = "#26304a", "#35426a", "#fff8e6", "#15181f"
+HEART, HEART2, HEARTD = "#f0453d", "#ff8f86", "#b3261f"
 BELT, GOLD, MOUTH = "#33241a", "#f2b92f", "#4a1d16"
 CELL = 0.1
 
@@ -47,9 +48,8 @@ def head(rng, look):
     for x in range(-1, w + 1):                                 # the mask, right round the head
         for y in (5, 6, 7):
             for z in range(-1, d + 1):
-                if x in (-1, w) or z in (-1, d):
-                    if not (x in (-1, w) and z in (-1, d)):
-                        cells[x - w / 2 + 0.5, y + 0.5, z - d / 2 + 0.5] = MASK if y < 7 else MASK2
+                if (x in (-1, w)) != (z in (-1, d)):           # a side, not a corner
+                    cells[x - w / 2 + 0.5, y + 0.5, z - d / 2 + 0.5] = MASK if y < 7 else MASK2
     for left in (3, 8):
         for x in range(left, left + 3):
             for y in (5, 6, 7):
@@ -74,7 +74,8 @@ def head(rng, look):
                         continue
                     inner = 4 <= y <= 7 and -1 <= z <= 2 and out == 2
                     cells[side * (w / 2 + 0.5 + out), y + 0.5, z + 0.5] = SKIN2 if inner else FUR
-    for x, y, z in ((6, 12, 6), (7, 12, 6), (6, 12, 5), (7, 12, 5), (7, 13, 5), (8, 13, 4), (5, 12, 5), (8, 12, 4), (8, 14, 3)):
+    tuft = ((6, 12, 6), (7, 12, 6), (6, 12, 5), (7, 12, 5), (7, 13, 5), (8, 13, 4), (5, 12, 5), (8, 12, 4), (8, 14, 3))
+    for x, y, z in tuft:
         cells[x - w / 2 + 0.5, y + 0.5, z - d / 2 + 0.5] = FUR2
     return cells
 

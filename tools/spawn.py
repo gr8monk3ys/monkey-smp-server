@@ -126,10 +126,10 @@ def land(g: Grid) -> None:
                     block = "mossy_cobblestone" if n > 0.72 else "andesite" if n < 0.25 else "stone"
                 g.set(x, y, z, block)
             east, south = (x > C) - (x < C), (z > C) - (z < C)
-            if surface(x + east, z) is None or surface(x, z + south) is None:
-                if rng.random() < 0.6:                        # leaves over the plateau's edge, so it ends in jungle
-                    for y in range(h - rng.randrange(1, 9), h + 2):
-                        g.set(x + east, y, z + south, LEAF, over=False)
+            edge = surface(x + east, z) is None or surface(x, z + south) is None
+            if edge and rng.random() < 0.6:                   # leaves over the plateau's edge, so it ends in jungle
+                for y in range(h - rng.randrange(1, 9), h + 2):
+                    g.set(x + east, y, z + south, LEAF, over=False)
             if not steep and d > 24 and rng.random() < 0.10:
                 g.set(x, h + 1, z, rng.choice(("fern", "short_grass", "short_grass", "poppy", "orange_tulip",
                                                "azalea", "flowering_azalea")))

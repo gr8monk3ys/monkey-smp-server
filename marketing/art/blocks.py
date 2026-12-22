@@ -37,7 +37,8 @@ def bricks(light: str, mid: str, dark: str, mortar: str, seed: int, w=8, h=4) ->
         t[r * h + h - 1] = rgb(mortar)
         for x in range((r % 2) * w // 2, N, w):
             t[r * h:r * h + h, x] = rgb(mortar)
-        t[r * h, :] = np.where((t[r * h, :] == rgb(mortar)).all(-1)[:, None], t[r * h, :], t[r * h, :] * 0.4 + rgb(light) * 0.6)
+        top = t[r * h, :]
+        t[r * h, :] = np.where((top == rgb(mortar)).all(-1)[:, None], top, top * 0.4 + rgb(light) * 0.6)
     return t
 
 
@@ -136,19 +137,23 @@ TEXTURES: dict = {
     "redstone_block": gem("#ff5a5f", "#dd2731", "#a51320", 45),
     "gold_block": gem("#ffe98a", "#f7c23b", "#cf8f1e", 46), "raw_gold_block": speckle(["#e9a93a", "#f6c452", "#c77f22"],
                                                                                       seed=47, blotch=2),
-    "diamond_block": gem("#c8fff4", "#66e0d6", "#2fa8a8", 48), "emerald_block": gem("#9ff7b4", "#35cf66", "#189443", 49),
-    "lapis_block": gem("#6f93ff", "#2f55c8", "#1d378f", 50), "netherite_block": gem("#6a6067", "#443d42", "#2a2529", 51),
+    "diamond_block": gem("#c8fff4", "#66e0d6", "#2fa8a8", 48),
+    "emerald_block": gem("#9ff7b4", "#35cf66", "#189443", 49),
+    "lapis_block": gem("#6f93ff", "#2f55c8", "#1d378f", 50),
+    "netherite_block": gem("#6a6067", "#443d42", "#2a2529", 51),
     "amethyst_block": gem("#d9b0ff", "#9a65d9", "#6a3fa6", 52), "coal_block": speckle(["#25252b", "#1a1a1f", "#33333a"],
                                                                                     seed=53, blotch=2),
     "raw_iron_block": speckle(["#d3a88a", "#c1957a", "#e3bfa4"], seed=54, blotch=2),
     "raw_copper_block": speckle(["#c56f48", "#a95a38", "#d98a62", "#5fa889"], [0.4, 0.3, 0.2, 0.1], 55, 2),
     "bone_block": bricks("#f1ead2", "#e5dcbf", "#d8cca9", "#c6b892", 56, 16, 4),
-    "honeycomb_block": gem("#ffc65c", "#ef9a2a", "#c97416", 57), "hay_block": bark("#e8c33a", "#d1a728", "#a88018", 58),
+    "honeycomb_block": gem("#ffc65c", "#ef9a2a", "#c97416", 57),
+    "hay_block": bark("#e8c33a", "#d1a728", "#a88018", 58),
     "melon": bark("#8bbf3c", "#5f9a2c", "#3f7420", 59), "pumpkin": bark("#f29a34", "#e07f1f", "#b86113", 60),
     "barrel": bricks("#a07445", "#87603a", "#6f4d2d", "#4a3320", 61, 16, 5),
     "orange_stained_glass": speckle(["#ffb347", "#ffc063"], seed=62, blotch=8),
     "shroomlight": speckle(["#ffd27a", "#ffb84d", "#ffe3a3"], seed=63, blotch=2),
-    "sea_lantern": speckle(["#e6fff6", "#bdf2e4"], seed=64, blotch=2), "lantern": speckle(["#ffd98a", "#ffc55c"], seed=65),
+    "sea_lantern": speckle(["#e6fff6", "#bdf2e4"], seed=64, blotch=2),
+    "lantern": speckle(["#ffd98a", "#ffc55c"], seed=65),
     "polished_blackstone_wall": speckle(["#35313b", "#2b2831"], seed=66, blotch=4),
     "water": speckle(["#3fb8c9", "#35aabf", "#52c7d3"], seed=67, blotch=4),
     "poppy": speckle(["#f0444b"], seed=68), "orange_tulip": speckle(["#ff9a3c"], seed=69),

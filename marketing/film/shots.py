@@ -1,6 +1,15 @@
-"""The shots, in the order they are filmed. direct.py runs this with its own names in scope."""
+"""The shots, in the order they are filmed.
+
+    python3 shots.py <server folder> <output folder>
+"""
+import json
+import math
+import re
+import time
+
+from direct import NAME, SERVER, Bot, client, rcon, settle, take, wait_in
+
 MC = "minecraft:"
-SKINS = "steve alex ari efe kai makena noor sunny zuri".split()
 
 
 def mc(command: str) -> str:
@@ -81,17 +90,17 @@ def still(name: str, view, clock=None) -> None:
 client.order("hud", on=False)
 
 # --- the cast: some stand at the stalls, some walk the ring round the pool
-import math  # noqa: E402
-
-for i, (skin, a, way) in enumerate((("steve", 10, "ring"), ("ari", 75, "back"), ("kai", 130, "ring"), ("zuri", 200, "ring"),
-                                    ("sunny", 245, "back"), ("makena", 320, "ring"), ("noor", 290, "back"))):
+WALKERS = (("steve", 10, "ring", ""), ("ari", 75, "back", "iron_pickaxe"), ("kai", 130, "ring", ""),
+           ("zuri", 200, "ring", "diamond_sword"), ("sunny", 245, "back", ""), ("makena", 320, "ring", "bread"),
+           ("noor", 290, "back", ""))
+for skin, a, way, hand in WALKERS:
     r = 15.7
     x, z = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
-    stand_in(skin, P[0] + x, P[1] + 1, P[2] + z, a if way == "ring" else a + 180, f'"{way}"',
-             ("", "iron_pickaxe", "", "diamond_sword", "", "bread", "")[i])
-for skin, x, z, yaw, hand in (("alex", 15.5, 14.5, -45, "emerald"), ("efe", 14, 16.5, -30, ""), ("makena", -12, 17, 40, "wheat"),
-                              ("steve", 22, 2, -90, ""), ("sunny", 21, -4, -100, "gold_ingot"), ("kai", 24, -1, 90, ""),
-                              ("zuri", -4, 27, 160, ""), ("ari", -2.4, 28, 110, "iron_sword")):
+    stand_in(skin, P[0] + x, P[1] + 1, P[2] + z, a if way == "ring" else a + 180, f'"{way}"', hand)
+STANDERS = (("alex", 15.5, 14.5, -45, "emerald"), ("efe", 14, 16.5, -30, ""), ("makena", -12, 17, 40, "wheat"),
+            ("steve", 22, 2, -90, ""), ("sunny", 21, -4, -100, "gold_ingot"), ("kai", 24, -1, 90, ""),
+            ("zuri", -4, 27, 160, ""), ("ari", -2.4, 28, 110, "iron_sword"))
+for skin, x, z, yaw, hand in STANDERS:
     stand_in(skin, P[0] + x, P[1] + 1, P[2] + z, yaw, '"stand"', hand)
 time.sleep(1)
 
@@ -108,7 +117,8 @@ still("plaza-dusk", at(-3, 4.5, 33, 183, -5, 70))
 mc("time set 1000")
 client.order("view", path=[[0, *at(-46, 58, 150, 196, 14)]])
 settle(40)
-take("1-arrive", 6, path=[[0, *at(-46, 58, 150, 196, 14)], [3.4, *at(-16, 34, 88, 190, 10)], [6, *at(0, 9, 36, 180, 2)]])
+take("1-arrive", 6, path=[[0, *at(-46, 58, 150, 196, 14)],
+                          [3.4, *at(-16, 34, 88, 190, 10)], [6, *at(0, 9, 36, 180, 2)]])
 # 2. Round the plaza, among people.
 take("2-plaza", 5, path=[[0, *at(17, 4, 25, 142, 4, 65)], [5, *at(-9, 5.5, 26, 196, -4, 65)]])
 
@@ -137,7 +147,8 @@ client.order("hold", slot=0)
 client.order("grab")
 settle()
 take("3-dig", 4, look=[[0, 180, 6], [1.0, 180, 6], [1.5, 180, 32], [2.4, 180, 32], [2.9, 206, 6], [4, 206, 6]],
-     cues={6: [{"op": "key", "name": "keyAttack", "down": True}], 74: [{"op": "key", "name": "keyAttack", "down": False}]})
+     cues={6: [{"op": "key", "name": "keyAttack", "down": True}],
+           74: [{"op": "key", "name": "keyAttack", "down": False}]})
 print(client.order("state"), mc(f"clear {NAME} diamond 0"))
 
 # 4. Selling, and the shop.
@@ -159,12 +170,12 @@ time.sleep(1.5)
 client.still("still-help.png")
 
 # 5. The auction house, with other people's things in it.
-sellers = {"Rook": (("netherite_sword[enchantments={sharpness:5}]", 48000), ("totem_of_undying", 12500), ("elytra", 95000),
-                    ("golden_apple 16", 3200)),
-           "Juniper": (("diamond_chestplate[enchantments={protection:4}]", 9800), ("ender_pearl 16", 2400), ("shulker_box", 6000),
-                       ("diamond 32", 3100), ("beacon", 30000)),
-           "Moss": (("trident", 15000), ("enchanted_golden_apple", 41000), ("obsidian 64", 900), ("experience_bottle 64", 5200),
-                    ("netherite_ingot 2", 18500))}
+sellers = {"Rook": (("netherite_sword[enchantments={sharpness:5}]", 48000),
+                    ("totem_of_undying", 12500), ("elytra", 95000), ("golden_apple 16", 3200)),
+           "Juniper": (("diamond_chestplate[enchantments={protection:4}]", 9800),
+                       ("ender_pearl 16", 2400), ("shulker_box", 6000), ("diamond 32", 3100), ("beacon", 30000)),
+           "Moss": (("trident", 15000), ("enchanted_golden_apple", 41000), ("obsidian 64", 900),
+                    ("experience_bottle 64", 5200), ("netherite_ingot 2", 18500))}
 bots = {name: Bot(name) for name in sellers}
 for name, lots in sellers.items():
     rcon(f"eco give {name} 100000")
@@ -207,7 +218,8 @@ mc(f"gamemode survival {NAME}")
 for who in (NAME, "Rook"):
     mc(f"clear {who}")
     mc(f"effect clear {who}")
-    mc(f"item replace entity {who} hotbar.0 with {'netherite_sword[enchantments={sharpness:3}]' if who == NAME else 'iron_sword'}")
+    sword = "netherite_sword[enchantments={sharpness:3}]" if who == NAME else "iron_sword"
+    mc(f"item replace entity {who} hotbar.0 with {sword}")
     mc(f"item replace entity {who} armor.chest with iron_chestplate")
     mc(f"item replace entity {who} armor.legs with iron_leggings")
 bots["Rook"]("chat /newbie disable")

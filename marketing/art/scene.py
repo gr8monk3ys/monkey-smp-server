@@ -158,7 +158,8 @@ def add_grid(cells: dict, mats: dict, name: str, origin=(0, 0, 0), stretch: floa
     for (x, y, z), block in cells.items():
         plain = block.partition("[")[0]
         tiles, glow = WHERE[plain], blocks.GLOW.get(plain, 0.0)
-        kind = "water" if plain == "water" else "leaf" if plain.endswith("_leaves") or plain in blocks.PLANTS else "solid"
+        leafy = plain.endswith("_leaves") or plain in blocks.PLANTS
+        kind = "water" if plain == "water" else "leaf" if leafy else "solid"
         b = shape(block)
         wx, wy, wz = x + origin[0], y + origin[1], z + origin[2]
         if b is None:                                          # a plant: a few small cubes, not a flat cross
@@ -226,7 +227,7 @@ def light(sun_from, colour, strength, angle, sky, sky_strength) -> None:
     stops = ramp.color_ramp.elements
     while len(stops) < len(sky):
         stops.new(0.5)
-    for stop, (pos, c) in zip(stops, sky):
+    for stop, (pos, c) in zip(stops, sky, strict=True):
         stop.position, stop.color = pos, (*[v ** 2.2 for v in blocks.rgb(c)], 1)
 
 

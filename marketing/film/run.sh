@@ -25,7 +25,7 @@ mkdir -p "$here/mod/run"
 cp "$here/options.txt" "$here/mod/run/options.txt"
 
 java=$(find "$root" -type f -name java -perm -u+x | head -1)
-(cd "$server" && "$java" -Xms4G -Xmx5G -XX:+UseG1GC -jar paper-*.jar --nogui < <(sleep infinity) > "$out/server.log" 2>&1) &
+(cd "$server" && "$java" -Xms4G -Xmx5G -XX:+UseG1GC -jar paper.jar --nogui < <(sleep infinity) > "$out/server.log" 2>&1) &
 for _ in $(seq 150); do grep -q 'Done (' "$server/logs/latest.log" 2>/dev/null && break; sleep 2; done
 grep 'Done (' "$server/logs/latest.log" || { tail -60 "$out/server.log"; exit 1; }
 

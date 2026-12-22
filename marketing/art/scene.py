@@ -1,9 +1,11 @@
 """Paints the site's pictures of the spawn: the real build (tools/spawn.py) in our own textures (blocks.py), with
-Blender's Cycles.
+Blender's Cycles
+(pip install bpy numpy).
 
-    blender -b -P marketing/art/scene.py -- <shot> <out.png> [width height samples]
+    python marketing/art/scene.py -- <shot> <out.png> [width height samples]
 """
 import math
+import pickle
 import random
 import sys
 from pathlib import Path
@@ -46,6 +48,7 @@ def shape(block: str) -> tuple | None:
 
 
 FULL = (0, 0, 0, 1, 1, 1)
+HAZE = {"colour": "#ffd9a8", "near": 90, "far": 420, "most": 0.8}
 
 
 class Mesh:
@@ -131,6 +134,20 @@ def materials():
     bsdf.inputs["Roughness"].default_value = 0.06
     bsdf.inputs["Emission Color"].default_value = (0.1, 0.55, 0.6, 1)
     bsdf.inputs["Emission Strength"].default_value = 0.18
+    for m in (solid, leaf, water):                             # distance haze, mixed in by how far the camera is
+        t = m.node_tree
+        out = t.nodes["Material Output"]
+        surface = out.inputs[0].links[0].from_socket
+        far, fade, air, mix = (t.nodes.new(k) for k in ("ShaderNodeCameraData", "ShaderNodeMapRange",
+                               "ShaderNodeEmission", "ShaderNodeMixShader"))
+        fade.inputs[1].default_value, fade.inputs[2].default_value = HAZE["near"], HAZE["far"]
+        fade.inputs[4].default_value = HAZE["most"]
+        air.inputs[0].default_value = (*[v ** 2.2 for v in blocks.rgb(HAZE["colour"])], 1)
+        t.links.new(far.outputs["View Distance"], fade.inputs[0])
+        t.links.new(fade.outputs[0], mix.inputs[0])
+        t.links.new(surface, mix.inputs[1])
+        t.links.new(air.outputs[0], mix.inputs[2])
+        t.links.new(mix.outputs[0], out.inputs[0])
     return {"solid": solid, "leaf": leaf, "water": water}
 
 
@@ -164,6 +181,9 @@ def add_grid(cells: dict, mats: dict, name: str, origin=(0, 0, 0), stretch: floa
 
 def jungle_around(cells: dict) -> dict:
     """The canopy the plateau stands over. Only in the pictures: in the game the world's own land is there."""
+    kept = Path("/tmp/monkey-around.pickle")
+    if kept.exists():
+        return pickle.loads(kept.read_bytes())
     out = {}
     rng = random.Random(9)
     grid = spawn.Grid()
@@ -178,6 +198,9 @@ def jungle_around(cells: dict) -> dict:
                 y = G - 17 + 10 * spawn._noise(px, pz, 40, 20) + (d - 66) * 0.05
                 r = (7.5 if ring == 0 else 14) * rng.uniform(0.85, 1.2)
                 spawn.blob(grid, px, y, pz, r, r * 0.6, r, rng, hang=0)
+    out = {p: b for p, b in out.items() if any((p[0] + a, p[1] + h, p[2] + c) not in out for a, h, c in
+                                               ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)))}
+    kept.write_bytes(pickle.dumps(out))
     return out
 
 
@@ -219,26 +242,6 @@ def camera(eye, target, lens, shift=(0, 0)) -> None:
     bpy.context.scene.camera = cam
 
 
-def haze(colour, near, far, amount) -> None:
-    """Distance haze in the compositor, by depth."""
-    s = bpy.context.scene
-    s.view_layers[0].use_pass_mist = True
-    s.world.mist_settings.start, s.world.mist_settings.depth = near, far - near
-    s.use_nodes = True
-    t = s.node_tree
-    t.nodes.clear()
-    rl, mix, out, mul, alpha = (t.nodes.new(k) for k in ("CompositorNodeRLayers", "CompositorNodeMixRGB",
-                                "CompositorNodeComposite", "CompositorNodeMath", "CompositorNodeSetAlpha"))
-    mul.operation, mul.inputs[1].default_value = "MULTIPLY", amount
-    t.links.new(rl.outputs["Mist"], mul.inputs[0])
-    t.links.new(mul.outputs[0], mix.inputs[0])
-    t.links.new(rl.outputs["Image"], mix.inputs[1])
-    mix.inputs[2].default_value = (*[v ** 2.2 for v in blocks.rgb(colour)], 1)
-    t.links.new(mix.outputs[0], alpha.inputs[0])
-    t.links.new(rl.outputs["Alpha"], alpha.inputs[1])
-    t.links.new(alpha.outputs[0], out.inputs[0])
-
-
 GOLDEN = dict(sun_from=(-0.75, 0.62, 0.7), colour=(1.0, 0.80, 0.55), strength=5.2, angle=1.2,
               sky=((0.0, "#ffd9a0"), (0.5, "#ffc98f"), (0.62, "#8fc9d9"), (1.0, "#3f8fc4")), sky_strength=0.75)
 SHOTS = {
@@ -272,7 +275,6 @@ def main() -> None:
         add_grid(jungle_around(cells), mats, "around")
     light(**GOLDEN)
     camera(**SHOTS[shot])
-    haze("#ffdcae", 60, 420, 0.75)
     s.render.filepath = str(Path(out).resolve())
     s.render.image_settings.color_mode = "RGBA"
     bpy.ops.render.render(write_still=True)

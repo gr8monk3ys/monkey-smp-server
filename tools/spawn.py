@@ -475,23 +475,17 @@ XXXXXXXXD
 
 
 def heart(g: Grid, x0: int, z0: int, y0: int, small: bool = False, axis: str = "x") -> None:
-    """The stolen heart, over the pool in the middle of the plaza (two blocks a pixel), or a small sign of it."""
+    """The stolen heart, over the pool in the middle of the plaza, or a flat one as a sign."""
     rows = HEART.strip().splitlines()
-    scale = 1 if small else 2
     ink = {"X": "red_concrete", "H": "pink_concrete", "D": "red_terracotta"}
     for row, line in enumerate(rows):
         for col, c in enumerate(line):
             if c == ".":
                 continue
-            inner = min(col, 8 - col, row, 7 - row)
-            deep = 0 if small else 1 + min(1, inner)
-            for a in range(scale):
-                for b in range(scale):
-                    for d in range(-deep, deep + 1):
-                        side = (col - 4) * scale + a - (scale - 1) / 2
-                        up = y0 + (7 - row) * scale + b
-                        where = (x0 + side, up, z0 + d) if axis == "x" else (x0 + d, up, z0 + side)
-                        g.set(*where, ink[c] if small or abs(d) == deep or c != "X" else "redstone_block")
+            deep = 0 if small else 1 + (0 < col < 8 and 0 < row < 6)
+            for d in range(-deep, deep + 1):
+                where = (x0 + col - 4, y0 + 7 - row, z0 + d) if axis == "x" else (x0 + d, y0 + 7 - row, z0 + col - 4)
+                g.set(*where, ink[c])
 
 
 def pool(g: Grid) -> None:
@@ -505,11 +499,11 @@ def pool(g: Grid) -> None:
                 g.set(x, GROUND + 2, z, "mossy_stone_brick_slab[type=bottom]")
     for dx, dz in ((3, 0), (-3, 0), (0, 3), (0, -3)):
         g.set(C + dx, GROUND, C + dz, "sea_lantern")
-    heart(g, C, C, GROUND + 6)
+    heart(g, C, C, GROUND + 4)
 
 
 STALLS = (   # where on the ring (degrees, 0 is south, turning east), colour, goods
-    (38, "yellow", "gold"), (-38, "lime", "farm"), (152, "orange", "ore"), (-64, "red", "hunt"),
+    (38, "yellow", "gold"), (-38, "lime", "farm"), (128, "orange", "ore"), (-64, "red", "hunt"),
 )
 
 
@@ -627,15 +621,11 @@ def structure(blocks: dict[tuple[int, int, int], str], size: tuple[int, int, int
 
 
 def shell(blocks: dict) -> dict:
-    """Without the blocks nobody can see: buried three deep in ground or rock, where the world's own ground stays."""
+    """Without the blocks that touch nothing but other blocks inside ground or rock: the world's own ground stays."""
     solid = {"stone", "andesite", "dirt", "mossy_cobblestone"}
-    out = blocks
-    for _ in range(3):
-        out = {p: b for p, b in out.items()
-               if b not in solid or any((p[0] + a, p[1] + h, p[2] + c) not in out for a, h, c in
-                                        ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))}
-        break
-    return out
+    beside = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    return {p: b for p, b in blocks.items()
+            if b not in solid or any((p[0] + x, p[1] + y, p[2] + z) not in blocks for x, y, z in beside)}
 
 
 def pieces() -> dict[tuple[int, int, int], dict[tuple[int, int, int], str]]:

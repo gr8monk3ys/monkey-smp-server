@@ -17,7 +17,11 @@ def mc(command: str) -> str:
 
 
 def ground(x: int, z: int, kind: str = "ocean_floor") -> float:
-    mc(f'execute positioned {x} 0 {z} positioned over {kind} run summon marker ~ ~ ~ {{Tags:["probe"]}}')
+    for _ in range(60):                         # the land there may still be loading
+        if "not loaded" not in mc(f'execute positioned {x} 0 {z} positioned over {kind} run '
+                                  'summon marker ~ ~ ~ {Tags:["probe"]}'):
+            break
+        time.sleep(1)
     y = float(re.findall(r"(-?[\d.]+)d", mc("data get entity @e[type=marker,tag=probe,limit=1] Pos"))[1])
     mc("kill @e[type=marker,tag=probe]")
     return y

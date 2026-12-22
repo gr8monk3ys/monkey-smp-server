@@ -97,23 +97,22 @@ main address.
 ### The DNS records
 
 In Vercel DNS (team "Personal": the Vercel dashboard under Domains > lscaturchio.xyz, or `vercel dns add`),
-for each address, two records, both TTL 60:
+for each address, one record, TTL 60:
 
 | Type | Name | Content |
 | --- | --- | --- |
-| A | `yt.monkeysmp` | the VPS's IP, the same as the `play.monkeysmp` record |
-| SRV | `_minecraft._tcp.yt.monkeysmp` | priority 0, weight 5, port 25565, target `yt.monkeysmp.lscaturchio.xyz` |
+| SRV | `_minecraft._tcp.yt.monkeysmp` | priority 0, weight 5, and the Java tunnel's port and host as playit.gg shows them |
 
 The same for `tt`, `list`, `find` and `rd`. Leave every other record alone. The wildcard `*.lscaturchio.xyz`
 `ALIAS` points at Vercel, so a name without its own records reaches the website, not the server.
 
-Why the SRV target is the address's own name and not `monkeysmp.lscaturchio.xyz`: a Minecraft client sends
-the server the hostname it connected to *after* following the SRV record. An SRV that pointed at the main
-name would make every address look like the main one, and nothing could be counted.
+**Joins can't be counted per address since the move home (December 2026).** A Minecraft client sends the server the
+hostname it connected to *after* following the SRV record, and through the tunnel that is playit.gg's name for
+everyone. On the VPS each address had an `A` record of its own, and its SRV pointed there. The counts below work for
+logs from before the move. To tell places apart now, ask new players, or compare the days a post went up.
 
-**On failover.** When the server fails over to playit (docs/LIVE.md), swap every join address's SRV record
-to the playit address and port too, not just the main one, and swap them all back afterwards. A forgotten
-one leaves its players on a dead address. Joins during a failover can't be counted by address.
+If the tunnel ever gets a new host or port, change every SRV record: a forgotten one leaves its players on a dead
+address.
 
 ### Counting joins per address
 

@@ -29,7 +29,7 @@ A failure alert in the staff channel names the unit and the `journalctl` line to
 ## Server down or won't start
 
 - **Symptom:** players can't join; Uptime Kuma posts in Discord; the staff page says Offline.
-- **Check:** `docker compose ps`. `Up` but nobody can join: DNS and firewall, step 5 of
+- **Check:** `docker compose ps`. `Up` but nobody can join: DNS and the tunnel, step 5 of
   [LIVE.md, "The server is down"](LIVE.md#the-server-is-down). Then `sh /srv/monkey/repo/deploy/monkey-deploy.sh --status`
   and the `activating` list above: a deploy, the daily restart or a backup can hold it down for up to 15 minutes.
   Wait for it; don't start the server by hand meanwhile. Then `docker compose logs --tail 200 monkey`:

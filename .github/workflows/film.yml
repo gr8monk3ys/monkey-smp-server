@@ -31,6 +31,6 @@ jobs:
         env:
           CI: "1"
       - if: always()
-        run: marketing/film/publish.sh "$GITHUB_WORKSPACE/film-out" "film-out"
+        run: marketing/film/publish.sh "$GITHUB_WORKSPACE/film-out" "film-out-${GITHUB_REF_NAME#film/}"
         env:
           GITHUB_TOKEN: ${{ github.token }}

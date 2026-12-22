@@ -14,9 +14,10 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from cards import CREAM, GOLD, INK, NIGHT, RED, bungee, logo
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "art"))
-from cards import CREAM, GOLD, INK, NIGHT, RED, bungee, logo  # noqa: E402
 
 W, H, FPS = 1920, 1080, 60
 SMALL = HERE.parents[1] / "site/public/fonts/atkinson-next-latin.woff2"

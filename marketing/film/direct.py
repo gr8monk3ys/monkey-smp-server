@@ -119,8 +119,6 @@ def settle(seconds: float = 6) -> None:
 
 def take(name: str, seconds: float, path=None, look=None, mouse=None, cues=None) -> None:
     """Films one take. `cues` are {game tick: [server command, or a dict for the client, or a function]}."""
-    if name not in ("8-fight", "9-border", "10-end"):
-        return
     cues = dict(cues or {})
     ticks = round(seconds * 20)
     rcon(f"tick rate {TICK_RATE}")

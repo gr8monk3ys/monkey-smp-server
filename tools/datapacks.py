@@ -11,6 +11,7 @@ write). Two optional hooks: `files(repo)`, single generated files outside any pa
 The helpers below are the ones every generator writes its commands and text with.
 """
 import argparse
+import gzip
 import importlib
 import json
 import re
@@ -25,7 +26,7 @@ DATA_FORMAT = 107
 NS = "monkey"
 # challenges writes into wardrobe's
 GENERATORS = ("events", "wardrobe", "npcs", "rules", "standings", "drops", "firsts", "outposts", "omens", "sieges",
-              "lore", "boss", "finale", "clips", "camera", "repairs", "nights")
+              "lore", "boss", "finale", "clips", "camera", "repairs", "nights", "spawn")
 
 # Objectives the generated packs read but another data pack or mod creates.
 EXTERNAL_OBJECTIVES = {
@@ -90,6 +91,13 @@ def outputs(gen, repo: Repo) -> dict[Path, bytes]:
     return out
 
 
+def same(have: bytes, want: bytes) -> bool:
+    """Whether two generated files hold the same thing. Structures are gzipped, and Pythons differ in how they gzip."""
+    if have[:2] == want[:2] == b"\x1f\x8b":
+        return gzip.decompress(have) == gzip.decompress(want)
+    return have == want
+
+
 def differences(repo: Repo, gens=None) -> list[str]:
     """Files that differ from what the generators make, or that sit in a pack folder and aren't made."""
     diff = []
@@ -97,7 +105,7 @@ def differences(repo: Repo, gens=None) -> list[str]:
         want = outputs(gen, repo)
         have = {p for r in gen.packs(repo) if r.is_dir() for p in r.rglob("*") if p.is_file()}
         diff += [str(p.relative_to(repo.root)) for p, data in want.items()
-                 if not p.is_file() or p.read_bytes() != data]
+                 if not p.is_file() or not same(p.read_bytes(), data)]
         diff += [str(p.relative_to(repo.root)) + " (not generated)" for p in have - set(want)]
     return sorted(diff)
 

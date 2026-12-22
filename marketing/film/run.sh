@@ -14,16 +14,25 @@ root=/tmp/monkey/MonkeySMP-Server
 "$root/monkey/monkey.sh" install -AcceptEula -NonInteractive -NoOwner > "$out/install.log" 2>&1
 wait $gradle || { tail -50 "$out/gradle.log"; exit 1; }
 
-jar=$(find ~/.gradle/caches/fabric-loom "$here/mod/.gradle" -name '*minecraft*26.2*.jar' | grep -v -i source | head -20)
-echo "$jar"
-main=$(echo "$jar" | xargs ls -S | head -1)
-for c in net.minecraft.client.Camera net.minecraft.client.renderer.GameRenderer net.minecraft.client.DeltaTracker \
-  'net.minecraft.client.DeltaTracker$Timer' net.minecraft.client.Minecraft net.minecraft.client.Screenshot \
-  net.minecraft.client.Options com.mojang.blaze3d.pipeline.RenderTarget com.mojang.blaze3d.platform.Window \
-  net.minecraft.client.gui.Gui net.minecraft.client.gui.Hud net.minecraft.client.KeyMapping \
-  net.minecraft.client.multiplayer.ClientPacketListener net.minecraft.client.player.LocalPlayer \
-  net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.multiplayer.MultiPlayerGameMode \
-  net.minecraft.client.renderer.LevelRenderer com.mojang.blaze3d.platform.NativeImage; do
-  echo "=== $c"; javap -p -cp "$main" "$c" || true
-done > "$out/javap.txt"
-ls -la "$root/server" "$root/server/plugins" || true
+
+# The film copy: offline names for the stand-in players, and none of the jobs that only cost the runner time.
+server="$root/server"
+rm -f "$server"/plugins/grimac-*.jar "$server"/plugins/bluemap-*.jar "$server"/plugins/tebex-*.jar
+sed -i -e 's/^online-mode=.*/online-mode=false/' -e 's/^enable-code-of-conduct=.*/enable-code-of-conduct=false/' \
+  -e 's/^view-distance=.*/view-distance=14/' -e 's/^difficulty=.*/difficulty=peaceful/' \
+  -e 's/^broadcast-rcon-to-ops=.*/broadcast-rcon-to-ops=false/' "$server/server.properties"
+mkdir -p "$here/mod/run"
+cp "$here/options.txt" "$here/mod/run/options.txt"
+
+(cd "$root" && MONKEY_MEMORY_GB=5 sh start.sh < <(sleep infinity) > "$out/server.log" 2>&1) &
+for _ in $(seq 150); do grep -q 'Done (' "$server/logs/latest.log" 2>/dev/null && break; sleep 2; done
+grep 'Done (' "$server/logs/latest.log"
+
+(cd "$here/mod" && xvfb-run -a -s "-screen 0 1920x1080x24" gradle --no-daemon runClient \
+  --args="--username ${FILM_NAME:-Kiko} --width 1920 --height 1080 --quickPlayMultiplayer 127.0.0.1:25565" > "$out/client.log" 2>&1) &
+
+python3 "$here/direct.py" "$server" "$out" || echo "director stopped: $?"
+cp "$server/logs/latest.log" "$out/server-latest.log"
+ls -la "$out"
+kill $(jobs -p) 2>/dev/null || true
+pkill java || true

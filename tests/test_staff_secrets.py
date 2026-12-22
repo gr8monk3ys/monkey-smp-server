@@ -46,12 +46,33 @@ HIDDEN = [
     ("a.properties", "db.password = REAL # REAL\nx=1\n"),
     ("server.properties", "level-seed=REAL\nrcon.password=REAL\nx=1\n"),
     ("a.txt", "token: 'REAL\n"),
+    # What a second review got to show.
+    ("a.json", '{\n  "tokens":\n  {\n    "a": "REAL"\n  },\n  "x": 1\n}\n'),
+    ("a.toml", '[tokens]\n"a:b" = "REAL"\n[o]\nx = 1\n'),
+    ("a.yml", "tokens:\n-\tREAL\nx: 1\n"),
+    ("a.yml", "tokens:\n-\n  REAL\nx: 1\n"),
+    ("a.conf", 'signing-keys = [\n  "REALZXItc2VjcmV0LWtleQ==",\n]\nx = 1\n'),
+    ("a.yml", "a: &x 1\napi-key:\n  REALZXItc2VjcmV0LWtleQ==\nx: 1\n"),
+    ("a.yml", "uri: mongodb://smp:REAL@db/smp?tlsFilePassword=REAL2\nx: 1\n"),
+    ("a.yml", "hook: {url: 'https://discord.com/api/webhooks/1/REAL', token-name: x}\n"),
+    ("a.conf", 'secrets {\na = "REAL"\n}\nx = 1\n'),
+    ("a.conf", 'secrets\n{\n  a = "REAL"\n}\nx = 1\n'),
+    ("a.conf", 'tokens = [\n"REAL"\n]\nx = 1\n'),
+    ("a.yml", "api.key: REAL\nlicense.key: REAL\nmysqlpass: REAL\nuserpass: REAL\nrconpass: REAL\n"
+              "session-key: REAL\nmaster-key: REAL\n"),
+    ("a.yml", "license:\n  key: REAL-1234-5678-9012\n"),
 ]
 SHOWN = [
     ("a.yml", "deluxetags:\n  s1_pass:\n    tag: '&6[S1]'\n    lore:\n      - 'Season pass'\n    order: 1\n"),
     ("a.yml", "tokens:\n  max: 5\n  price: 5.5\n  enabled: true\nbypass: x\ncompass: y\npass-through: z\n"),
     ("a.yml", "webhook:\n  enabled: false\n"),
     ("a.yml", "password: ''\nuse-token: true\n# password: set below\n"),
+    ("a.yml", "minPasswordLength: 5\npasswordMaxLength: 30\nallowedPasswordCharacters: x\n"
+              "mySQLColumnPassword: password\n"
+              "webhook-username-format: '%name%'\nseeds:\n  - MELON_SEEDS\nmelon_seeds: MELON_SEEDS\n"
+              "webhook:\n  name: Shop\n"),
+    ("plugins/Auth/messages_en.yml", "password:\n  wrong: '&cWrong password!'\nTOKEN:\n  gave: You gave %n% tokens\n"),
+    ("plugins/Auth/lang/en.yml", "bad_password: '&cWrong password!'\n"),
     ("a.yml", "url: https://example.com/a?b=c\nkeys: 5\nmonkey: x\n"),
     ("a.toml", "[limits]\nmax = 5\n"),
 ]
@@ -97,7 +118,8 @@ def test_a_secret_can_not_be_brought_out_by_moving_its_mask():
     old = "tokens:\n  discord: REAL\nnote: hello\n"
     for new in ("tokens:\nnote: ********\n", "tokens:\n  discord: ********\nnote: ********\n",
                 "# tokens:\n  discord: ********\nnote: hello\n",
-                "tokens:\n  enabled: ********\n"):
+                "tokens:\n  enabled: ********\n", "tokens: true\n  discord: ********\n",
+                "tokens: true # c\n  discord: ********\n", "tokens:\nx:\n  discord: ********\n"):
         with pytest.raises(ss.Lost):
             ss.unmask(new, old, "a.yml")
 
@@ -120,6 +142,47 @@ def test_one_line_of_a_hidden_list_can_be_replaced_but_not_guessed():
     assert ss.unmask("tokens: []\n", old, "a.yml") == "tokens: []\n"
 
 
+ACCOUNTS = "accounts:\n  - user: alice\n    password: ALICE\n  - user: bob\n    password: BOB\n"
+
+
+def test_a_password_follows_its_list_item():
+    def save(new, old=ACCOUNTS, name="a.yml"):
+        return ss.unmask(new, old, name)
+    alice, bob = ("  - user: alice\n    password: ********\n", "  - user: bob\n    password: ********\n")
+    assert save("accounts:\n" + bob + alice) == \
+        "accounts:\n  - user: bob\n    password: BOB\n  - user: alice\n    password: ALICE\n"
+    carol = "  - user: carol\n    password: NEW\n"
+    assert save("accounts:\n" + bob + carol) == "accounts:\n  - user: bob\n    password: BOB\n" + carol
+    assert save("accounts:\n" + bob) == "accounts:\n  - user: bob\n    password: BOB\n"
+    # One renamed is still the one left over; two at once can't be told apart.
+    assert "zed\n    password: ALICE" in save("accounts:\n" + alice.replace("alice", "zed") + bob)
+    with pytest.raises(ss.Lost, match="one entry at a time"):
+        save("accounts:\n" + alice.replace("alice", "zed") + bob.replace("bob", "yan"))
+    toml = '[[db]]\nname = "live"\npassword = "LIVE"\n[[db]]\nname = "test"\npassword = "TEST"\n'
+    parts = masked(toml, "a.toml").split("[[db]]\n")
+    assert save("[[db]]\n" + parts[2] + "[[db]]\n" + parts[1], toml, "a.toml") == \
+        '[[db]]\nname = "test"\npassword = "TEST"\n[[db]]\nname = "live"\npassword = "LIVE"\n'
+    json = ('{\n  "a": [\n    {\n      "n": 1,\n      "token": "ONE"\n    },\n'
+            '    {\n      "n": 2,\n      "token": "TWO"\n    }\n  ]\n}\n')
+    swapped = masked(json, "a.json").replace('"n": 1', '"n": 0').replace('"n": 2', '"n": 1').replace('"n": 0', '"n": 2')
+    assert save(swapped, json, "a.json").index("TWO") < 60
+
+
+def test_a_refusal_never_says_the_value():
+    old = "signing-keys:\n  - c3VwZXItc2VjcmV0LWtleQ==\nx: 1\n"
+    for new in ("signing-keys: true # c\n  - ********\nx: 1\n", "x:\n  - ********\n"):
+        with pytest.raises(ss.Lost) as said:
+            ss.unmask(new, old, "a.yml")
+        assert "c3V" not in str(said.value)
+
+
+def test_many_secrets_come_back_quickly():
+    text = "tokens:\n" + "  - abc\n" * 60_000
+    began = time.monotonic()
+    assert ss.unmask(masked(text, "a.yml"), text, "a.yml") == text
+    assert time.monotonic() - began < 15
+
+
 def test_a_file_that_says_asterisks_itself_keeps_them():
     old = "note: '********'\npassword: REAL\n"
     shown = masked(old, "a.yml")
@@ -140,7 +203,7 @@ def _some_yaml(rng, depth=0, indent=0):
         style = rng.randint(0, 9)
         if style == 0:
             out.append(f"{pad}# {rng.choice(['a note', 'say: this', '- x'])}")
-        if style == 1 and depth < 3 and key != "dbPass":        # a section called pass may be a season pass
+        if style == 1 and depth < 3 and not key.startswith(("dbPass", "webhook")):    # those hide themselves only
             inner = _some_yaml(rng, depth + 1, indent + 2)
             out += [f"{pad}{key}:", *(line.replace("plain", said) for line in inner)]
         elif style == 2:
@@ -197,7 +260,7 @@ def test_no_edit_of_a_masked_file_brings_a_secret_out():
         except ss.Lost:
             continue
         saved += 1
-        for name in ("a.yml", ""):
+        for name in ("a.yml", "", "a.txt"):
             assert "REAL" not in masked(new, name), (seed, name, text, "".join(lines), new)
     assert saved > 1000
 
@@ -212,7 +275,7 @@ def test_a_big_file_does_not_hold_the_page_up(line):
 
 
 @pytest.mark.parametrize("text", ["a" + " " * 60_000 + "b: 1\n", "a: b" + " " * 60_000 + "c\n",
-                                  "token: " + "[" * 60_000,
+                                  "token: " + "[" * 60_000, "token: [" + "'a'," * 60_000 + "]",
                                   "token: " + "'a' " * 60_000, "a" * 200_000, "a: " + "b=" * 60_000])
 def test_a_long_line_does_not_hold_the_page_up(text):
     began = time.monotonic()

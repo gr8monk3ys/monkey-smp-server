@@ -145,6 +145,7 @@ PROPERTIES_ONLY_OWNER = ("Only the owner can write server.properties here: chang
 SPIGOT = "spigot.yml"
 SPIGOT_ONLY_OWNER = ("Only the owner can write spigot.yml here (it names a script the server runs): change its other "
                      "settings on the Plugin settings page.")
+_LINE_BREAKS = re.compile(rb"[\n\r\x0b\x0c\x1c-\x1e]|\xc2\x85|\xe2\x80[\xa8\xa9]")     # what splitlines() splits at
 _DATABASE = re.compile(r"\.db(-\w+)?$", re.I)
 _KEY_FILE = re.compile(r"\.(?:pem|key|p12|pfx|jks|keystore)$", re.I)     # floodgate's key.pem and the like
 # The first word of a command that must not run here, alone or after `execute ... run`.
@@ -642,7 +643,7 @@ class Panel:
         """The text as staff see it: secret values masked and, in logs/ and crash-reports/, every line masked as the
         console's are (a crash report can hold the seed and players' addresses)."""
         if self.file_rule(parts) != "read-only":
-            return mask_secrets(text, parts[-1])
+            return mask_secrets(text, "/".join(parts))
         rows, secrets = [], 0
         for line in lines_of(text):             # each on its own: a log's half-open quote hides nothing after it
             shown, found = mask_secrets(line)
@@ -678,7 +679,7 @@ class Panel:
                                        "masked first.") from None
                 if b"\x00" not in data:                     # text in another encoding: masked, byte for byte
                     text = data.decode("utf-8", "surrogateescape")
-                    shown = mask_secrets(text, parts[-1])[0].encode("utf-8", "surrogateescape")
+                    shown = mask_secrets(text, "/".join(parts))[0].encode("utf-8", "surrogateescape")
                 elif self._has_secret(path):
                     raise Refused(415, "That file has a secret in it and isn't plain text: it can't be masked, so "
                                        "it can't be downloaded here.") from None
@@ -694,19 +695,21 @@ class Panel:
 
     @staticmethod
     def _has_secret(path: Path) -> bool:
-        """Whether any line of the file would be masked, read 1 MB at a time (a longer line is checked in pieces)."""
+        """Whether any line of the file would be masked, read 1 MB at a time. Lines end where the editor's do (\\r and
+        the other breaks too); a longer line is checked in pieces that overlap."""
         rest, secrets = b"", staff_secrets.Scanner()
         with open(path, "rb") as f:
             while True:
                 chunk = f.read(1024 * 1024)
-                data = rest + chunk
-                cut = data.rfind(b"\n") + 1 if chunk else len(data)
-                if chunk and not cut and len(data) >= 1024 * 1024:
-                    cut = len(data)
-                for line in data[:cut].split(b"\n"):
-                    if secrets.line(line.rstrip(b"\r").decode("utf-8", "surrogateescape")):
+                pieces = _LINE_BREAKS.split(rest + chunk)
+                rest = pieces.pop() if chunk else b""
+                for line in pieces:
+                    if secrets.line(line.decode("utf-8", "surrogateescape")):
                         return True
-                rest = data[cut:]
+                if len(rest) >= 1024 * 1024:
+                    if secrets.line(rest.decode("utf-8", "surrogateescape")):
+                        return True
+                    rest = rest[-4096:]
                 if not chunk:
                     return False
 
@@ -805,7 +808,10 @@ class Panel:
             raise Refused(400, "text must be text.")
         if mtime is not None and not isinstance(mtime, int | float):
             raise Refused(400, "mtime must be the number the file was read with.")
-        data_len = len(text.encode("utf-8"))
+        try:
+            data_len = len(text.encode("utf-8"))
+        except UnicodeEncodeError:
+            raise Refused(400, "That text has half a character in it, which can't be saved.") from None
         if data_len > TEXT_MAX:
             raise Refused(413, "A file saved here can be at most 2 MB.")
         path, parts = self.resolve(body.get("path"), "write")
@@ -826,9 +832,13 @@ class Panel:
                 if mtime is None or st.st_mtime != mtime:
                     raise Refused(409, "Someone else saved this file since you opened it: open it again.")
                 old, _ = self.read_text(path)
-                new = text if real else unmask_secrets(text, old, parts[-1])
+                new = text if real else unmask_secrets(text, old, "/".join(parts))
+            data = new.encode("utf-8")
+            if len(data) > TEXT_MAX:            # its hidden values are longer than ********
+                raise Refused(413, "A file saved here can be at most 2 MB.")
+            if st is not None:
                 self._keep(path, parts, user)
-            done = self.write_file(path, new.encode("utf-8"), st)
+            done = self.write_file(path, data, st)
         self.record(user, "save", "/".join(parts))
         return {"path": "/".join(parts), "mtime": done.st_mtime, "size": done.st_size}
 
@@ -910,6 +920,10 @@ class Panel:
                 raise Refused(400, "Only a file can be renamed here, not a folder or a link.")
             if not target.parent.is_dir():
                 raise Refused(404, "There is no such folder to move it to.")
+            if path.stat().st_size <= TEXT_MAX and staff_secrets.uncovered(
+                    path.read_bytes().decode("utf-8", "surrogateescape"), "/".join(parts), "/".join(to_parts)):
+                raise Refused(400, "That file has hidden values in it that would show under that name: keep its ending "
+                                   f"({path.suffix or 'none'}), and keep it out of a language folder.")
             # A link to the new name then the old name taken away: link() fails on a name already taken, even one
             # the game made a moment ago, where a rename would quietly replace it.
             try:

@@ -990,7 +990,8 @@ the server. What he cannot do, whatever the page sends:
   database password) shows as `********`, a download too. So do a webhook's address, an address with a password in it,
   and what stands under such a key (`tools/staff_secrets.py`). Key files (`.pem`, `.key`) aren't open to the page at all.
   Saving a line that still says `********` keeps the value on disk; typing a new value replaces it. A save that would
-  bring one out (its key renamed, or moved out of its section) is refused. In `logs/` and
+  bring one out (its key renamed, or moved out of its section) is refused, and so is a new name for the file that
+  would. In `logs/` and
   `crash-reports/` every line is masked as the console's are (a crash report can hold the seed and addresses), and one
   over 2 MB can't be downloaded here.
 - delete a folder, or save over someone else's change: a save made after someone else saved the same file is refused

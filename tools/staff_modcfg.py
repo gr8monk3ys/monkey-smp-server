@@ -744,6 +744,13 @@ def checked(row: dict, value):
 
 
 def parse(fmt: str, text: str) -> tuple[list[dict], int]:
+    try:
+        return _parse(fmt, text)
+    except RecursionError:
+        raise Bad("it is nested too deep") from None
+
+
+def _parse(fmt: str, text: str) -> tuple[list[dict], int]:
     if fmt == "toml":
         return parse_toml(text)
     if fmt == "properties":
@@ -957,7 +964,7 @@ class ModConfigs:
         out, secrets = [], _secrets(text, name, rows)
         for row in rows:
             shown = {k: v for k, v in row.items() if k not in ("start", "end", "layout")}
-            shown["about"] = sp.mask_secrets(row["about"])[0]
+            shown["about"] = "" if row["key"] in secrets else sp.mask_secrets(row["about"])[0]
             if row["key"] in secrets:
                 shown.update(value=sp.MASK, type="fixed", locked="A secret: change it in Files.")
             elif why := OWNERS_WHY if (name, row["key"]) in OWNERS else _unsafe(row):

@@ -351,3 +351,45 @@ def test_many_plugin_files_do_not_push_papers_own_out_of_the_list(paper):
 
 def test_paper_comes_with_spark(paper):
     assert paper.call("GET", "/api/spark")[1]["installed"] is True
+
+
+def test_a_new_name_cannot_bring_a_secret_out(paper):
+    """In a language file, words under password: are only words, and show."""
+    text = "password:\n  hint: 'tok-real is it'\n"
+    path = _put(paper, "plugins/Shop/secret.yml", text)
+    _put(paper, "plugins/Shop/lang/x.yml", "a: 1\n")
+    admin = as_role("admin")
+
+    def rename(to):
+        return paper.call("POST", "/api/rename", {"path": "plugins/Shop/secret.yml", "to": to}, headers=admin)
+    code, answer = rename("plugins/Shop/lang/secret.yml")
+    assert code == 400 and "hidden" in answer["error"] and path.read_text() == text
+    assert rename("plugins/Shop/other.yml")[0] == 200
+    _, read = paper.call("GET", "/api/file?path=plugins/Shop/other.yml", headers=admin)
+    assert "tok-real" not in read["text"]
+
+
+def test_a_save_cannot_grow_a_file_past_what_the_download_masks(paper):
+    text = "mysql:\n  password: hunter2-hunter2-hunter2\nx: 1\n"
+    path = _put(paper, "plugins/Shop/config.yml", text)
+    shown = "mysql:\n  # note\r  password: ********\nx: 1\n"
+    code, _ = _save(paper, "plugins/Shop/config.yml", shown + "#" * (staff_panel.TEXT_MAX - len(shown) - 1) + "\n")
+    assert code in (400, 413) and path.read_text() == text
+    # And one that is bigger already doesn't go out with a secret in it, whatever its lines end with.
+    path.write_bytes(b"#" * staff_panel.TEXT_MAX + b"\nmysql:\n  # note\r  password: hunter2-real\nx: 1\n")
+    assert paper.call("GET", "/api/download?path=plugins/Shop/config.yml", headers=as_role("admin"))[0] == 413
+
+
+def test_text_that_cannot_be_written_and_a_deep_file_get_a_sentence(paper):
+    _put(paper, "plugins/Shop/config.yml", "a: 1\n")
+    code, answer = _save(paper, "plugins/Shop/config.yml", "a: \ud800\n")
+    assert code == 400 and "half a character" in answer["error"]
+    _put(paper, "config/deep.json", "[" * 5000 + "]" * 5000)
+    code, data = paper.call("GET", "/api/mod-config?path=config/deep.json")
+    assert code == 200 and "too deep" in data["error"] and data["fields"] == []
+
+
+def test_a_secrets_own_note_is_hidden_in_the_form(paper):
+    _put(paper, "plugins/Shop/config.yml", "password: new-real # was old-real\nport: 1 # the port\n")
+    _, data = paper.call("GET", "/api/mod-config?path=plugins/Shop/config.yml")
+    assert "-real" not in json.dumps(data) and "the port" in json.dumps(data)

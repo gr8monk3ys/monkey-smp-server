@@ -861,7 +861,10 @@ run of each hour. The first reading after it is set up is quiet about what was t
 lines and crash reports already in the folder. The job reads the webhook from the env file and hands it over in the environment, never
 on a command line. Without it nothing is posted, and Uptime Kuma still says when the server is down.
 
-Set it up once, on a quiet day, after a release that has it is live:
+**On the owner's machine at home** there is no public address, so none of the next steps apply: the page runs there on
+his private Tailscale network, with the same logins. Follow [STAFF-HOME.md](STAFF-HOME.md) instead.
+
+On a rented server, set it up once, on a quiet day, after a release that has it is live:
 
 1. In Vercel DNS (setup step 8), an `A` record `staff.monkeysmp` to the same address as `map.monkeysmp`: Caddy gets
    the certificate itself. Without its own record the name falls to the zone's wildcard and lands on Vercel.

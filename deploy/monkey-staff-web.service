@@ -1,0 +1,30 @@
+# The staff page's web server on a machine at home (docs/STAFF-HOME.md): a Caddy of its own on 127.0.0.1:8131, which
+# `tailscale serve` hands the visits to. Install with `sudo sh /srv/monkey/repo/deploy/monkey-staff-home.sh --install`.
+# It runs as a user that exists only while it runs, can talk to this machine only, and can't see the logins' store or
+# the server's folder: the controls (monkey-panel.service) answer for those.
+[Unit]
+Description=Monkey SMP: staff page web server (home)
+OnFailure=monkey-alert@%n.service
+After=network.target monkey-panel.service
+
+[Service]
+Type=notify
+DynamicUser=yes
+Environment=XDG_CONFIG_HOME=/tmp XDG_DATA_HOME=/tmp
+ExecStart=/usr/bin/caddy run --config /etc/monkey-staff-web.caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5
+MemoryMax=256M
+Nice=10
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/srv/monkey/staff/auth -/srv/monkey/MonkeySMP-Server
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

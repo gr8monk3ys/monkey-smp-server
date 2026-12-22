@@ -148,7 +148,8 @@ It is placed once, on a new world, before anyone joins.
 1. Pick the middle: fairly flat ground in or near a jungle, and close to 0, 0 so the border stays centred on it.
 2. As an admin in creative, stand on the block where the middle of the plaza should be, and run
    `/function monkey:spawn/build`. It clears the air above first, so don't stand on anything you want to keep.
-3. Wait about ten seconds for "Spawn is up." It also sets the world spawn to the plaza, facing the gate.
+3. Wait about ten seconds for "Spawn is up." It also sets the world spawn to the plaza, facing the gate. Stairs run
+   down from both roads to the land outside, up to 18 blocks: walk both once, and join up any gap by hand.
 4. Protect it: the WorldGuard region in [lifesteal.md](lifesteal.md) ("Safe zones"), 116 blocks across, so the
    safe zone ends a few steps outside the mouth. The market is inside the same region.
 

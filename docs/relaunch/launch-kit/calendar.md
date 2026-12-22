@@ -29,8 +29,8 @@ Ground rules:
 | Fri 15 Jan | Server lists | Listings go live with the new banner and copy (brand's server-lists.md) | `server-list-468x60` (brand) |
 | Tue 19 Jan | Verticals | "Season I ends Saturday. Season 1 starts 30 Jan." | teaser |
 | Sat 23 Jan | Discord, X | Season I ends; public announcement (launch-posts #2), one week out | invite splash |
-| Sun 24 Jan | Lorenzo | Season 1 build goes onto the same server (decided 14 Dec: no new host; `platform.md`, Hosting) | |
-| Mon 25 Jan | Beta | **Closed beta opens** on the Reizor VPS, whitelisted to testers: film the takes in `recording.md` | |
+| Sun 24 Jan | Lorenzo | Season 1 build goes onto the Linux box (decided 21 Dec; `home-box.md`) | |
+| Mon 25 Jan | Beta | **Closed beta opens**, whitelisted to testers: film the takes in `recording.md` | |
 | Tue 26 Jan | Lorenzo | Footage handed over for the trailer cut | |
 | Tue 26 to Wed 27 Jan | Verticals | One beta clip a day: first auction, first heart stolen, Bedrock POV | beta footage |
 | Thu 28 Jan | YouTube, X, Discord | **Trailer premiere** (45 s), plus 30 s and 15 s verticals | trailer |
@@ -39,6 +39,7 @@ Ground rules:
 | Sat 30 Jan, 4 PM PT | Everywhere | "One hour." | sting |
 | **Sat 30 Jan, 5 PM PT** | Everywhere | **Launch post (launch-posts #3)**; optional Twitch stream of the first hour | end card |
 | Sun 31 Jan to Mon 1 Feb | Verticals | First-night clips: "first heart stolen on Monkey SMP Season 1" | launch footage |
+| Sun 31 Jan | Discord, site | The server moves house with Lorenzo: offline for the drive to Austin, dates in `home-box.md` | |
 
 The December explainers aren't made yet. Each is about an hour from the teaser's code, so I can render them in
 one batch once the handles and domain are settled.

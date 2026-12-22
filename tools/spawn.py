@@ -10,10 +10,10 @@ Staff place it once, on a new world, before anyone joins: stand where the middle
 Nothing here runs by itself.
 
 The whole build is one grid of block names (`Grid`), made by `design()` from a fixed random seed, so a run always
-gives the same bytes. marketing/film and marketing/art draw from the same grid: what the site shows is this build.
+gives the same bytes.
 
 Axes are Minecraft's: +x east, +z south, +y up. The gate is north of the plaza and faces it. The plaza floor is
-GROUND, and (C, GROUND, C) is the block the player stands on when they build it.
+GROUND: it goes in at the feet of the player who builds it, one above the block they stand on.
 """
 import gzip
 import json
@@ -334,6 +334,8 @@ def heart_tree(g: Grid) -> None:
             for clear in range(1, 4):
                 if (g.get(x, GROUND + 1 + int(y) + clear, z) or "").startswith(("jungle_planks", "jungle_fence")):
                     g.set(x, GROUND + 1 + int(y) + clear, z, AIR)
+                    if g.get(x, GROUND + 2 + int(y) + clear, z) == "lantern":       # it stood on that post
+                        g.set(x, GROUND + 2 + int(y) + clear, z, AIR)
     for _ in range(150):                                       # lights in the leaves
         x, z = tx + rng.gauss(0, 9), tz + rng.gauss(0, 9)
         for y in range(GROUND + 26, crown + 10):
@@ -642,9 +644,22 @@ def shell(blocks: dict) -> dict:
             if b not in solid or any((p[0] + x, p[1] + y, p[2] + z) not in blocks for x, y, z in beside)}
 
 
+def joined(blocks: dict) -> dict:
+    """With every fence's arms written in: a piece placed `strict` never works out which neighbours to join."""
+    ways = {"east": (1, 0), "north": (0, -1), "south": (0, 1), "west": (-1, 0)}
+    full = ("_fence", "_planks", "_wood", "_log", "_bricks")
+    out = dict(blocks)
+    for (x, y, z), block in blocks.items():
+        if block.endswith("_fence"):
+            arms = [f"{way}=true" for way, (dx, dz) in ways.items()
+                    if (blocks.get((x + dx, y, z + dz)) or "").partition("[")[0].endswith(full)]
+            out[x, y, z] = f"{block}[{','.join(arms)}]" if arms else block
+    return out
+
+
 def pieces() -> dict[tuple[int, int, int], dict[tuple[int, int, int], str]]:
     out: dict = {}
-    for (x, y, z), block in shell(design().blocks).items():
+    for (x, y, z), block in shell(joined(design().blocks)).items():
         corner = (x // PIECE, y // 48, z // PIECE)
         out.setdefault(corner, {})[x - corner[0] * PIECE, y % 48, z - corner[2] * PIECE] = block
     return dict(sorted(out.items()))
@@ -652,17 +667,27 @@ def pieces() -> dict[tuple[int, int, int], dict[tuple[int, int, int], str]]:
 
 def stairs() -> list[str]:
     """Down from the end of each road to whatever land is there: out of the mouth on its tongue, and south to the
-    jungle. A step is skipped once it would be inside the ground."""
-    out = []
+    jungle. A flight stops at the first step that meets the ground, and never starts again under it."""
+    out, down = [], "@e[type=marker,tag=monkey.spawn,tag=monkey.down]"
     for way, rise, half, step, under in ((-1, "south", 5, "red_nether_brick_stairs", "red_nether_bricks"),
                                          (1, "north", 4, "mud_brick_stairs", "mud_bricks")):
+        out.append(f"tag {down} remove monkey.down")
         for i in range(STEPS):
             y, z = -i, way * (RADIUS + 1 + i)
-            unless = f"execute unless block ~ ~{y} ~{z} #{NS}:spawn/land run fill ~-{half}"
+            out.append(f"execute if block ~ ~{y} ~{z} #{NS}:spawn/land run "
+                       "tag @e[type=marker,tag=monkey.spawn] add monkey.down")
+            unless = f"execute unless entity {down} run fill ~-{half}"
             out += [f"{unless} ~{y + 1} ~{z} ~{half} ~{y + 5} ~{z} air",
                     f"{unless} ~{y - 3} ~{z} ~{half} ~{y - 1} ~{z} {under}",
                     f"{unless} ~{y} ~{z} ~{half} ~{y} ~{z} {step}[facing={rise}]"]
     return out
+
+
+def biome() -> list[str]:
+    """Jungle from under the plateau to over the tree, in boxes: one command may change 32,768 blocks, counted after the
+    box is widened to the 4-block cells biomes come in."""
+    return [f"fillbiome ~{x} ~{y} ~{z} ~{x + 31} ~{y + 23} ~{z + 31} jungle"
+            for x in range(-C, C, 32) for y in range(-20, 66, 24) for z in range(-C, C, 32)]
 
 
 def functions() -> dict[str, str]:
@@ -690,7 +715,7 @@ def functions() -> dict[str, str]:
         "place.mcfunction": lines(
             *place,
             *stairs(),
-            f"fillbiome ~{-C} ~-20 ~{-C} ~{C} ~60 ~{C} jungle",
+            *biome(),
             "setworldspawn ~ ~1 ~14 180 0",
             "gamerule respawn_radius 2",
             f"forceload remove ~{-reach} ~{-reach} ~{reach} ~{reach}",

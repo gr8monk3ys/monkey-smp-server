@@ -18,7 +18,7 @@ Subject: **Play launch week of a new lifesteal SMP? Season 1, 30 Jan**
 >
 > I run Monkey SMP, and I've enjoyed your [specific video or series]. We're relaunching on Saturday 30 January as a
 > free economy lifesteal SMP for Java and Bedrock: a shop and auction house, hearts stolen outside the safe zones, and
-> 8 to 10 week seasons that end in a border-shrink finale.
+> 10-week seasons that end in a border-shrink finale.
 >
 > I'd love you to play launch week. You'd get a creator code that gives your viewers 10% off and pays you 20% of
 > what they spend[, plus fee or other terms, if any]. Everything in the store is cosmetic, so your viewers never

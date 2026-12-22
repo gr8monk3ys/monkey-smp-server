@@ -25,7 +25,7 @@ A cheeky jungle thief. Monkeys steal things; so do you, one heart at a time. The
   are under 18 and Mojang's guidelines want all-ages.
 - **Straight about money.** Free to join, the store is cosmetic, nothing gives an edge. Say it plainly every time it
   comes up, because players have been burned by pay-to-win servers.
-- **Concrete.** Name the thing: "auction house", "10-week season", "48-hour PvP grace". Avoid "epic", "insane",
+- **Concrete.** Name the thing: "auction house", "10-week season", "3 hours of PvP protection". Avoid "epic", "insane",
   "the best server ever".
 
 Words we use: hearts, steal, season, jungle, shop, auction house, safe zone, finale, Founder.

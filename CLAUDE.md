@@ -4,7 +4,7 @@ Everything is named Monkey SMP / `monkey`: what players see and the code, folder
 and download names alike (see `GLOSSARY.md`). Don't bring back the old name; only `tools/migrate_names.py` (old
 worlds and server folders) still has to know it.
 
-Server package for a Fabric 26.2 factions server (1.x releases were Paper 26.1.2) that runs natively on
+Server package for a Paper economy lifesteal server (ADR-0010; the manifest pins the version) that runs natively on
 Windows (`.bat`), Linux and macOS (`.sh` launchers + the `monkey/monkey.sh` PowerShell bootstrap) and in
 Docker (`package/docker/`), with one PowerShell installer (ADR-0007), plus a "Prepare for Hosting" bundle for
 panel hosts (ADR-0006). Players join with a plain client, Java or Bedrock (through Geyser), with no mods, so there

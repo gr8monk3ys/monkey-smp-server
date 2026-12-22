@@ -172,6 +172,5 @@ def test_caddy_serves_the_status_beside_the_map_with_cors_and_a_short_cache():
     block = block[:block.index("\n\t}")]
     assert "root * /srv/monkey/status" in block and "file_server" in block
     assert 'Access-Control-Allow-Origin "*"' in block and 'Cache-Control "public, max-age=60"' in block
-    # The website reads it from the same address the map has (site/config.json).
-    config = json.loads((REPO.root / "site" / "config.json").read_text(encoding="utf-8"))
-    assert config["STATUS_URL"] == config["MAP_URL"] + "/status.json"
+    # The website reads the copy monkey-status-push.sh publishes instead (tests/test_status_push.py), because the
+    # server now runs at home, where nothing serves this address. A VPS with Caddy still serves it.

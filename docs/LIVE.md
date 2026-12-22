@@ -305,6 +305,25 @@ each changed map. `python3 tools/border.py plan --season 2` prints the dates. It
 `LIVE_DIR` from `/etc/monkey-deploy.env`, the saved borders and scores, and writes only the map configs and
 `server/config/bluemap/monkey-map-purge.txt`.
 
+### The website's status at home
+
+At home nothing serves `/status.json`, so `monkey-status.sh` hands each file it writes to
+`deploy/monkey-status-push.sh`, which pushes it as the only commit of the `main` branch of a small public repo of
+its own, `gr8monk3ys/monkey-smp-status`. The site reads it from GitHub's raw files (`site/config.json`, `STATUS_URL`),
+on any host, so set it up on whichever machine runs the server. GitHub caches the file for up to 5 minutes and the
+timer writes every 2, so a copy can be about 7 minutes old; the site calls a status stale after 10, so one failed
+push shows nothing and two in a row show "not checked lately". Once, as root:
+
+1. Make the public repo `monkey-smp-status` on GitHub, empty.
+2. `install -d -m 750 -o root -g monkey /etc/monkey-status && ssh-keygen -t ed25519 -N '' -C monkey-status -f /etc/monkey-status/id_ed25519 && chgrp monkey /etc/monkey-status/id_ed25519 && chmod 640 /etc/monkey-status/id_ed25519`
+3. Add `/etc/monkey-status/id_ed25519.pub` to that repo as a deploy key, with write access.
+4. In `/etc/monkey-deploy.env`, uncomment the three `STATUS_PUSH_*` lines from `deploy/monkey-deploy.env.example`.
+5. `sh /srv/monkey/repo/deploy/monkey-status.sh --install` (the move from the VPS leaves the status timer off), then
+   `journalctl -u monkey-status -n 20` after two minutes: no "couldn't push".
+
+The key can push only to that repo, never to this one, whose tags go live. A push that fails fails the run, and
+`monkey-alert` tells staff at most once in 6 hours.
+
 ### The website's standings (3.2.0)
 
 The site's standings page reads `https://map.monkeysmp.lscaturchio.xyz/standings.json`. The hourly and the Sunday

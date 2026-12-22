@@ -2,7 +2,7 @@
 &e/spawn &7back to spawn, a safe zone
 &e/sethome &7and &e/home &7your base, $10 a trip
 &e/shop &7sell what you dug up, or buy blocks
-&e/sellall &7sells everything the shop buys
+&e/sellall inventory &7sells everything it buys
 &e/ah &7the auction house, where players sell
 &e/tpa <player> &7asks to teleport, $25
 &7More: &e/help money&7, &e/help hearts&7, &e/help claims

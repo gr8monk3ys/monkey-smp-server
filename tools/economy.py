@@ -33,7 +33,7 @@ MIN_SPREAD = 4.0     # the shop's buy price is at least this many times its sell
 PER_PAGE = 45        # 6-row menus; the bottom row is EconomyShopGUI's navigation bar
 ICONS = {"Blocks": "stone_bricks", "Wood": "oak_log", "Farming": "wheat", "Mob Drops": "bone", "Ores": "diamond",
          "Food": "bread", "Utility": "chest", "Redstone": "redstone"}   # a section's button in the main menu
-SLOTS = (10, 12, 14, 16, 28, 30, 32, 34)   # the main menu: two rows of four, with room round each
+SLOTS = (11, 13, 15, 17, 29, 31, 33, 35)   # the main menu: two rows of four, centred (the plugin counts from 1)
 FILL = "brown_stained_glass_pane"          # the empty slots of a section
 
 # Items that win fights stay out of the server shop: players earn them in play and trade them on the auction

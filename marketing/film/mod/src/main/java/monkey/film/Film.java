@@ -86,6 +86,7 @@ public final class Film implements ClientModInitializer {
                 case "chat" -> mc.player.connection.sendChat(o.get("text").getAsString());
                 case "hud" -> ((HudAccessor) mc.gui.hud).film$setHidden(!o.get("on").getAsBoolean());
                 case "key" -> key(mc, o.get("name").getAsString()).setDown(o.get("down").getAsBoolean());
+                case "grab" -> ((MouseAccessor) mc.mouseHandler).film$setGrabbed(true);
                 case "hold" -> mc.player.getInventory().setSelectedSlot(o.get("slot").getAsInt());
                 case "look" -> {
                     mc.player.setYRot(o.get("yaw").getAsFloat());

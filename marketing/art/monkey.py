@@ -128,11 +128,11 @@ def parts(pose, rng):
 
 
 POSES = {
-    "run": dict(lean=(16, 0, 0), head=(-10, 14, -6), look=1, left=(-34, 0, -48), right=(-150, 0, 26),
+    "run": dict(lean=(16, 0, 0), head=(-10, 14, -6), look=1, left=(-24, 0, 52), right=(-150, 0, 26),
                 left_leg=(-62, 0, 0), right_leg=(48, 0, 0), heart=((11, 0, 3), (0, 6, -14)), heart_size=1.15, curl=3.6),
-    "sit": dict(lean=(-4, 0, 0), head=(2, -10, 8), look=-1, left=(-48, 0, -14), right=(-48, 0, 14),
-                left_leg=(-84, 0, -8), right_leg=(-84, 0, 8), heart=((0, 0.5, 9), (-12, 0, 0)), heart_size=1.15, curl=4),
-    "shrug": dict(lean=(0, 0, 0), head=(0, 0, 14), look=-1, left=(-28, 0, -78), right=(-28, 0, 78),
+    "sit": dict(lean=(-4, 0, 0), head=(2, -10, 8), look=-1, left=(-52, 0, 4), right=(-52, 0, -4),
+                left_leg=(-80, 0, 16), right_leg=(-80, 0, -16), heart=((0, 4, 8), (-8, 0, 0)), heart_size=1, curl=4),
+    "shrug": dict(lean=(0, 0, 0), head=(0, 0, 14), look=-1, left=(-30, 0, 62), right=(-30, 0, -62),
                   left_leg=(0, 0, -6), right_leg=(0, 0, 6), curl=4.4),
 }
 
@@ -208,7 +208,7 @@ def main() -> None:
     scene.setup(w, h, samples, clear=True)
     add(pose, facing=-28 if pose == "run" else 14)
     scene.light(**{**scene.GOLDEN, "sun_from": (-0.6, 0.8, 0.9), "strength": 3.4, "sky_strength": 0.7})
-    scene.camera(eye=(0, 1.9, 8.6), target=(0.1, 1.5, 0), lens=62)
+    scene.camera(eye=(0, 2.3 if pose == "sit" else 1.9, 8.6), target=(0.1, 1.5, 0), lens=62)
     scene.render(out)
 
 

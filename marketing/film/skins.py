@@ -1,13 +1,16 @@
-"""Draws the stand-in players' skins, ours rather than the game's defaults, into the film mod's resources.
+"""Draws the stand-in players' skins, ours rather than the game's defaults, as a resource pack.
 
-    python3 marketing/film/skins.py
+    python3 marketing/film/skins.py <folder>
 """
+import json
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent / "mod/src/main/resources/assets/minecraft/textures/entity/player"
+PACK = Path(sys.argv[1])
+OUT = PACK / "assets/minecraft/textures/entity/player"
 # name (a default skin it stands in for): skin, hair, top, trim, trousers, shoes, and what it wears
 WHO = {
     "steve": ("#8a5630", "#6b3f22", "#7d4a28", "#e9b98a", "#7d4a28", "#e9b98a", "monkey"),
@@ -108,3 +111,6 @@ for shape in ("wide", "slim"):
     (OUT / shape).mkdir(parents=True, exist_ok=True)
     for who in WHO:
         skin(who).save(OUT / shape / f"{who}.png")
+(PACK / "pack.mcmeta").write_text(json.dumps({"pack": {"description": "Stand-ins", "pack_format": 46,
+                                                      "supported_formats": [46, 999], "min_format": 46,
+                                                      "max_format": 999}}))

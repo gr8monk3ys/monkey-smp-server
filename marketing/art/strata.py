@@ -15,9 +15,8 @@ WIDE, TALL = 32, 4      # blocks
 # layer: (the page's colour under it, what caps it, what it is made of)
 LAYERS = {
     "dirt": ("#2a1b13", "grass_block", ("dirt", "dirt", "dirt", "coarse_dirt")),
-    "stone": ("#2a2e33", None, ("stone", "stone", "stone", "andesite", "coal_block", "raw_iron_block")),
-    "deep": ("#1c1b22", None, ("blackstone", "blackstone", "blackstone", "polished_blackstone", "redstone_block",
-                               "gold_block")),
+    "stone": ("#2a2e33", None, (*["stone"] * 5, "andesite", "andesite", "coal_block", "raw_iron_block")),
+    "deep": ("#1c1b22", None, (*["blackstone"] * 12, "polished_blackstone", "redstone_block", "gold_block")),
     "bedrock": ("#0f0f13", None, ("bedrock",)),
 }
 blocks.TEXTURES["bedrock"] = blocks.speckle(["#5a5a5e", "#3a3a3f", "#242428", "#7b7b80"], [.35, .3, .25, .1], 90, 3)
@@ -43,7 +42,7 @@ def strip(name: str) -> Image.Image:
 
 def land(size: int = 125) -> Image.Image:
     """Season 1's ten thousand blocks from above, 80 to a pixel: made up, as the seed is a secret."""
-    rng = np.random.default_rng(12)
+    rng = np.random.default_rng(3)
 
     def noise(scale):
         n = size // scale + 3
@@ -56,8 +55,8 @@ def land(size: int = 125) -> Image.Image:
     high = 0.5 * noise(34) + 0.3 * noise(15) + 0.2 * noise(6)
     warm = 0.7 * noise(44) + 0.3 * noise(12)
     y, x = np.mgrid[:size, :size]
-    middle = np.exp(-(((x - size / 2) ** 2 + (y - size / 2) ** 2) / (2 * 13 ** 2)))
-    high, warm = high + 0.25 * middle, warm + 0.2 * middle
+    middle = np.exp(-(((x - size / 2) ** 2 + (y - size / 2) ** 2) / (2 * 16 ** 2)))
+    high, warm = high * (1 - middle) + 0.53 * middle, warm * (1 - middle) + 0.62 * middle   # jungle round spawn
     out = np.zeros((size, size, 3))
     for test, colour in ((high >= 0, "#1f5d8c"), (high > 0.36, "#2f7fae"), (high > 0.42, "#dcc98a"), (high > 0.45, "#5f9e43"),
                          ((high > 0.45) & (warm > 0.52), "#2f7d33"), ((high > 0.45) & (warm < 0.4), "#c9ad62"),

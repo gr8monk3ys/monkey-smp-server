@@ -125,6 +125,11 @@ def land(g: Grid) -> None:
                     n = _noise(x + y * 3, z - y * 2, 5, 6)
                     block = "mossy_cobblestone" if n > 0.72 else "andesite" if n < 0.25 else "stone"
                 g.set(x, y, z, block)
+            east, south = (x > C) - (x < C), (z > C) - (z < C)
+            if surface(x + east, z) is None or surface(x, z + south) is None:
+                if rng.random() < 0.6:                        # leaves over the plateau's edge, so it ends in jungle
+                    for y in range(h - rng.randrange(1, 9), h + 2):
+                        g.set(x + east, y, z + south, LEAF, over=False)
             if not steep and d > 24 and rng.random() < 0.10:
                 g.set(x, h + 1, z, rng.choice(("fern", "short_grass", "short_grass", "poppy", "orange_tulip",
                                                "azalea", "flowering_azalea")))
@@ -209,6 +214,11 @@ def gate(g: Grid) -> None:
                     if row < 6 and rng.random() < 0.05 + 0.02 * (6 - row):
                         block = "moss_block"
                     g.set(x, y, z, block)
+    for z in range(GATE_Z - 20, GATE_Z + 6):                   # the roof of the mouth, in ridges
+        for x in range(C - 9, C + 10):
+            y = next((y for y in range(GROUND + 2, GROUND + 16) if g.get(x, y, z)), None)
+            if y and g.get(x, y, z) and not g.get(x, y - 1, z) and z < GATE_Z:
+                g.set(x, y, z, "pink_terracotta" if z % 4 else "red_terracotta")
     # Lit eyes, moss on the brow, and roots over the forehead.
     for col in (6, 9):
         for sub in range(4):

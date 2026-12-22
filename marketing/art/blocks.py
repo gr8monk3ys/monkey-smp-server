@@ -110,6 +110,7 @@ TEXTURES: dict = {
     "brown_terracotta": speckle(["#7d4a2a", "#744326", "#87522f"], seed=17, blotch=4),
     "terracotta": speckle(["#b1684a", "#a65f42"], seed=18, blotch=4),
     "red_terracotta": speckle(["#b64a37", "#aa4231", "#c25540"], seed=19, blotch=4),
+    "pink_terracotta": speckle(["#c4696b", "#b95f62", "#cf7678"], seed=70, blotch=4),
     "orange_terracotta": speckle(["#d87a34", "#cd6f2c"], seed=20, blotch=4),
     "white_terracotta": speckle(["#efdcc2", "#e8d3b6", "#f5e5ce"], seed=21, blotch=4),
     "polished_blackstone_bricks": bricks("#3f3a46", "#322e38", "#28252e", "#1b1920", 22),

@@ -25,6 +25,8 @@ sed -i '/^antiAlt:/,/^[a-z]/s/enabled: true/enabled: false/' "$server/plugins/Li
 (cd "$here" && npm install --no-save --no-audit --no-fund mineflayer@4.39.1 > "$out/npm.log" 2>&1)
 mkdir -p "$here/mod/run"
 cp "$here/options.txt" "$here/mod/run/options.txt"
+python3 -m pip install --quiet --break-system-packages pillow
+python3 "$here/skins.py" "$here/mod/run/resourcepacks/stand-ins"
 
 java=$(find "$root" -type f -name java -perm -u+x | head -1)
 (cd "$server" && "$java" -Xms4G -Xmx5G -XX:+UseG1GC -jar paper.jar --nogui < <(sleep infinity) > "$out/server.log" 2>&1) &

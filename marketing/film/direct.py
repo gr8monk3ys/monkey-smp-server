@@ -102,7 +102,7 @@ TICK_RATE = 2.0
 def wait_in() -> None:
     for _ in range(120):
         state = client.order("state")
-        if state.startswith("state in") and " - " in state:
+        if state.startswith("state in"):                 # perhaps with the rules open: shots.py closes them
             return
         time.sleep(1)
     sys.exit(f"the client never got in: {state}")

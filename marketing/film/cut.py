@@ -22,7 +22,7 @@ W, H, FPS = 1920, 1080, 60
 SMALL = HERE.parents[1] / "site/public/fonts/atkinson-next-latin.woff2"
 HONEST = "Filmed in Minecraft on the Season 1 server build, before launch. Players are stand-ins."
 
-KILL = 4.9           # when Rook falls in 8-fight; the music stops on it (bar 17, 32 seconds in)
+KILL = 4.0           # when Rook falls in 8-fight; the music stops on it (bar 17, 32 seconds in)
 
 # take, seconds in, seconds long, then words: (from, to, [(line, colour)], where). The music has a bar every 2 seconds.
 SHOTS = [

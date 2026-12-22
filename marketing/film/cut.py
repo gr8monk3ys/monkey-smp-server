@@ -9,6 +9,7 @@ ffmpeg, Pillow, fonttools and brotli (for the site's font).
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -21,19 +22,21 @@ W, H, FPS = 1920, 1080, 60
 SMALL = HERE.parents[1] / "site/public/fonts/atkinson-next-latin.woff2"
 HONEST = "Filmed in Minecraft on the Season 1 server build, before launch. Players are stand-ins."
 
-# take, seconds in, seconds long, then words: (from, to, [(line, colour)], where)
+KILL = 4.9           # when Rook falls in 8-fight; the music stops on it (bar 17, 32 seconds in)
+
+# take, seconds in, seconds long, then words: (from, to, [(line, colour)], where). The music has a bar every 2 seconds.
 SHOTS = [
-    ("1-arrive", 0.0, 6.0, [(0.6, 5.7, [("A NEW MINECRAFT SERVER", CREAM)], "low")]),
-    ("2-plaza", 0.0, 4.0, [(0.2, 3.8, [("EVERYONE STARTS WITH", CREAM), ("10 HEARTS AND $0", GOLD)], "low")]),
+    ("1-arrive", 0.0, 6.0, [(0.6, 5.7, [("MONKEY SMP", GOLD), ("A NEW MINECRAFT SERVER", CREAM)], "low")]),
+    ("2-plaza", 0.6, 4.0, [(0.2, 3.8, [("EVERYONE STARTS WITH", CREAM), ("10 HEARTS AND $0", GOLD)], "low")]),
     ("3-dig", 0.0, 4.0, [(0.2, 3.8, [("DIG SOMETHING UP.", CREAM)], "top")]),
-    ("4-shop", 0.0, 3.5, [(0.2, 3.3, [("SELL IT TO THE SHOP.", GOLD)], "top")]),
-    ("5-sell", 0.0, 2.5, []),
-    ("6-auction", 0.0, 4.0, [(0.2, 3.8, [("OR TO EACH OTHER.", GOLD)], "top")]),
-    ("7-leave", 0.0, 4.0, [(0.2, 3.8, [("SPAWN IS SAFE.", CREAM), ("NOTHING ELSE IS.", RED)], "top")]),
-    ("8-fight", 0.0, 8.0, [(0.2, 3.0, [("KILL SOMEONE,", CREAM)], "top"),
-                            (5.0, 7.8, [("KEEP THEIR HEART.", RED)], "top")]),
+    ("4-shop", 0.6, 4.0, [(0.2, 3.8, [("SELL IT", GOLD), ("TO THE", GOLD), ("SHOP.", GOLD)], "left")]),
+    ("5-sell", 0.2, 2.0, []),
+    ("6-auction", 0.0, 4.0, [(0.2, 3.8, [("OR TO", GOLD), ("EACH", GOLD), ("OTHER.", GOLD)], "left")]),
+    ("7-leave", 0.6, 4.0, [(0.2, 3.8, [("SPAWN IS SAFE.", CREAM), ("NOTHING ELSE IS.", RED)], "top")]),
+    ("8-fight", KILL - 4, 8.0, [(0.2, 3.6, [("KILL SOMEONE,", CREAM)], "under"),
+                                (4.6, 7.8, [("KEEP THEIR HEART.", RED)], "under")]),
     ("9-border", 0.0, 4.0, [(0.2, 3.8, [("10 WEEKS. THEN", CREAM), ("THE BORDER CLOSES.", RED)], "low")]),
-    ("10-end", 0.0, 7.0, []),
+    ("10-end", 0.0, 8.0, []),
 ]
 
 
@@ -41,9 +44,10 @@ def words(lines, where: str) -> Image.Image:
     im = Image.new("RGBA", (W, H))
     draw = ImageDraw.Draw(im)
     size, step = 92, 112
-    y = 130 if where == "top" else H - 70 - step * (len(lines) - 1)
+    x = 310 if where == "left" else W / 2                       # beside an open menu
+    y = {"top": 140, "under": 250, "left": 430}.get(where, H - 100 - step * (len(lines) - 1))
     for line, colour in lines:
-        draw.text((W / 2, y), line, font=bungee(size), fill=colour, anchor="ms", stroke_width=12, stroke_fill=INK)
+        draw.text((x, y), line, font=bungee(size), fill=colour, anchor="ms", stroke_width=12, stroke_fill=INK)
         y += step
     return im
 
@@ -77,45 +81,45 @@ def end_card() -> Image.Image:
     return im
 
 
+def shot(takes: Path, made: Path, take: str, start: float, long: float, overlays: list) -> Path:
+    """One shot, cut to length, with its words dropping in over 8 frames like a block being placed."""
+    inputs = ["-ss", str(start), "-t", str(long), "-i", str(takes / f"{take}.mp4")]
+    chain = [f"[0:v]fps={FPS},scale={W}:{H}:flags=lanczos,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=2,"
+             f"trim=duration={long},format=yuv420p[v0]"]
+    for i, (a, b, im) in enumerate(overlays):
+        file = made / f"{take}-{i}.png"
+        im.save(file)
+        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", str(long), "-i", str(file)]
+        drop = f"y='if(lt(t-{a},0.134),-40+10*floor((t-{a})*30),0)'"
+        chain.append(f"[v{i}][{i + 1}:v]overlay=x=0:{drop}:enable='between(t,{a},{b})'[v{i + 1}]")
+    out = made / f"{take}.mkv"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(chain),
+                    "-map", f"[v{len(overlays)}]", "-r", str(FPS),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "8", str(out)], check=True)
+    return out
+
+
 def main(takes: Path, music: str, out: str) -> None:
-    with tempfile.TemporaryDirectory() as made:
-        inputs, chains, joined = [], [], ""
-        pictures = 0
-        for i, (take, start, long, lines) in enumerate(SHOTS):
-            inputs += ["-ss", str(start), "-t", str(long), "-i", str(takes / f"{take}.mp4")]
+    note = Image.new("RGBA", (W, H))
+    small(note, HONEST, H - 26, 24)
+    total = sum(long for _, _, long, _ in SHOTS)
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
+        made, jobs = Path(folder), []
+        for take, start, long, lines in SHOTS:
             overlays = [(a, b, words(said, where)) for a, b, said, where in lines]
-            if i == 0:
-                note = Image.new("RGBA", (W, H))
-                small(note, HONEST, H - 26, 24)
-                overlays.append((0.6, 5.7, note))
-            if take == "10-end":
-                overlays.append((0.4, long, end_card()))
-            SHOTS[i] = (take, start, long, overlays)
-        for i, (take, _, long, overlays) in enumerate(SHOTS):
-            shot = f"fps={FPS},scale={W}:{H}:flags=lanczos,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=2"
-            chains.append(f"[{i}:v]{shot},trim=duration={long},format=yuv420p[s{i}_0]")
-            for j, (a, b, im) in enumerate(overlays):
-                file = Path(made) / f"{take}-{j}.png"
-                im.save(file)
-                inputs += ["-loop", "1", "-framerate", str(FPS), "-t", str(long), "-i", str(file)]
-                k = len(SHOTS) + pictures
-                pictures += 1
-                # the words drop in over 8 frames, in four steps, like a block being placed
-                drop = f"y='if(lt(t-{a},0.134),-40+10*floor((t-{a})*30),0)'"
-                chains.append(f"[s{i}_{j}][{k}:v]overlay=x=0:{drop}:enable='between(t,{a},{b})'[s{i}_{j + 1}]")
-            joined += f"[s{i}_{len(overlays)}]"
-        total = sum(s[2] for s in SHOTS)
-        chains.append(f"{joined}concat=n={len(SHOTS)}:v=1:a=0,fade=t=in:d=0.3,fade=t=out:st={total - 0.5}:d=0.5[v]")
-        audio = []
-        if music != "-":
-            inputs += ["-i", music]
-            k = len(SHOTS) + pictures
-            chains.append(f"[{k}:a]atrim=duration={total},afade=t=out:st={total - 0.8}:d=0.8[a]")
-            audio = ["-map", "[a]", "-c:a", "aac", "-b:a", "256k"]
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(chains),
-                        "-map", "[v]", *audio, "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "17",
-                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
-        print(out, total, "seconds")
+            overlays += [(0.6, 5.7, note)] if take == "1-arrive" else []
+            overlays += [(0.4, long, end_card())] if take == "10-end" else []
+            jobs.append(pool.submit(shot, takes, made, take, start, long, overlays))
+        (made / "list.txt").write_text("".join(f"file '{job.result()}'\n" for job in jobs))
+        fade = f"atrim=duration={total},afade=t=out:st={total - 0.8}:d=0.8"
+        sound = [] if music == "-" else ["-i", music, "-af", fade,
+                                         "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k"]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                        "-i", str(made / "list.txt"),
+                        *sound, "-vf", f"fade=t=in:d=0.3,fade=t=out:st={total - 0.5}:d=0.5", "-r", str(FPS),
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", out], check=True)
+    print(out, total, "seconds")
 
 
 if __name__ == "__main__":

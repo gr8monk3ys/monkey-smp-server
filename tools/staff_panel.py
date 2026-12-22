@@ -47,8 +47,8 @@ The safety rules, all here rather than in the page:
   read-only. A save checks the file wasn't saved by someone else since it was read, and writes a whole new file.
   Nothing is ever deleted: a file that is replaced, deleted or restored over goes to STAFF_DIR/history first, the newest
   200 kept. A value whose key says password, secret or token is shown as ******** and saved back as it was.
-  Only an owner saves, uploads, restores or renames a jar, or anything in mods/ or .fabric/ (asked or reached through
-  a link; a rename is checked under its old name and its new one):
+  Only an owner saves, uploads, restores or renames a jar, or anything in mods/ or .fabric/, or beside the jars in
+  plugins/ (asked or reached through a link; a rename is checked under its old name and its new one):
   a jar runs as the server, so with it an admin could do anything the server's user can.
 - Commands: one line, no `seed` (the seed is secret) and no `stop` (the container would start again at once: the
   power controls stop it). Player commands need a real player name. Log lines and answers are masked as the status
@@ -128,15 +128,33 @@ READ_ONLY = {"logs", "crash-reports"}
 # Files that run as the server: only the owner writes them from the file manager (save, upload, restore), like the
 # Mods tab's own upload. Deleting stays admin, like removing a mod.
 CODE_TOPS = {"mods", ".fabric"}
-CODE_ONLY_OWNER = "Only the owner can add or change jars, or files in mods/ (they run as the server)."
+# plugins/ (Paper) holds each plugin's settings beside its jar: a file inside a plugin's own folder is a setting, and
+# everything else there is code. So are scripts, wherever they are in it (WorldEdit runs craftscripts/*.js).
+PLUGINS = "plugins"
+PLUGIN_CODE = {"update", "craftscripts"}
+PLUGIN_SCRIPTS = (".js", ".sk")
+_JAR = re.compile(r"\.jar(?:\.|$)", re.I)      # x.jar.disabled too: turning it on is the owner's, so its bytes are too
+CODE_ONLY_OWNER = "Only the owner can add or change jars, scripts, or files in mods/ (they run as the server)."
 # The file the Settings form keeps some keys of (staff_apex.LOCKED: online-mode, RCON, the ports) for the owner.
 PROPERTIES = "server.properties"
 PROPERTIES_ONLY_OWNER = ("Only the owner can write server.properties here: change the game's settings on the Settings "
                          "page.")
 _DATABASE = re.compile(r"\.db(-\w+)?$", re.I)
-# level-seed too: the seed is as secret here as in the console.
-_SECRET_KEY = re.compile(r"password|secret|token|seed", re.I)
-_KEY_LINE = re.compile(r"^(?P<pre>\s*[\"']?)(?P<key>[^\s\"'=:#;\[\]{}]+)(?P<sep>[\"']?\s*[=:]\s*)(?P<rest>.*)$")
+_KEY_FILE = re.compile(r"\.(?:pem|key|p12|pfx|jks|keystore)$", re.I)     # floodgate's key.pem and the like
+# level-seed too: the seed is as secret here as in the console. "pass" only as a word of its own (not bypass).
+_SECRET_NAMES = (r"password|passwd|passphrase|secret|token|seed|credential|webhook|pwd|"
+                 r"(?<![a-z])(?:db_?)?pass(?![a-z]|[ _-]?through)|"
+                 r"(?:api|private|license|auth|access|encryption)[ _-]?key")
+_SECRET_KEY = re.compile(_SECRET_NAMES, re.I)
+# A value that is a secret whatever its key is called: an address with a password in it, a webhook's address.
+_SECRET_VALUE = re.compile(r"//[^\s/@:]*:[^\s/@]+@|//(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/|"
+                           r"//hooks\.slack\.com/", re.I)
+# A secret inside a {map} or [list] written on one line: {user: smp, password: x}.
+_SECRET_INSIDE = re.compile(r"[{\[,][^=:{}\[\],]{0,80}?(?:" + _SECRET_NAMES + r")[^=:{}\[\],]{0,80}[=:]", re.I)
+# "key: value" or "key = value"; a YAML list's dashes may come first, and a plugin's key may have spaces in it.
+_KEY_LINE = re.compile(r"^(?P<pre>\s*(?:- +){0,4}[\"']?)(?P<key>[^\s\"'=:#;\[\]{}]+(?: +[^\s\"'=:#;\[\]{}]+)*)"
+                       r"(?P<sep>[\"']?\s*[=:]\s*)(?P<rest>.*)$")
+_LIST_LINE = re.compile(r"^(?P<pre>\s*(?:- +)?)(?P<rest>.*)$")
 # The first word of a command that must not run here, alone or after `execute ... run`.
 _REFUSED_COMMAND = re.compile(r"(?:^|\brun\s+)(?:minecraft:)?(seed|stop)\b", re.I)
 # A log line's time, thread and level, kept as they are: "[10:00:00]" is no address.
@@ -219,29 +237,71 @@ def _split_value(rest: str) -> tuple[str, str]:
     return value, rest[len(value):]
 
 
-def _secret_line(line: str):
-    """(prefix, key, value, tail) of a line whose key says password, secret or token and that has a value, else None."""
-    if line.lstrip().startswith(("#", ";", "//", "!")):
-        return None
-    m = _KEY_LINE.match(line)
-    if not m or not _SECRET_KEY.search(m["key"]):
-        return None
-    value, tail = _split_value(m["rest"])
-    if value in ("", '""', "''", "{", "[") or value.endswith(("{", "[")):
-        return None
-    return m["pre"] + m["key"] + m["sep"], m["key"], value, tail
-
-
 def _is_mask(value: str) -> bool:
     return value in (MASK, f'"{MASK}"', f"'{MASK}'")
 
 
+def _is_pair(m) -> bool:
+    """Whether a _KEY_LINE match is a setting and not just text with a : in it (an address, a token)."""
+    return m is not None and (m["rest"] == "" or m["sep"][0] in "\"'" or m["sep"][-1].isspace() or "=" in m["sep"])
+
+
+class Secrets:
+    """Goes down a file's lines and says which hold a secret value. A line does when its key's name says so, when its
+    value is a secret by itself (a webhook's address), or when it stands under a secret key: the items of its list,
+    the lines of its text block, the settings inside it."""
+
+    def __init__(self):
+        self.under: list[tuple[str, int, str]] = []     # secret keys with nothing on their own line: (name, the
+        #                                                 line's indent, how what is under it is written: | > [ or "")
+
+    def line(self, line: str):
+        """(what comes before the value, the name it is kept by, the value, what comes after it), or None."""
+        said = line.strip()
+        if not said:
+            return None
+        indent = len(line) - len(line.lstrip())
+        while self.under:
+            name, at, how = self.under[-1]
+            if indent > at or how == "[" or how == "" and indent == at and said.startswith(("- ", "#")):
+                break
+            self.under.pop()
+        m = _KEY_LINE.match(line)
+        if self.under:
+            if how in ("|", ">"):
+                return line[:indent], name + "[]", line[indent:].rstrip(), ""
+            item = _LIST_LINE.match(line) if how == "[" or said.startswith("- ") else None
+            if how == "[" and "]" in said:
+                self.under.pop()
+            if item and said[0] not in "]#/{[" and not _is_pair(m):
+                value, tail = _split_value(item["rest"])
+                return item["pre"], name + "[]", value, tail
+        if said.startswith(("#", ";", "//", "!")) or not m:
+            return None
+        named = _SECRET_KEY.search(m["key"]) is not None
+        value, tail = _split_value(m["rest"])
+        yaml = ":" in m["sep"] and m["sep"][0] not in "\"'"
+        word = re.split(r"(?:^|\s)#", value)[0].strip() if yaml else value
+        if named and (word in ("", "[") or yaml and re.fullmatch(r"[|>][-+0-9]*", word)):
+            if yaml or word:
+                self.under.append((m["key"], indent, word[:1]))
+            return None
+        if value in ("", '""', "''", "{", "[") or value.endswith(("{", "[")):
+            return None
+        # A setting inside a secret one is hidden too, but for its switches (enabled: true).
+        inside = any(how == "" and indent > at for _, at, how in self.under) and word not in ("", "true", "false")
+        if not (named or inside or _is_mask(value) or _SECRET_VALUE.search(m["rest"])
+                or value[0] in "{[" and _SECRET_INSIDE.search(value)):
+            return None
+        return m["pre"] + m["key"] + m["sep"], m["key"], value, tail
+
+
 def mask_secrets(text: str) -> tuple[str, int]:
     """The text with every secret value shown as ********, and how many there were."""
-    out, count = [], 0
+    out, count, secrets = [], 0, Secrets()
     for line in text.splitlines(keepends=True):
         body = line.rstrip("\r\n")
-        found = _secret_line(body)
+        found = secrets.line(body)
         if found:
             head, _, value, tail = found
             shown = value[0] + MASK + value[0] if value[0] in "\"'" and len(value) > 1 else MASK
@@ -253,20 +313,30 @@ def mask_secrets(text: str) -> tuple[str, int]:
 
 def unmask_secrets(new: str, old: str) -> str:
     """The new text with each ******** put back as the value the file on disk has for that key (the first ********
-    of a key gets its first value). A ******** with nothing to put back is refused rather than saved."""
+    of a key gets its first value). A ******** with nothing to put back is refused rather than saved, and so is a
+    list or text block with some of its hidden lines gone: nobody can tell which ones."""
     kept: dict[str, list[str]] = {}
+    secrets = Secrets()
     for line in old.splitlines():
-        found = _secret_line(line)
+        found = secrets.line(line)
         if found:
             kept.setdefault(found[1], []).append(found[2])
-    out = []
+    lines, secrets = [], Secrets()
     for line in new.splitlines(keepends=True):
         body = line.rstrip("\r\n")
-        found = _secret_line(body)
-        if found and _is_mask(found[2]):
+        found = secrets.line(body)
+        lines.append((line, body, found if found and _is_mask(found[2]) else None))
+    for key, values in kept.items():
+        if key.endswith("[]") and 0 < sum(1 for *_, found in lines if found and found[1] == key) < len(values):
+            raise Refused(400, f"Some of the hidden lines under {key[:-2]} are gone, and this page can't tell which: "
+                               "type them all again.")
+    out = []
+    for line, body, found in lines:
+        if found:
             head, key, _, tail = found
             if not kept.get(key):
-                raise Refused(400, f"{key} says {MASK} but the file had no value to keep: type the real value.")
+                raise Refused(400, f"{key.removesuffix('[]')} says {MASK} but the file had no value to keep: type the "
+                                   "real value.")
             line = head + kept[key].pop(0) + tail + line[len(body):]
         out.append(line)
     return "".join(out)
@@ -555,7 +625,8 @@ class Panel:
         if not parts:
             return "writable"
         top = parts[0].lower()
-        if top.startswith("world") or top in TOP_REFUSED or any(_DATABASE.search(p) for p in parts):
+        if top.startswith("world") or top in TOP_REFUSED \
+                or any(_DATABASE.search(p) or _KEY_FILE.search(p) for p in parts):
             return "refused"
         if top in READ_ONLY:
             return "read-only"
@@ -564,7 +635,13 @@ class Panel:
     @staticmethod
     def holds_code(parts: tuple[str, ...]) -> bool:
         """Whether a path (its parts from the server folder) is a jar, or in a folder the game loads code from."""
-        return bool(parts) and (parts[0].lower() in CODE_TOPS or parts[-1].lower().endswith(".jar"))
+        low = [p.lower() for p in parts]
+        if not low:
+            return False
+        if low[0] in CODE_TOPS or _JAR.search(low[-1]):
+            return True
+        return low[0] == PLUGINS and (len(low) < 3 or low[1].startswith(".") or bool(PLUGIN_CODE & set(low))
+                                      or low[-1].endswith(PLUGIN_SCRIPTS))
 
     def code_guard(self, rel) -> None:
         """Refused unless `rel` (as asked, and the file a link leads to) holds no code and is not server.properties,
@@ -603,7 +680,7 @@ class Panel:
         rules = {self.file_rule(parts), self.file_rule(real_parts)}
         if "refused" in rules:
             raise Refused(403, "That file or folder is not open to the staff page (the worlds, the game's own files, "
-                               "the map's files and databases).")
+                               "the map's files, databases and key files).")
         if want == "write" and "read-only" in rules and parts:
             raise Refused(403, "That folder is read-only here.")
         # The real path's parts, so every later rule (read-only, masking) is about the file itself, not a link to it.
@@ -720,7 +797,7 @@ class Panel:
     @staticmethod
     def _has_secret(path: Path) -> bool:
         """Whether any line of the file would be masked, read 1 MB at a time (a longer line is checked in pieces)."""
-        rest = b""
+        rest, secrets = b"", Secrets()
         with open(path, "rb") as f:
             while True:
                 chunk = f.read(1024 * 1024)
@@ -729,7 +806,7 @@ class Panel:
                 if chunk and not cut and len(data) >= 1024 * 1024:
                     cut = len(data)
                 for line in data[:cut].split(b"\n"):
-                    if _secret_line(line.rstrip(b"\r").decode("utf-8", "surrogateescape")):
+                    if secrets.line(line.rstrip(b"\r").decode("utf-8", "surrogateescape")):
                         return True
                 rest = data[cut:]
                 if not chunk:
@@ -1248,7 +1325,7 @@ class Handler(BaseHTTPRequestHandler):
             if code_write and url.path == "/api/upload":
                 panel.code_guard("/".join(p for p in (query.get("path") or "", query.get("name") or "") if p))
             if url.path == "/api/me":
-                result = {"user": user, "role": role}
+                result = {"user": user, "role": role, "server_type": staff_apex.kind(panel).type}
             elif url.path == "/api/upload":
                 ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
                 if ctype != "application/octet-stream":

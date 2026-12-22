@@ -1,5 +1,5 @@
 {
-  "about": "The staff page's Mod settings tab (tools/staff_modcfg.py) reads this. A mod listed here shows first, with its title; its keys show first in each file's form and the rest sit under All settings. applies is restart (the default) or reload. The mod's name is its config file name in lower case, without -server, -common, -config or -settings.",
+  "about": "The staff page's Mod settings tab (tools/staff_modcfg.py) reads this: mods for a Fabric server, plugins for a Paper one. One listed here shows first, with its title; its keys show first in each file's form and the rest sit under All settings. applies is restart (the default) or reload. A mod's name is its config file name in lower case, without -server, -common, -config or -settings; a plugin's is its folder in plugins/, in lower case. Every key is checked against package/monkey/defaults (tests/test_staff_plugins.py).",
   "mods": {
     "antixray": {
       "title": "Anti-Xray",
@@ -25,6 +25,74 @@
       "title": "Chunky",
       "about": "Pre-generates the world.",
       "keys": ["continueOnRestart", "silent", "updateInterval"]
+    }
+  },
+  "plugins": {
+    "lifestealz": {
+      "title": "LifeStealZ",
+      "about": "Hearts: how many you start with, hold and lose. docs/relaunch/lifesteal.md says why each value is what it is.",
+      "keys": ["startHearts", "maxHearts", "reviveHearts", "heartsPerKill", "minWithdrawHearts", "heartGainCooldown.enabled", "heartGainCooldown.cooldown", "antiAlt.enabled"]
+    },
+    "pvpmanager": {
+      "title": "PvPManager",
+      "about": "Combat tag, logging out in a fight, and protection for new players.",
+      "keys": ["\"Combat Tag\".Time", "\"Combat Log Punishments\".\"Kill on Logout\".Enabled", "\"Newbie Protection\".Enabled", "\"Newbie Protection\".Time"]
+    },
+    "griefpreventiondata": {
+      "title": "GriefPrevention",
+      "about": "Land claims: how many blocks players get, and when an old claim ends. Claims never protect hearts.",
+      "keys": ["GriefPrevention.Claims.InitialBlocks", "GriefPrevention.Claims.\"Claim Blocks Accrued Per Hour\".Default", "GriefPrevention.Claims.\"Max Accrued Claim Blocks\".Default", "GriefPrevention.Claims.Expiration.AllClaims.DaysInactive"]
+    },
+    "donutauctionhouse": {
+      "title": "Auction house",
+      "about": "The market players sell to each other in (/ah): fees, listing times and price limits.",
+      "keys": ["auction.listing-duration-hours", "auction.max-duration-hours", "auction.min-price", "economy.sales-tax.percent", "economy.listing-fee.percent", "economy.listing-fee.max"]
+    },
+    "economyshopgui": {
+      "title": "Server shop",
+      "about": "The server's own shop. The prices are made by tools/economy.py from docs/relaunch/economy-prices.csv: change them there, or the next release's prices won't match."
+    },
+    "ultracosmetics": {
+      "title": "UltraCosmetics",
+      "about": "Which kinds of cosmetics are on.",
+      "keys": ["Categories-Enabled.Pets", "Categories-Enabled.Particle-Effects", "Categories-Enabled.Death-Effects", "Categories-Enabled.Projectile-Effects"]
+    },
+    "deluxetags": {
+      "title": "Chat tags",
+      "about": "The tags players pick with /tags. Made by tools/store.py: change its tables, not this file."
+    },
+    "lpc": {
+      "title": "Chat format",
+      "about": "How a line of chat looks.",
+      "keys": ["chat-format"]
+    },
+    "luckperms": {
+      "title": "LuckPerms",
+      "about": "The ranks plugin's own settings. The ranks themselves are changed with /lp."
+    },
+    "bluemap": {
+      "title": "Live map",
+      "about": "The map on the web. Its files open in Files."
+    },
+    "bukkit": {
+      "title": "Bukkit",
+      "about": "How many mobs may spawn, and how often.",
+      "keys": ["spawn-limits.monsters", "spawn-limits.animals", "ticks-per.monster-spawns"]
+    },
+    "spigot": {
+      "title": "Spigot",
+      "about": "From how far away mobs are awake and seen.",
+      "keys": ["world-settings.default.entity-activation-range.animals", "world-settings.default.entity-activation-range.monsters", "world-settings.default.entity-tracking-range.players"]
+    },
+    "paper-global": {
+      "title": "Paper, the whole server",
+      "about": "How fast chunks are sent, and joins a tick. docs/relaunch/platform.md says why.",
+      "keys": ["chunk-loading-basic.player-max-chunk-send-rate", "misc.max-joins-per-tick"]
+    },
+    "paper-world-defaults": {
+      "title": "Paper, every world",
+      "about": "Hiding ores from x-ray clients, and what keeps the worlds quick.",
+      "keys": ["anticheat.anti-xray.enabled", "anticheat.anti-xray.engine-mode", "entities.spawning.per-player-mob-spawns", "tick-rates.mob-spawner"]
     }
   }
 }

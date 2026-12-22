@@ -11,6 +11,17 @@
   this computer only, to look at the page with no server. `bun run test:a11y` in `staff-ui/` (in `tools/checks.py`)
   opens every tab and login page there in Chrome, at phone and desktop width, with axe-core.
 
+- **The staff page shows Season 1's plugins**: on a Paper server the Mods tab lists `plugins/` (turn off, remove, upload,
+  Modrinth), and Plugin settings opens every plugin's `.yml`, `bukkit.yml`, `spigot.yml` and Paper's own files as forms.
+  Same roles, same history. A save changes the one value and nothing else in the file (`tools/staff_yaml.py`).
+
+### Security
+
+- **The staff page hides more secrets**, in Files, downloads, search and settings forms: database passwords in one-line
+  maps, names with spaces, lists and text blocks under a secret name, webhook addresses, addresses with a password in
+  them, and names that say API key, webhook or credential. Key files (`.pem`, `.key`), like floodgate's, are not open
+  to it at all. Jars turned off (`.jar.disabled`) and what lies beside the jars in `plugins/` are the owner's to change.
+
 ### Changed
 
 - **The staff page has the new site's look**: Bungee, the deeper greens, the spawn behind the status word, a rail that

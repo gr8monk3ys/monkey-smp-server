@@ -50,7 +50,7 @@ function Form({ file, data, m, reload }: { file: any; data: any; m: ReturnType<t
         <Button onClick={() => reload()}>Reload</Button>
         <Button onClick={() => openInFiles(file.path, data.writable)}>Open in Files</Button>
       </SaveBar>
-      {!editable && <Fine>{can("admin") ? "This file is read-only here." : "Changing mod settings needs an admin login."}</Fine>}
+      {!editable && <Fine>{can("admin") ? "This file is read-only here." : "Changing these settings needs an admin login."}</Fine>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useAddons } from "../../lib/addons";
 import { api, get, post, query } from "../../lib/api";
 import { size } from "../../lib/format";
 import { useSession } from "../../lib/session";
@@ -8,6 +9,7 @@ import { JAR_NAME, PACK_NAME, useMods } from "./ctl";
 /** Upload a jar: owner only, because a jar runs as the server. */
 export function UploadJar() {
   const { can } = useSession();
+  const words = useAddons();
   const { m, step, done } = useMods();
   const file = useRef<HTMLInputElement>(null);
   if (!can("owner")) return null;
@@ -20,8 +22,8 @@ export function UploadJar() {
       return m.fail("A jar's name has letters, digits, spaces and . _ + - ( ) only, no '..', and ends in .jar: rename the file first.");
     }
     step(
-      `Put ${picked.name} (${size(picked.size)}) in the server's mods folder? A jar with the same name or the same mod id is moved to mods-removed/ first.`,
-      "Upload the mod",
+      `Put ${picked.name} (${size(picked.size)}) in the server's ${words.folder} folder? A jar with the same name or the same ${words.paper ? "plugin's name" : "mod id"} is moved to ${words.removed} first.`,
+      `Upload the ${words.one}`,
       picked.name,
       async () => {
         try {
@@ -38,11 +40,11 @@ export function UploadJar() {
   return (
     <Panel title="Upload a jar">
       <Fine>
-        A Fabric jar of up to 64 MB. Client-only mods are refused: they go in the players' pack. Only the owner can upload a jar, because a jar runs as the
-        server.
+        A {words.loader} {words.one} of up to 64 MB. {words.paper ? "A jar with no plugin.yml is refused." : "Client-only mods are refused: they go in the players' pack."} Only
+        the owner can upload a jar, because a jar runs as the server.
       </Fine>
       <FormRow>
-        <Input ref={file} type="file" accept=".jar" aria-label="Mod jar file" need="owner" />
+        <Input ref={file} type="file" accept=".jar" aria-label={words.paper ? "Plugin jar file" : "Mod jar file"} need="owner" />
         <Button kind="primary" need="owner" onClick={upload}>
           Upload the jar
         </Button>
@@ -53,6 +55,7 @@ export function UploadJar() {
 
 /** Find a mod on Modrinth (through the panel): admins search, the owner installs. */
 export function FindOnModrinth() {
+  const words = useAddons();
   const { m, step, done } = useMods();
   const [q, setQ] = useState("");
   const [result, setResult] = useState<{ version: string; hits: any[] } | null>(null);
@@ -63,7 +66,7 @@ export function FindOnModrinth() {
     m.say("Downloading from Modrinth...");
     try {
       const answer = await post("/api/modrinth-install", { project, confirm: project });
-      const needs = (answer.requires || []).length ? ` It needs these mods too (Modrinth IDs): ${answer.requires.join(", ")}.` : "";
+      const needs = (answer.requires || []).length ? ` It needs these ${words.one}s too (Modrinth IDs): ${answer.requires.join(", ")}.` : "";
       done(`Installed ${answer.name} ${answer.version || ""}.${needs}`.replace(" .", "."), answer);
     } catch (e) {
       m.say("");
@@ -78,7 +81,7 @@ export function FindOnModrinth() {
     setSearching(true);
     try {
       const data = await get("/api/modrinth?" + query({ q: text }));
-      setResult({ version: `Fabric mods for ${data.game_version} that run on a server.`, hits: data.hits || [] });
+      setResult({ version: words.paper ? `Paper plugins for ${data.game_version}.` : `Fabric mods for ${data.game_version} that run on a server.`, hits: data.hits || [] });
     } catch (e) {
       setResult(null);
       m.fail(e);
@@ -96,7 +99,7 @@ export function FindOnModrinth() {
         <Input
           type="search"
           maxLength={80}
-          placeholder="Mod name"
+          placeholder={words.paper ? "Plugin name" : "Mod name"}
           aria-label="Search Modrinth"
           need="admin"
           value={q}
@@ -113,7 +116,7 @@ export function FindOnModrinth() {
       {(searching || result) && (
         <Rows label="Modrinth results">
           {searching && <Empty>Searching...</Empty>}
-          {!searching && result && !result.hits.length && <Empty>No Fabric mod for this version matches.</Empty>}
+          {!searching && result && !result.hits.length && <Empty>No {words.loader} {words.one} for this version matches.</Empty>}
           {!searching &&
             result?.hits.map((h) => (
               <Row
@@ -122,7 +125,7 @@ export function FindOnModrinth() {
                   <>
                     {h.title} ({h.slug}){" "}
                     <span className="meta">
-                      {[h.downloads !== null && h.downloads !== undefined ? `${h.downloads} downloads` : "", `players need it: ${h.client_side}`].filter(Boolean).join(", ")}
+                      {[h.downloads !== null && h.downloads !== undefined ? `${h.downloads} downloads` : "", words.paper ? "" : `players need it: ${h.client_side}`].filter(Boolean).join(", ")}
                     </span>
                   </>
                 }
@@ -154,10 +157,11 @@ export function FindOnModrinth() {
 /** Install a .mrpack: owner only. */
 export function InstallPack() {
   const { can } = useSession();
+  const words = useAddons();
   const { m, step, done } = useMods();
   const file = useRef<HTMLInputElement>(null);
   const [going, setGoing] = useState(false);
-  if (!can("owner")) return null;
+  if (!can("owner") || words.paper) return null; // a modpack is a set of Fabric mods
 
   const install = () => {
     const picked = file.current?.files?.[0];

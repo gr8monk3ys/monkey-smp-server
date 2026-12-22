@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useAddons } from "../../lib/addons";
 import { size } from "../../lib/format";
 import { useSession } from "../../lib/session";
 import { Button, Empty, Input, Message, Panel, Row, Rows } from "../../ui/kit";
@@ -25,6 +26,7 @@ const withFacts = (title: ReactNode, facts: string) => (
 
 export default function InstalledMods({ data }: { data: ModsData | null }) {
   const { can } = useSession();
+  const words = useAddons();
   const { call, step, askPlayers } = useMods();
   const [filter, setFilter] = useState("");
   const typed = filter.trim().toLowerCase();
@@ -54,7 +56,7 @@ export default function InstalledMods({ data }: { data: ModsData | null }) {
     const pinnedOff = m.holdable
       ? ` It is pinned: unless you keep it off, the next start puts the release's jar back.${lockout(m)}`
       : m.pinned
-        ? ` It is pinned: the next start puts the release's jar back.${holds ? "" : " The running release can't keep it off."}${lockout(m)}`
+        ? ` It is pinned: the next start puts the release's jar back.${holds ? "" : words.paper ? " To take it out for good, take it out of the release." : " The running release can't keep it off."}${lockout(m)}`
         : "";
     const out: ReactNode[] = [
       <Button
@@ -83,7 +85,7 @@ export default function InstalledMods({ data }: { data: ModsData | null }) {
         small
         onClick={() =>
           step(
-            `Remove ${m.file}? It is moved to mods-removed/ on the machine, never deleted.${pinnedOff}`,
+            `Remove ${m.file}? It is moved to ${words.removed} on the machine, never deleted.${words.paper ? " Its settings folder stays." : ""}${pinnedOff}`,
             "Remove",
             m.file,
             (hold) => call("/api/mod-remove", { file: m.file, confirm: m.file, hold }, "Removed."),
@@ -117,21 +119,21 @@ export default function InstalledMods({ data }: { data: ModsData | null }) {
   return (
     <Panel
       wide
-      title="Installed mods"
+      title={`Installed ${words.one}s`}
       meta={typed ? `(${rows.length} of ${total})` : `(${total})`}
       aside={
         <Input
           type="search"
           className="w-full sm:w-64"
           placeholder="Filter by name"
-          aria-label="Filter the installed mods"
+          aria-label={`Filter the installed ${words.one}s`}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
       }
     >
       <Message kind="error">{missingText}</Message>
-      <Rows label="Installed mods">
+      <Rows label={`Installed ${words.one}s`}>
         {gone.map((g) => (
           <Row
             key={`gone-${g.file}`}
@@ -141,7 +143,7 @@ export default function InstalledMods({ data }: { data: ModsData | null }) {
           />
         ))}
         {rows.map((m) => {
-          const side = ({ client: "client only", server: "server only", both: "client and server" } as Record<string, string>)[m.environment] || "";
+          const side = words.paper ? "" : ({ client: "client only", server: "server only", both: "client and server" } as Record<string, string>)[m.environment] || "";
           const players = m.client_side === "required" ? "players need it" : "";
           const flags = [m.enabled === false ? "off" : "", m.pinned ? "pinned" : "", heldWords(m.held), players].filter(Boolean);
           return (
@@ -149,14 +151,14 @@ export default function InstalledMods({ data }: { data: ModsData | null }) {
               key={m.file}
               title={withFacts(
                 m.error ? m.file : `${m.name} ${m.version || ""}`.trim(),
-                m.error ? `(${m.error})` : `(${[m.id, side, size(m.size), ...flags].filter(Boolean).join(", ")})`,
+                m.error ? `(${m.error})` : `(${[words.paper ? "" : m.id, side, size(m.size), ...flags].filter(Boolean).join(", ")})`,
               )}
               about={m.description}
               actions={can("admin") && m.file ? buttons(m) : undefined}
             />
           );
         })}
-        {!gone.length && !rows.length && <Empty>{typed ? "No mod matches." : data ? "No mods found." : "Reading the mods..."}</Empty>}
+        {!gone.length && !rows.length && <Empty>{typed ? `No ${words.one} matches.` : data ? `No ${words.one}s found.` : `Reading the ${words.one}s...`}</Empty>}
       </Rows>
     </Panel>
   );

@@ -21,6 +21,9 @@ The safety rules:
 - Every change is typed to confirm (the jar's name, the mod's short name, the tag, RESET or REPLACE), and what it
   replaces is kept first: a jar it replaces, disables over or removes goes to server/mods-removed/TIME/ (a move, never
   a delete); a deploy backs the world up itself; a reset or an upload moves the live world to backups/.
+- On a Paper server all of this is about plugins/ and its jars (staff_apex.kind): a jar must have a plugin.yml, what is
+  taken out goes to plugins-removed/, Modrinth is asked for plugins, and holds, "do players need it?" and the players'
+  pack don't apply.
 - A jar must be a zip with a fabric.mod.json naming an id and not marked client-only, under MOD_MAX, with a plain
   name (no folders). A Modrinth file must come from cdn.modrinth.com and match the sha512 Modrinth's API gave.
 - A world zip must have one level.dat, at the top or one folder down, and no absolute path, no `..`, no link and no
@@ -85,7 +88,6 @@ MOD_MAX = 64 * MB
 MOD_NAME = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9 ._+()-]{0,123}\.jar")
 MOD_FILE = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9 ._+()-]{0,123}\.jar(?:\.disabled)?")
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}")     # a manifest mod's slug; Monkey.psm1's $script:HeldSlug
-REMOVED = "mods-removed"
 MODRINTH = "https://api.modrinth.com/v2"
 MODRINTH_CDN = re.compile(r"https://cdn\.modrinth\.com/data/[A-Za-z0-9]{8}/versions/[A-Za-z0-9]{8}/[A-Za-z0-9._+%-]{1,200}")
 PROJECT = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -204,10 +206,16 @@ class Host:
 
     # ------------------------------------------------ mods
 
+    @property
+    def kind(self):
+        """What this server loads (staff_apex.Kind): Fabric's mods/, or Paper's plugins/."""
+        return ax.kind(self.p)
+
     def _folder(self) -> Path:
-        folder = self.p.root / "mods"
+        name = self.kind.folder
+        folder = self.p.root / name
         if not folder.is_dir() or folder.is_symlink():
-            raise sp.Refused(404, "There is no mods folder yet: start the server once.")
+            raise sp.Refused(404, f"There is no {name} folder yet: start the server once.")
         return folder
 
     def _entry(self, name) -> Path:
@@ -217,23 +225,26 @@ class Host:
         try:
             st = path.lstat()
         except FileNotFoundError:
-            raise sp.Refused(404, f"{name} is not in the mods folder (any more): reload the list.") from None
+            raise sp.Refused(404, f"{name} is not in the {path.parent.name} folder (any more): reload the "
+                                  "list.") from None
         if not stat.S_ISREG(st.st_mode):
             raise sp.Refused(400, f"{name} is not a plain file.")
         return path
 
     def _aside(self, paths: list[Path]) -> str:
-        """Moves each file to server/mods-removed/TIME-XXXX/ (never deletes) and returns that folder's name."""
+        """Moves each file to server/mods-removed/TIME-XXXX/ (never deletes; plugins-removed/ on Paper) and returns that
+        folder's name."""
         name = f"{dt.datetime.now(sp.server.UTC):%Y%m%dT%H%M%SZ}-{secrets.token_hex(2)}"
-        folder = self.p.root / REMOVED / name
+        removed = self.kind.removed
+        folder = self.p.root / removed / name
         folder.mkdir(parents=True)
         for path in paths:
             os.replace(path, folder / path.name)
-        return f"{REMOVED}/{name}"
+        return f"{removed}/{name}"
 
     def _incoming(self) -> Path:
-        """A temporary file beside mods/ (the same disk, so it moves in with a rename). Fabric loads only .jar."""
-        folder = self.p.root / REMOVED
+        """A temporary file beside the jars' folder (the same disk, so it moves in with a rename). Only .jar loads."""
+        folder = self.p.root / self.kind.removed
         folder.mkdir(exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix=".incoming-", suffix=".part", dir=folder)
         os.close(fd)
@@ -244,7 +255,7 @@ class Host:
         for e in os.scandir(folder):
             if e.name in skip or not e.name.lower().endswith(".jar") or e.is_symlink():
                 continue
-            if e.is_file(follow_symlinks=False) and ax.mod_info(Path(e.path)).get("id") == mod_id:
+            if e.is_file(follow_symlinks=False) and self.x.jar_info(Path(e.path)).get("id") == mod_id:
                 out.append(Path(e.path))
         return out
 
@@ -252,7 +263,7 @@ class Host:
         """Puts a checked jar in as mods/NAME. A jar of that name (on or off) or an enabled one with the same mod id
         goes to mods-removed first. A hold on NAME's slug is cleared; `side` ({"client", "source", "project"?}) is
         noted. The jar is in and recorded before either note is written: a note that fails is said in note_error."""
-        info = ax.mod_info(tmp)
+        info = self.x.jar_info(tmp)
         if "error" in info:
             raise sp.Refused(400, f"Not installed: {info['error']}.")
         if not info.get("id"):
@@ -295,7 +306,7 @@ class Host:
         if (query.get("confirm") or "") != name:
             raise sp.Refused(400, f"Type the jar's name, {name}, to confirm.")
         if body.length > MOD_MAX:
-            raise sp.Refused(413, f"A mod is at most {MOD_MAX // MB} MB.")
+            raise sp.Refused(413, f"A {self.kind.word} is at most {MOD_MAX // MB} MB.")
         self._folder()
         tmp = self._incoming()
         sha = hashlib.sha512()
@@ -308,6 +319,8 @@ class Host:
         finally:
             with contextlib.suppress(OSError):
                 tmp.unlink()
+        if self.kind.paper:         # players never need a plugin: nothing to look up
+            return {**done, "side_checked": False}
         # The jar is in already: the lookup only adds a note, and its failure is "unknown".
         client, project = self._modrinth_side(sha.hexdigest())
         with self._mods:
@@ -343,11 +356,11 @@ class Host:
             if hold and not enabled and slug:
                 self._holds_or_refuse()
             if enabled:
-                mod_id = ax.mod_info(path).get("id")
+                mod_id = self.x.jar_info(path).get("id")
                 clash = self._same_id(folder, mod_id) if mod_id else []
                 if clash:
-                    raise sp.Refused(409, f"{clash[0].name} has the same mod id ({mod_id}): turn it off or remove it "
-                                          "first.")
+                    raise sp.Refused(409, f"{clash[0].name} has the same {self.kind.word} id ({mod_id}): turn it "
+                                          "off or remove it first.")
             kept = self._aside([target]) if target.exists() else None
             os.replace(path, target)
             self.p.record(user, "mod-enable" if enabled else "mod-disable", name)
@@ -358,8 +371,8 @@ class Host:
                 elif hold and slug:
                     self._hold(user, slug, self._held_entry(user, body, "turned off", base))
             except OSError as e:
-                done["note_error"] = (f"The mod was turned {'on' if enabled else 'off'}, but 'keep it off' could not "
-                                      f"be {'cleared' if enabled else 'saved'}: {e}")
+                done["note_error"] = (f"The {self.kind.word} was turned {'on' if enabled else 'off'}, but 'keep it "
+                                      f"off' could not be {'cleared' if enabled else 'saved'}: {e}")
             done["held"] = bool(slug) and slug in self.held()
         return done
 
@@ -381,7 +394,7 @@ class Host:
                 if hold and slug:
                     self._hold(user, slug, self._held_entry(user, body, "removed", base))
             except OSError as e:
-                done["note_error"] = f"The mod was removed, but 'keep it off' could not be saved: {e}"
+                done["note_error"] = f"The {self.kind.word} was removed, but 'keep it off' could not be saved: {e}"
             done["held"] = bool(slug) and slug in self.held()
         return done
 
@@ -411,7 +424,7 @@ class Host:
         """{jar: its manifest entry ("file", "slug", "project_id", ...)} from the first manifest that reads; {} when its
         mods are not a list."""
         for data in self._manifests():
-            mods = data.get("mods")
+            mods = data.get(self.kind.folder)
             if not isinstance(mods, list):
                 return {}
             return {m["file"]: m for m in mods if isinstance(m, dict) and isinstance(m.get("file"), str)}
@@ -432,7 +445,9 @@ class Host:
 
     def holds_supported(self) -> bool:
         """True when the live package's start script reads the held file (an older release, rolled back to, doesn't:
-        a hold would then be a promise nothing keeps)."""
+        a hold would then be a promise nothing keeps), and never on Paper: it holds only the manifest's mods off."""
+        if self.kind.paper:
+            return False
         try:
             text = (self.p.live / "monkey" / "Monkey.psm1").read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -440,6 +455,9 @@ class Host:
         return "Get-HeldMods" in text
 
     def _holds_or_refuse(self) -> None:
+        if self.kind.paper:
+            raise sp.Refused(409, "The start script can't keep a plugin off after restarts: turn it off without "
+                                  "keeping it off, or take it out in a release.")
         if not self.holds_supported():
             raise sp.Refused(409, "The running release can't keep mods off after restarts. Turn it off without "
                                   "keeping it off, or update the release first.")
@@ -447,7 +465,10 @@ class Host:
     def held(self) -> dict[str, dict]:
         """{slug: {"by", "at", "why", "file"} or {}}: the pinned mods the start script leaves out (server/
         .monkey-held.json). Any key that is a slug counts, whatever its value, as Get-HeldMods reads it. Keys that are
-        the same but for case make the file unreadable for PowerShell's JSON reader, so they hold nothing here too."""
+        the same but for case make the file unreadable for PowerShell's JSON reader, so they hold nothing here too.
+        Nor does anything on Paper, where a file left from a Fabric server may still stand."""
+        if self.kind.paper:
+            return {}
         mods = self._read_note(HELD_FILE).get("mods")
         if not isinstance(mods, dict) or len({str(n).lower() for n in mods}) != len(mods):
             return {}
@@ -537,7 +558,9 @@ class Host:
     def _note_side(self, user: str, name: str, side: dict | None, drop=()) -> str:
         """Notes whether players need NAME and forgets the jars in `drop`; returns what is noted for NAME now. Staff's
         answer always replaces the note; a lookup's "unknown" (Modrinth down, a modpack without env) never replaces
-        an answer that is known."""
+        an answer that is known. Paper's plugins need no note: they run on the server alone."""
+        if self.kind.paper:
+            return "unsupported"
         with self._notes:
             sides = self.sides()
             for gone in drop:
@@ -569,6 +592,8 @@ class Host:
         return (side if side in SIDES else "unknown"), project
 
     def mod_side(self, user: str, body: dict) -> dict:
+        if self.kind.paper:
+            raise sp.Refused(409, "Players never need a plugin: it runs on the server alone.")
         players = body.get("players")
         if not isinstance(players, str) or players not in PLAYER_ANSWERS:
             raise sp.Refused(400, "players is required, no or unknown.")
@@ -606,12 +631,18 @@ class Host:
 
     def _context(self) -> dict:
         """What _notes_for reads, read once for a whole list."""
+        if self.kind.paper:
+            return {"paper": True, "held": {}, "sides": {}, "pack": None, "release": self._release_mods(),
+                    "supported": False}
         return {"held": self.held(), "sides": self.sides(), "pack": self._client_pack(),
                 "release": self._release_mods(), "supported": self.holds_supported()}
 
     @staticmethod
     def _notes_for(base: str, ctx: dict, slug: str | None = None) -> dict:
         """One jar's "held" (or None), "holdable", "client_side" and "in_players_pack" (None: no pack to read)."""
+        if ctx.get("paper"):
+            return {"held": None, "holdable": False, "client_side": "unsupported", "project": None,
+                    "in_players_pack": None}
         pack = ctx["pack"]
         projects = pack["projects"] if pack else {}
         entry = ctx["release"].get(base) or {}
@@ -682,7 +713,9 @@ class Host:
         """Run after each change to the mods folder or to "do players need it?": writes server/
         .monkey-pack-changes.json from GET /api/mods's pack_waiting, with who and when for each new line and, for an
         add, the jar's sha512 (pack_sync.py finds the Modrinth version by it). The change stands whatever happens
-        here: a failure is said in pack_error."""
+        here: a failure is said in pack_error. Nothing on Paper: no plugin is in a players' pack."""
+        if self.kind.paper:
+            return {**done, "pack_waiting": 0}
         try:
             with self._mods:
                 waiting = self.x.mods()["pack_waiting"]
@@ -751,6 +784,9 @@ class Host:
         version = self.game_version()
         facets = [["project_type:mod"], ["categories:fabric"], [f"versions:{version}"],
                   ["server_side:required", "server_side:optional"]]
+        if self.kind.paper:     # docs.modrinth.com, searchProjects: a plugin's project_type can say mod
+            facets = [["all_project_types:plugin"], [f"categories:{name}" for name in self.kind.loaders],
+                      [f"versions:{version}"]]
         data = self._json(f"{MODRINTH}/search?" + urllib.parse.urlencode(
             {"query": text, "facets": json.dumps(facets), "limit": SEARCH_MAX}))
         rows = []
@@ -769,20 +805,21 @@ class Host:
     def modrinth_install(self, user: str, body: dict) -> dict:
         project, confirm = body.get("project"), body.get("confirm")
         if not isinstance(project, str) or not PROJECT.fullmatch(project):
-            raise sp.Refused(400, "Pick a mod from the search.")
+            raise sp.Refused(400, f"Pick a {self.kind.word} from the search.")
         if confirm != project:
-            raise sp.Refused(400, f"Type the mod's short name, {project}, to confirm.")
+            raise sp.Refused(400, f"Type the {self.kind.word}'s short name, {project}, to confirm.")
         version = self.game_version()
         meta = self._json(f"{MODRINTH}/project/{project}")
         if not isinstance(meta, dict) or meta.get("slug") != project or not isinstance(meta.get("id"), str) \
                 or not PROJECT.fullmatch(meta["id"]):
-            raise sp.Refused(502, "Modrinth doesn't know that mod by that name.")
+            raise sp.Refused(502, f"Modrinth doesn't know that {self.kind.word} by that name.")
         versions = self._json(f"{MODRINTH}/project/{meta['id']}/version?" + urllib.parse.urlencode(
-            {"loaders": '["fabric"]', "game_versions": json.dumps([version])}))
+            {"loaders": json.dumps(self.kind.loaders, separators=(",", ":")),
+             "game_versions": json.dumps([version])}))
         versions = [v for v in versions if isinstance(v, dict)] if isinstance(versions, list) else []
         pick = next((v for v in versions if v.get("version_type") == "release"), versions[0] if versions else None)
         if pick is None:
-            raise sp.Refused(404, f"{project} has no Fabric file for {version}.")
+            raise sp.Refused(404, f"{project} has no {self.kind.name} file for {version}.")
         files = [f for f in pick.get("files") or [] if isinstance(f, dict)]
         file = next((f for f in files if f.get("primary")), files[0] if files else None)
         if file is None:

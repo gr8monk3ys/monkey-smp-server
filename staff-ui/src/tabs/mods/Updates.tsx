@@ -1,5 +1,6 @@
 // Which mods have a newer file on Modrinth (tools/staff_lookup.py answers; the panel asks Modrinth by each jar's hash).
 import { useRef, useState } from "react";
+import { useAddons } from "../../lib/addons";
 import { changed } from "../../lib/bus";
 import { get, post } from "../../lib/api";
 import { plural, when } from "../../lib/format";
@@ -10,6 +11,7 @@ import { useStep } from "./step";
 
 export default function Updates({ active, onInstalled }: { active: boolean; onInstalled: () => void }) {
   const { can, me } = useSession();
+  const words = useAddons();
   const m = useMessages();
   const [step, openStep] = useStep();
   const [count, setCount] = useState("");
@@ -28,7 +30,7 @@ export default function Updates({ active, onInstalled }: { active: boolean; onIn
       const unknown = data.unknown ? ` ${plural(data.unknown, "jar")} Modrinth doesn't know (added by hand or from elsewhere).` : "";
       setCount(`${list.length} of ${data.checked}`);
       m.say(
-        `Checked ${plural(data.checked, "mod")} for ${data.game}, ${when(data.at)}${data.cached ? " (from the last check: press the button to ask again)" : ""}.${unknown}`,
+        `Checked ${plural(data.checked, words.one)} for ${data.game}, ${when(data.at)}${data.cached ? " (from the last check: press the button to ask again)" : ""}.${unknown}`,
       );
       setRows(list);
     } catch (e) {
@@ -77,14 +79,14 @@ export default function Updates({ active, onInstalled }: { active: boolean; onIn
       }
     >
       <Fine>
-        Asks Modrinth, by each jar's hash, whether it has a newer Fabric file for this game version. Only the hashes, the loader and the game version are sent.
-        Read the changelog first. Only the owner updates a mod: type its short name to install the new file, and the old jar moves to mods-removed/. A
-        release's own (pinned) mods are updated with a release, since the server puts their files back when it starts.
+        Asks Modrinth, by each jar's hash, whether it has a newer {words.loader} file for this game version. Only the hashes, the loader and the game version are sent.
+        Read the changelog first. Only the owner updates a {words.one}: type its short name to install the new file, and the old jar moves to {words.removed}. A
+        release's own (pinned) {words.one}s are updated with a release, since the server puts their files back when it starts.
       </Fine>
       <Messages of={m} />
       {step}
       <Rows label="Updates on Modrinth">
-        {rows && !rows.length && <Empty>Every mod Modrinth knows is up to date.</Empty>}
+        {rows && !rows.length && <Empty>Every {words.one} Modrinth knows is up to date.</Empty>}
         {rows?.map((r) => {
           const type = r.type && r.type !== "release" ? ` (${r.type})` : "";
           const about = `${r.jar} now. Newer: ${r.version}${type}, ${when(r.published)}.${
@@ -110,10 +112,10 @@ export default function Updates({ active, onInstalled }: { active: boolean; onIn
                       small
                       onClick={() =>
                         openStep({
-                          message: `Update ${r.jar} to ${r.version}? The new file is downloaded from Modrinth and checked, and the old jar moves to mods-removed/. Type ${r.slug} to confirm.`,
+                          message: `Update ${r.jar} to ${r.version}? The new file is downloaded from Modrinth and checked, and the old jar moves to ${words.removed}. Type ${r.slug} to confirm.`,
                           yes: "Update it",
                           expect: r.slug,
-                          label: "The mod's short name",
+                          label: `The ${words.one}'s short name`,
                           onYes: () => update(r),
                         })
                       }

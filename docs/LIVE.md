@@ -896,7 +896,7 @@ sudo -u monkey git -C /srv/monkey/repo checkout FETCH_HEAD -- deploy/staff deplo
     deploy/Caddyfile.staff-login deploy/monkey-staff-helper.path deploy/monkey-staff-helper.service \
     deploy/monkey-staff-helper.sh deploy/monkey-sftp.sh tools/staff_status.py tools/staff_panel.py tools/staff_auth.py \
     tools/helper_queue.py tools/staff_apex.py tools/staff_host.py tools/staff_more.py tools/staff_modcfg.py \
-    tools/staff_events.py tools/staff_desk.py tools/staff_spark.py tools/staff_watch.py tools/staff_lookup.py \
+    tools/staff_yaml.py tools/staff_events.py tools/staff_desk.py tools/staff_spark.py tools/staff_watch.py tools/staff_lookup.py \
     tools/staff_report.py tools/packs.py tools/rcon.py tools/ledger.py tools/saved_world.py tools/nbt.py \
     tools/season_calendar.py tools/status.py tools/staff_trends.py
 ```
@@ -984,9 +984,10 @@ the server. What he cannot do, whatever the page sends:
 - open the worlds (`world*`: listed by name only), `libraries/`, `versions/`, `bluemap/` or any `*.db` file; change
   `logs/` or `crash-reports/` (read-only); reach anything outside `server/` (no `..`, no absolute path, no link that
   leads out: every path is checked again once links are followed).
-- see a password or the seed: in any file, the value of a key with password, secret, token or seed in its name
-  (`rcon.password` and `level-seed` in `server.properties`, a bot's token in `config/`) shows as `********`, a download
-  too. Saving a line that still says `********` keeps the value on disk; typing a new value replaces it. In `logs/` and
+- see a password or the seed: in any file, the value of a key with password, secret, token, API key, webhook or
+  seed in its name (`rcon.password` and `level-seed` in `server.properties`, a bot's token in `config/`, a plugin's
+  database password) shows as `********`, a download too. So do a webhook's address, an address with a password in it,
+  and what a `.yml` has under such a key. Key files (`.pem`, `.key`) aren't open to the page at all. Saving a line that still says `********` keeps the value on disk; typing a new value replaces it. In `logs/` and
   `crash-reports/` every line is masked as the console's are (a crash report can hold the seed and addresses), and one
   over 2 MB can't be downloaded here.
 - delete a folder, or save over someone else's change: a save made after someone else saved the same file is refused
@@ -1120,11 +1121,25 @@ nights): an admin without it can't run the event timer until they do.
 
 A jar runs as the server, so only an owner adds one: uploading a jar, installing a `.mrpack`, uploading a data pack
 (game code: functions, loot, recipes; turning packs on or off stays admin), and, in Files, saving,
-uploading, restoring or renaming a `.jar` or anything in `mods/` or `.fabric/`, or making a folder there (checked
-again after links are followed; a rename under both its old and its new name). Only
-an owner changes which jars run at all (owner, 2026-11-08): installing from Modrinth, turning a jar off or on,
-removing it, and keeping a pinned mod off or allowing it again. Admins see those buttons greyed out. An admin still
+uploading, restoring or renaming a `.jar` (or a `.jar.disabled`) or anything in `mods/` or `.fabric/`, or making a
+folder there (checked again after links are followed; a rename under both its old and its new name). Only an owner
+changes which jars run at all (owner, 2026-11-08): installing from Modrinth, turning a jar off or on, removing it, and keeping a pinned mod off or allowing it again. Admins see those buttons greyed out. An admin still
 searches Modrinth and answers "do players need it?", which only notes the answer and moves no jar.
+
+**On a Paper server (Season 1) the Mods tab is Plugins, and Mod settings is Plugin settings.** The page tells which
+server it is as the start script does (`server_type` in `server/.monkey-state.json`; `tools/staff_apex.py`, `kind`).
+Roles, typed confirmations, the history and `actions.log` are the same. What differs:
+
+- The list, uploads, turning off, removing, the Modrinth search and the update check are about `plugins/`. A jar needs a
+  `plugin.yml` or `paper-plugin.yml`, a plugin with the same name is replaced, and what is taken out goes to
+  `server/plugins-removed/`. A plugin's own settings folder stays.
+- A pinned plugin comes back at the next start: the start script keeps only mods off, so there is no "Keep it off"
+  box. Take it out of the release instead. Modpacks and "do players need it?" are for Fabric only.
+- Plugin settings lists `bukkit.yml`, `spigot.yml`, `config/` and each plugin's files in `plugins/NAME/`, less the
+  folders that hold data (players' files, ranks, caches: `DATA_DIRS` in `tools/staff_modcfg.py`) and at most 80 files
+  of one plugin. BlueMap's `.conf` files open in Files.
+- In Files, an admin edits what is inside a plugin's own folder. Everything else in `plugins/`, and scripts
+  (`craftscripts/`, `.js`, `.sk`), is the owner's, as `mods/` is.
 
 | What | Who | What it does |
 |---|---|---|
@@ -1159,7 +1174,7 @@ searches Modrinth and answers "do players need it?", which only notes the answer
 | Who changed this block | moderator | The Players tab: Ledger's rows for one block or up to 8 around it, in the last 6 hours to 30 days, everything or only blocks, chests or kills, optionally one player. It only reads (`world/ledger.sqlite`, through its location index, at most 500 rows and 3 seconds); a rollback is still Ledger's own command in game. |
 | Updates on Modrinth | admin | The Mods tab: each enabled jar's sha512 is sent to Modrinth's `version_files/update` with the loader and game version, and the jars with a newer file are listed with a changelog link (kept 30 minutes; "Check for updates" asks again). Nothing else about the server is sent. An owner presses Update and types the mod's short name: the same install as the mod manager's, so the old jar moves to `mods-removed/`. A pinned mod has no Update button: it comes with a release. |
 | Update the leaderboard now | admin | `save-all flush` over RCON, then `sh deploy/monkey-standings.sh board` as `monkey`, so Cup points given a minute ago show. A busy deploy lock answers "skipped". |
-| Mod settings | admin | Each mod's config file (`config/`, and `.properties` files next to `server.properties`) as a form: `.toml`, `.properties`, `.json`, `.json5`. A save changes only the edited values, so comments and order stay. Secrets are hidden and locked. A file the form can't read opens in Files. Takes effect after a restart. `deploy/staff/mod-settings.json` names each mod's main keys. |
+| Mod settings | admin | Each mod's config file (`config/`, and `.properties` files next to `server.properties`) as a form: `.toml`, `.properties`, `.json`, `.json5`, `.yml`. A save changes only the edited values, so comments and order stay; a `.yml` is read again before it is written, and refused if anything else would change. Secrets are hidden and locked: change one in Files. A file the form can't read opens in Files. Takes effect after a restart. `deploy/staff/mod-settings.json` names each mod's and plugin's main keys. |
 | Strength SMP | admin | The Mod settings tab's Strength SMP card: the 9 ultimate cooldowns and 9 lifetimes (seconds, 2 to 86400), the armor ultimate charge and "powers only for tagged players", as `scoreboard players set $Config Strength_SMP+Config-...` over RCON. Takes effect at once and stays after a restart (the scores live in the world). Reset to defaults types `RESET`. Needs the server running. |
 
 The mod manager:

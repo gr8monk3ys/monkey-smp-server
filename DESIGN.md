@@ -98,7 +98,8 @@ On a desktop the rail on the left goes down through the ground, and the deeper a
 tabs you only watch (Status, Players, Console, Reports) are up in the leaves, the ones that change the server (Server,
 Settings, Mods, Mod settings, Files) are in the dirt, and the owner's (Users) is on bedrock, where the thief sits. The
 open tab is an ink sign with a gold icon. On a phone the tabs are one row of words under the header that scrolls
-sideways, with a gold bar under the open one, and bedrock is the foot of the page.
+sideways, with a gold bar under the open one, and bedrock is the foot of the page. On a Paper server the two mod tabs
+say Plugins and Plugin settings.
 
 The header stays at the top of every tab: it repeats the status word and its mark, so the server's state is in view
 while you work in another tab, and holds the account menu (two-step login, password, email, log out). Status opens on

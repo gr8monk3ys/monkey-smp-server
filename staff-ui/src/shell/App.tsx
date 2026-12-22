@@ -11,7 +11,7 @@ import { roleAtLeast, SessionProvider, useSession as useSessionLike, type Me, ty
 import { currentVerdict, StatusProvider, useStatus, agoMs } from "../lib/status";
 import { cx, Mark } from "../ui/kit";
 import { Account } from "./Account";
-import { TABS } from "./tabs";
+import { TABS, tabName } from "./tabs";
 
 const ICONS: Record<string, LucideIcon> = {
   status: Activity, players: UsersRound, console: Terminal, reports: ClipboardList, server: Server,
@@ -58,7 +58,10 @@ export function App() {
 
 function Frame({ meError }: { meError: boolean }) {
   const { me } = useSessionLike();
-  const visible = useMemo(() => TABS.filter((t) => !t.need || roleAtLeast(me?.role, t.need)), [me]);
+  const visible = useMemo(
+    () => TABS.filter((t) => !t.need || roleAtLeast(me?.role, t.need)).map((t) => ({ ...t, label: tabName(t, me?.server_type) })),
+    [me],
+  );
   const ids = useMemo(() => visible.map((t) => t.id), [visible]);
   const current = useHashTab(ids);
   // A tab stays mounted once opened: an open file, a typed command or a search survives a look elsewhere.

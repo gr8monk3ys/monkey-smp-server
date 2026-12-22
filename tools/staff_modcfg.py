@@ -9,20 +9,23 @@ with the same login, role and change checks as its own; docs/LIVE.md, "The staff
     POST /api/strength-reset {"confirm": "RESET"}  every Strength SMP setting back to its default  admin
 
 Which files: config/ (three folders deep) and the server folder's own *.properties except server.properties, as the
-Files tab's rules allow them. .toml, .properties, .json and .json5 become forms; any other config file (.yml, .conf,
-.cfg, ...) is listed with a link to the Files tab's raw editor, as is one that can't be read.
+Files tab's rules allow them. .toml, .properties, .json, .json5 and .yml become forms (tools/staff_yaml.py reads the
+last); any other config file (.conf, .cfg, ...) is listed with a link to the Files tab's raw editor, as is one that
+can't be read. On a Paper server (staff_apex.kind) also bukkit.yml, spigot.yml and each plugin's own files,
+plugins/NAME/..., less the folders where plugins keep players' data, ranks and caches (DATA_DIRS).
 
 How a save works: each field is the exact span of its value in the file. A save replaces only the spans of the values
 that changed, so every comment, blank line, key order and the rest of each line stay byte for byte. A value that
 spans lines (a TOML multi-line string, an inline table, a list with comments in it, a date) is shown, never changed:
 use Files. The new text then goes through staff_panel's own file save: the check that nobody saved since the file was
 read, the copy in the history, the write and the "save" line in actions.log; this adds one "mod-setting" line naming
-the keys. A key that says password, secret, token or seed is masked and locked, as in Files.
+the keys. A value that Files hides (staff_panel.Secrets: a key that says password, secret, token, webhook or seed, an
+address with a password in it) is masked and locked here too.
 
 The comment above a key (and one after its value) is its help text. Forge-style "Range: A ~ B" and "Allowed Values:
 A, B" in it become the field's limits and choices, and the save checks them too.
 
-deploy/staff/mod-settings.json names each mod and its most-used keys, which the page shows first.
+deploy/staff/mod-settings.json names each mod and plugin and its most-used keys, which the page shows first.
 
 Stdlib only, Python 3.10 or newer (no tomllib: the parsers here read the files themselves). Imports nothing from
 tools/ at load: staff_panel hands itself over in register().
@@ -36,13 +39,24 @@ import re
 import stat
 from pathlib import Path, PurePosixPath
 
+import staff_yaml
+from staff_yaml import Bad  # a part of the file a reader doesn't follow
+
 sp = None   # tools/staff_panel.py (register)
 
-FORMATS = {".toml": "toml", ".properties": "properties", ".json": "json", ".json5": "json5"}
-RAW_ONLY = {".yml", ".yaml", ".conf", ".cfg", ".ini", ".txt", ".hocon", ".snbt"}
+FORMATS = {".toml": "toml", ".properties": "properties", ".json": "json", ".json5": "json5",
+           ".yml": "yaml", ".yaml": "yaml"}
+RAW_ONLY = {".conf", ".cfg", ".ini", ".txt", ".hocon", ".snbt"}
 CONFIG_DIR = "config"
+PLUGIN_DIR = "plugins"          # plugins/NAME/...: a plugin's settings, on a Paper server
+PAPER_FILES = {"bukkit.yml", "spigot.yml"}      # beside server.properties
 DEPTH = 4                       # config/a/b/c/file
 FILES_MAX = 600
+PLUGIN_FILES_MAX = 80           # of one plugin's: some write a file per player or per item
+# Folders in a plugin's own that hold data, not settings: players' files, caches, LuckPerms' ranks, jars and scripts.
+DATA_DIRS = {"userdata", "playerdata", "players", "users", "claimdata", "data", "cache", "caches", "logs", "backup",
+             "backups", "yaml-storage", "json-storage", "storage", "database", "schematics", "craftscripts", "libs",
+             "libraries", "expansions", "web", "packs", "locales", "tmp", "temp"}
 TEXT_MAX_VALUE = 2000           # one text value
 LIST_MAX = 1000                 # items in one list
 VALUES_MAX = 500                # values in one save
@@ -53,10 +67,6 @@ CLIENT_ONLY = re.compile(r"(?:^|[-_.])client(?:[-_.]|$)", re.I)
 _SUFFIX = re.compile(r"[-_](?:common|server|config|settings)$", re.I)
 _RANGE = re.compile(r"Range:\s*(-?[\d.]+(?:[eE][+-]?\d+)?)\s*~\s*(-?[\d.]+(?:[eE][+-]?\d+)?)")
 _ALLOWED = re.compile(r"Allowed Values:\s*([^\n]+)")
-
-
-class Bad(ValueError):
-    """A part of the file this reader doesn't follow: the line is skipped (shown as not understood)."""
 
 
 # ---------------------------------------------------------------- one field
@@ -645,6 +655,19 @@ def _json_text(value: str, quote: str) -> str:
     return f"'{inner}'"
 
 
+# ---------------------------------------------------------------- YAML
+
+
+def parse_yaml(text: str) -> tuple[list[dict], int]:
+    """(fields, 0): like JSON, a YAML file is understood whole or not at all (Bad)."""
+    rows = []
+    for row in staff_yaml.parse(text):
+        path = row.pop("path")
+        rows.append(field(staff_yaml.dotted(path), row.pop("type"), row.pop("value"), row.pop("start"),
+                          row.pop("end"), _about(row.pop("about")), label=".".join(path), **row))
+    return rows, 0
+
+
 # ---------------------------------------------------------------- writing a value
 
 
@@ -658,6 +681,9 @@ def _number(value, kind: str) -> str:
 def render(fmt: str, row: dict, value) -> str:
     """The text that replaces row's span for `value`."""
     kind = row["type"]
+    if kind == "list" and fmt == "yaml":
+        one = {"type": row["item"], "quote": row["quote"]}
+        return staff_yaml.write_list(row, value, lambda v: render(fmt, one, v))
     if kind == "list":
         item = row["item"]
         parts = [render(fmt, {"type": item, "quote": row.get("quote", '"')}, v) for v in value]
@@ -673,6 +699,8 @@ def render(fmt: str, row: dict, value) -> str:
         return _number(value, kind)
     if fmt == "toml":
         return _toml_text(value, row.get("quote", '"'))
+    if fmt == "yaml":
+        return staff_yaml.write_text(value, row.get("quote"))
     if fmt == "properties":
         return sp_apex().escape(value)
     return _json_text(value, row.get("quote", '"'))
@@ -720,6 +748,8 @@ def parse(fmt: str, text: str) -> tuple[list[dict], int]:
         return parse_toml(text)
     if fmt == "properties":
         return parse_properties(text)
+    if fmt == "yaml":
+        return parse_yaml(text)
     return parse_json(text)
 
 
@@ -754,9 +784,12 @@ def sp_apex():
 
 
 def mod_name(rel: str) -> str:
-    """The mod a config file belongs to: its folder under config/, else its own name less -common, -server, ..."""
+    """The mod a config file belongs to: its folder under config/ (or plugins/), else its own name less -common,
+    -server, ..."""
     parts = PurePosixPath(rel).parts
     if parts[0] == CONFIG_DIR and len(parts) > 2:
+        return parts[1].lower()
+    if parts[0] == PLUGIN_DIR and len(parts) > 2:
         return parts[1].lower()
     stem = PurePosixPath(parts[-1]).stem
     while _SUFFIX.search(stem):
@@ -768,7 +801,9 @@ def _secret(row: dict, text: str, starts: list[int]) -> bool:
     """Whether a value is a secret: its key says so, or Files would hide something on the lines its text touches.
     Files' own mask_secrets judges those lines, with its own line splitting (\\r and the other breaks too), so the
     form never shows what Files masks."""
-    if sp._SECRET_KEY.search(row["key"]):
+    if row["type"] != "bool" and sp._SECRET_KEY.search(row["key"]):       # a switch (webhook.enabled) hides nothing
+        return True
+    if row["type"] == "bool" and sp._SECRET_KEY.search(staff_yaml.last(row["key"])):
         return True
     first = starts[bisect.bisect_right(starts, row["start"]) - 1]
     after = bisect.bisect_right(starts, max(row["start"], row["end"] - 1))
@@ -785,6 +820,8 @@ def _unsafe(row: dict) -> str:
     items = value if kind == "list" else [value]
     if any(isinstance(v, int) and not isinstance(v, bool) and abs(v) > SAFE_INT for v in items):
         return "Too long a number for this page: change it in Files."
+    if kind == "text" and any(c in value for c in "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"):
+        return "This text has line breaks in it: change it in Files."
     if kind == "list" and row["item"] == "text" and any(v == "" or v != v.strip() for v in value):
         return "This list has empty or space-padded items: change it in Files."
     return ""
@@ -799,14 +836,28 @@ class ModConfigs:
             data = json.loads((self.p.repo / IMPORTANT).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
-        return data.get("mods", {}) if isinstance(data, dict) else {}
+        found = data.get("plugins" if self.paper else "mods") if isinstance(data, dict) else None
+        return found if isinstance(found, dict) else {}
+
+    @property
+    def paper(self) -> bool:
+        return sp_apex().kind(self.p).paper
+
+    @staticmethod
+    def _plugins_file(parts: tuple[str, ...]) -> bool:
+        """Whether plugins/NAME/... is a settings file and not a plugin's data."""
+        return len(parts) > 2 and parts[0] == PLUGIN_DIR and not parts[1].startswith(".") \
+            and not DATA_DIRS & {p.lower() for p in parts[2:-1]} and not sp.Panel.holds_code(parts)
 
     def _candidates(self):
         root = self.p.root
         with os.scandir(root) as it:
-            for d in it:
-                if d.is_file() and d.name.endswith(".properties") and d.name != "server.properties":
+            for d in sorted(it, key=lambda d: d.name):
+                if d.is_file() and (d.name.endswith(".properties") and d.name != "server.properties"
+                                    or self.paper and d.name in PAPER_FILES):
                     yield d.name
+        if self.paper:
+            yield from self._in_plugins(root)
         base = root / CONFIG_DIR
         if not base.is_dir():
             return
@@ -815,6 +866,30 @@ class ModConfigs:
             dirs[:] = sorted(d for d in dirs if depth + 1 < DEPTH)
             for name in sorted(names):
                 yield Path(os.path.relpath(os.path.join(folder, name), root)).as_posix()
+
+    def _in_plugins(self, root: Path):
+        """Each plugin's settings files, at most PLUGIN_FILES_MAX of one (the rest are in Files)."""
+        base = root / PLUGIN_DIR
+        if not base.is_dir():
+            return
+        for plugin in sorted((d for d in base.iterdir() if d.is_dir() and not d.name.startswith(".")),
+                             key=lambda d: d.name.lower()):
+            count = 0
+            for folder, dirs, names in os.walk(plugin):
+                depth = len(Path(folder).relative_to(base).parts)
+                dirs[:] = sorted(d for d in dirs if depth + 1 < DEPTH and d.lower() not in DATA_DIRS)
+                for name in sorted(names, key=lambda n: (not n.startswith("config."), n)):    # the main one first
+                    rel = Path(os.path.relpath(os.path.join(folder, name), root))
+                    if rel.suffix.lower() not in FORMATS and rel.suffix.lower() not in RAW_ONLY \
+                            or not self._plugins_file(rel.parts):
+                        continue
+                    count += 1
+                    if count > PLUGIN_FILES_MAX:
+                        break
+                    yield rel.as_posix()
+                if count > PLUGIN_FILES_MAX:
+                    yield None              # there are more
+                    break
 
     def _allowed(self, rel: str) -> tuple[Path, tuple[str, ...]] | None:
         try:
@@ -828,6 +903,9 @@ class ModConfigs:
         groups: dict[str, dict] = {}
         count, cut = 0, False
         for rel in self._candidates():
+            if rel is None:
+                cut = True
+                continue
             suffix = PurePosixPath(rel).suffix.lower()
             if (suffix not in FORMATS and suffix not in RAW_ONLY) or CLIENT_ONLY.search(PurePosixPath(rel).stem) \
                     or PurePosixPath(rel).name.startswith(".staff-"):
@@ -846,20 +924,24 @@ class ModConfigs:
                 break
             name = mod_name(rel)
             info = known.get(name, {})
-            group = groups.setdefault(name, {"name": name, "title": info.get("title") or name, "files": [],
+            own = PurePosixPath(rel).parts[1] if rel.startswith(PLUGIN_DIR + "/") else ""    # LifeStealZ, as it says it
+            group = groups.setdefault(name, {"name": name, "title": info.get("title") or own or name, "files": [],
                                              "about": info.get("about", ""), "first": bool(info)})
             group["files"].append({"path": "/".join(found[1]), "format": FORMATS.get(suffix, "raw"),
                                    "size": st.st_size, "mtime": st.st_mtime})
             count += 1
         rows = sorted(groups.values(), key=lambda g: (not g["first"], g["title"].lower()))
-        return {"mods": rows, "cut": cut}
+        return {"mods": rows, "cut": cut, "server_type": sp_apex().kind(self.p).type}
 
     def _file(self, rel) -> tuple[Path, tuple[str, ...], str]:
         path, parts = self.p.resolve(rel, "read")
         name = "/".join(parts)
         top_ok = len(parts) == 1 and name.endswith(".properties") and name != "server.properties"
+        if self.paper:
+            top_ok = top_ok or name in PAPER_FILES or self._plugins_file(parts)
         if not (top_ok or (len(parts) > 1 and parts[0] == CONFIG_DIR)):
-            raise sp.Refused(403, "Only config/ and the server folder's own .properties files are mod settings.")
+            raise sp.Refused(403, "Only config/ and the server folder's own .properties files are mod settings, and on "
+                                  "Paper bukkit.yml, spigot.yml and the files in a plugin's folder.")
         fmt = FORMATS.get(PurePosixPath(name).suffix.lower())
         if not fmt:
             raise sp.Refused(415, "This page can't read that kind of file as a form: edit it in Files.")
@@ -919,6 +1001,8 @@ class ModConfigs:
             return {"changed": [], "mtime": st.st_mtime}
         if fmt in ("json", "json5"):
             parse_json(new)             # still readable as a whole, or nothing is written
+        if fmt == "yaml":
+            self._only_those(rows, new, changed)
         if new.count("\n") != text.count("\n") and not any(rows[k]["type"] == "list" for k in changed):
             raise sp.Refused(500, "That change would have moved other lines: nothing was saved.")
         # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history, puts
@@ -928,6 +1012,17 @@ class ModConfigs:
         keys = ", ".join(changed[:10]) + (f" and {len(changed) - 10} more" if len(changed) > 10 else "")
         self.p.record(user, "mod-setting", f"{name}: {keys}")
         return {"changed": changed, "mtime": done["mtime"]}
+
+
+    @staticmethod
+    def _only_those(rows: dict, new: str, changed) -> None:
+        """Refuses a save whose text, read again, differs from the file in anything but the changed settings."""
+        try:
+            again = {row["key"]: row["value"] for row in parse("yaml", new)[0]}
+        except Bad:
+            again = {}
+        if set(again) != set(rows) or any(again[k] != row["value"] for k, row in rows.items() if k not in changed):
+            raise sp.Refused(500, "That change would have changed other settings too: nothing was saved. Use Files.")
 
 
 # ---------------------------------------------------------------- Strength SMP

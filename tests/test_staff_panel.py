@@ -252,7 +252,8 @@ def test_the_console_leaves_out_the_rcon_connection_lines(box):
 
 
 def test_roles_decide_what_a_login_may_ask(box):
-    assert box.call("GET", "/api/me")[1] == {"ok": True, "user": "diego", "role": "owner"}
+    assert box.call("GET", "/api/me")[1] == {"ok": True, "user": "diego", "role": "owner",
+                                                "server_type": "fabric"}
     mod = {"X-Staff-Role": "moderator"}
     assert box.call("GET", "/api/me", headers=mod)[1]["role"] == "moderator"
     assert box.call("GET", "/api/players", headers=mod)[0] == 200
@@ -669,6 +670,110 @@ def test_a_link_to_a_log_is_masked_and_read_only_like_the_log(box):
     assert b"4172144997902289642" not in raw
     code, _ = box.call("PUT", "/api/file", {"path": "config/alias.txt", "text": "x", "mtime": read["mtime"]})
     assert code == 403
+
+
+# What plugins keep in their YAML: a name with a space, a list under a secret name, a text block, a {map} on one line,
+# a webhook's address, an address with a password in it.
+PLUGIN_YML = """\
+storage:
+  mysql: {host: localhost, username: smp, password: flow-real}
+  Database Password: spaced-real   # change me
+  pass: short-real
+  url: jdbc:mysql://smp:url-real@localhost/smp
+  bypass: true
+tokens:
+  - first-real
+  - "second-real"
+  - third:with-a-colon-real
+  backup:
+    bot: child-real
+    enabled: true
+hash-password: "#hash-real"
+api-keys: [flat-real]
+private-key: |
+  block-real
+  more-real
+discord:
+  webhook-url: 'https://discord.com/api/webhooks/1/hook-real'
+  feeds:
+  - https://discord.com/api/webhooks/2/list-real
+  enabled: false
+after: shown
+"""
+
+
+def test_a_plugins_yaml_secrets_are_masked_and_kept_on_save(box):
+    path = box.root / "plugins" / "Shop" / "config.yml"
+    path.parent.mkdir(parents=True)
+    path.write_text(PLUGIN_YML)
+    _, read = box.call("GET", "/api/file?path=plugins/Shop/config.yml")
+    assert "-real" not in read["text"] and read["masked"] == 14
+    for shown in ("storage:\n", "  bypass: true\n", "tokens:\n", "    enabled: true\n", "  enabled: false\n",
+                  "after: shown\n"):
+        assert shown in read["text"]
+    _, raw = box.call("GET", "/api/download?path=plugins/Shop/config.yml")
+    assert b"-real" not in raw
+    _, found = box.call("GET", "/api/search-files?q=-real&text=1")
+    assert "Shop" not in json.dumps(found)
+    text = read["text"].replace("after: shown", "after: changed")
+    body = {"path": "plugins/Shop/config.yml", "text": text, "mtime": read["mtime"]}
+    code, _ = box.call("PUT", "/api/file", body)
+    assert code == 200 and path.read_text() == PLUGIN_YML.replace("after: shown", "after: changed")
+
+
+def test_a_value_that_starts_with_a_hash_is_no_comment_in_a_properties_file():
+    assert staff_panel.mask_secrets("db.password=#hash-real\nport=1\n")[0] == "db.password=********\nport=1\n"
+    assert staff_panel.mask_secrets("password=|\nhost=a\n") == ("password=********\nhost=a\n", 1)
+    assert staff_panel.mask_secrets('"tokens": [\n  "a-real",\n  "b:c-real"\n],\n"x": 1\n')[0] == \
+        '"tokens": [\n  "********",\n  "********"\n],\n"x": 1\n'
+
+
+def test_hidden_list_items_are_kept_all_or_typed_again(box):
+    path = box.root / "config" / "plain.yml"
+    path.write_text("tokens:\n  - one-real\n  - two-real\nb: 1\n")
+    _, read = box.call("GET", "/api/file?path=config/plain.yml")
+
+    def save(text):
+        return box.call("PUT", "/api/file", {"path": "config/plain.yml", "text": text, "mtime": path.stat().st_mtime})
+
+    # With one line gone nobody can tell which of the two it was.
+    code, answer = save(read["text"].replace("  - ********\n", "", 1))
+    assert code == 400 and "type" in answer["error"] and "one-real" in path.read_text()
+    assert save(read["text"].replace("b: 1", "b: 2"))[0] == 200
+    assert path.read_text() == "tokens:\n  - one-real\n  - two-real\nb: 2\n"
+    assert save("tokens:\n  - ********\n  - ********\n  - three\nb: 2\n")[0] == 200
+    assert path.read_text() == "tokens:\n  - one-real\n  - two-real\n  - three\nb: 2\n"
+    assert save("b: 2\n")[0] == 200 and path.read_text() == "b: 2\n"
+
+
+def test_key_files_are_not_open_to_the_page(box):
+    # floodgate's key.pem lets anyone who has it join as any Bedrock player.
+    key = box.root / "plugins" / "floodgate" / "key.pem"
+    key.parent.mkdir(parents=True)
+    key.write_text("aes-real")
+    assert box.call("GET", "/api/file?path=plugins/floodgate/key.pem")[0] == 403
+    assert box.call("GET", "/api/download?path=plugins/floodgate/key.pem")[0] == 403
+    _, listed = box.call("GET", "/api/files?path=plugins/floodgate")
+    assert "key.pem" not in json.dumps(listed)
+
+
+def test_only_the_owner_adds_or_changes_plugins_and_an_admin_edits_their_settings(box):
+    admin = {"X-Staff-Role": "admin"}
+    (box.root / "plugins" / "Shop").mkdir(parents=True)
+    (box.root / "plugins" / "shop.jar").write_bytes(b"jar")
+    (box.root / "plugins" / "off.jar.disabled").write_bytes(b"jar")
+    (box.root / "plugins" / "Shop" / "config.yml").write_text("a: 1\n")
+    for query in ("path=plugins&name=x.jar", "path=plugins&name=off.jar.disabled", "path=plugins/Shop&name=lib.jar",
+                  "path=plugins&name=x.txt"):
+        assert box.call("POST", f"/api/upload?{query}", b"new", headers=admin)[0] == 403, query
+    for path, to in (("plugins/shop.jar", "plugins/b.jar"), ("plugins/Shop/config.yml", "plugins/config.jar"),
+                     ("plugins/off.jar.disabled", "plugins/off.jar")):
+        assert box.call("POST", "/api/rename", {"path": path, "to": to}, headers=admin)[0] == 403, path
+    for path in ("plugins/update/x.txt", "plugins/.paper-remapped/x.txt", "plugins/WorldEdit/craftscripts/a.js"):
+        assert box.call("PUT", "/api/file", {"path": path, "text": "x", "mtime": None}, headers=admin)[0] == 403, path
+    _, read = box.call("GET", "/api/file?path=plugins/Shop/config.yml", headers=admin)
+    assert box.call("PUT", "/api/file", {"path": "plugins/Shop/config.yml", "text": "a: 2\n", "mtime": read["mtime"]},
+                    headers=admin)[0] == 200
 
 
 def test_the_history_stays_within_its_size(box, monkeypatch):

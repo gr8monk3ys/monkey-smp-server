@@ -1,6 +1,7 @@
 // What the parts of the Mods tab share: one box of messages, the typed step, the question "do players need it?", and
 // a way to read the mods again.
 import { createContext, useContext } from "react";
+import type { Addons } from "../../lib/addons";
 import { when } from "../../lib/format";
 import type { Messages } from "../../lib/hooks";
 import type { StepSpec } from "./step";
@@ -21,8 +22,8 @@ export interface ModCtl {
 export const ModsContext = createContext<ModCtl>(null as unknown as ModCtl);
 export const useMods = () => useContext(ModsContext);
 
-export const PINNED_NOTE = " It is one of this release's pinned mods, so the server puts the pinned jar back when it next starts.";
-export const HELD_NOTE = " It is one of this release's pinned mods and stays off after restarts until someone presses Allow again.";
+export const pinnedNote = (words: Addons) => ` It is one of this release's pinned ${words.one}s, so the server puts the pinned jar back when it next starts.`;
+export const heldNote = (words: Addons) => ` It is one of this release's pinned ${words.one}s and stays off after restarts until someone presses Allow again.`;
 export const KEEP_OFF = { label: "Keep it off after restarts", checked: true };
 
 /** What the page says about a mod players need, from in_players_pack: false (checked, not there), true, or null

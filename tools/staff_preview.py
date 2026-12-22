@@ -20,15 +20,19 @@ import json
 import math
 import mimetypes
 import re
+import shutil
 import sys
 import tempfile
 import threading
 import uuid
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
+import staff_host
+import staff_lookup
 import staff_panel
 import staff_status
 import staff_watch
@@ -122,14 +126,26 @@ LOG = [
 FILES = {
     "server.properties": "motd=Monkey SMP\nmax-players=60\nview-distance=8\nsimulation-distance=6\ndifficulty=hard\n"
                          "pvp=true\nwhite-list=false\nspawn-protection=0\nrcon.password=made-up-for-the-preview\n",
-    "config/lifesteal.toml": "# Hearts a player starts with\nstart_hearts = 10\n# The most anyone can hold\n"
-                             "max_hearts = 20\n# Hearts lost when a player kills you\nlost_on_death = 1\n"
-                             "ban_at_zero = false\n",
-    "config/market.json": json.dumps({"listing_fee": 0.02, "listings_each": 7, "days_listed": 2}, indent=2) + "\n",
-    "config/paper-global.yml": "chunk-loading:\n  autoconfig-send-distance: true\n",
     "world/datapacks/monkey-spawn/pack.mcmeta": json.dumps(
         {"pack": {"pack_format": 101, "description": "Builds the spawn: the tree, the market and the gate"}}),
     "crash-reports/README.txt": "The game writes its crash reports here.\n",
+}
+
+# Season 1's plugins by their slug in the release's manifest: the name each one's plugin.yml gives, and what it does.
+PLUGINS = {
+    "bluemap": ("BlueMap", "The live map on the web"), "chunkspawnerlimiter": ("ChunkSpawnerLimiter", ""),
+    "chunky": ("Chunky", "Pre-generates chunks"), "coreprotect": ("CoreProtect", "Who changed which block"),
+    "deluxetags": ("DeluxeTags", "The tags players pick with /tags"),
+    "donut-auction": ("DonutAuctionHouse", "The auction house, /ah"),
+    "economyshopgui": ("EconomyShopGUI", "The server's own shop"), "essentialsx": ("Essentials", "Homes and /tpa"),
+    "essentialsx-spawn": ("EssentialsSpawn", ""), "fancynpcs": ("FancyNpcs", ""), "floodgate": ("floodgate", ""),
+    "geyser": ("Geyser-Spigot", "Lets Bedrock players join"), "griefprevention": ("GriefPrevention", "Land claims"),
+    "grimac": ("GrimAC", "Anti-cheat"), "lifestealz": ("LifeStealZ", "Hearts"), "lpc-chat": ("LPC", "Chat format"),
+    "luckperms": ("LuckPerms", "Ranks and permissions"), "placeholderapi": ("PlaceholderAPI", ""),
+    "pvpmanager": ("PvPManager", "Combat tag and new players' protection"), "tebex": ("Tebex", "The store"),
+    "ultracosmetics": ("UltraCosmetics", ""), "vaultunlocked": ("Vault", ""), "viabackwards": ("ViaBackwards", ""),
+    "viaversion": ("ViaVersion", "Newer game versions can join"), "worldedit": ("WorldEdit", ""),
+    "worldguard": ("WorldGuard", "Protects spawn and the market"),
 }
 
 
@@ -218,8 +234,25 @@ def make_up(folder: Path, now: dt.datetime) -> tuple[Path, Path]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content if isinstance(content, str) else json.dumps(content), encoding="utf-8", newline="\n")
 
+    package = REPO.root / "package" / "monkey"
+    shutil.copytree(package / "defaults", root, dirs_exist_ok=True)     # the settings the release ships
     for rel, text in FILES.items():
         write(root / rel, text)
+    # Season 1 is a Paper server: the release's plugins as empty jars that only say who they are, one the owner added
+    # and one turned off. Tebex's own settings hold a made-up key, to see it hidden.
+    release = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
+    jars = {p["file"]: (*PLUGINS.get(p["slug"], (p["slug"], "")), p["version"]) for p in release["plugins"]}
+    jars |= {"TreeFeller-1.4.jar": ("TreeFeller", "Fells a tree in one go", "1.4"),
+             "OldMotd-0.9.jar.disabled": ("OldMotd", "", "0.9")}
+    (root / "plugins").mkdir(exist_ok=True)
+    for name, (plugin, about, version) in jars.items():
+        with zipfile.ZipFile(root / "plugins" / name, "w") as z:
+            z.writestr("plugin.yml", f"name: {plugin}\nversion: '{version}'\ndescription: {json.dumps(about)}\n")
+    write(root / "plugins" / "Tebex" / "config.yml",
+          "# The store's plugin\nbuy-command:\n  name: buy\n  enabled: true\nserver:\n"
+          "  secret-key: made-up-for-the-preview\n")
+    write(root / ".monkey-state.json", {"version": release["version"], "server_type": "paper",
+                                        "plugins": [p["file"] for p in release["plugins"]], "mods": []})
     write(root / "usercache.json", [{"uuid": _id(n), "name": n} for n in PLAYERS])
     write(root / "whitelist.json", [])
     write(root / "ops.json", [{"uuid": _id("Mangojack"), "name": "Mangojack", "level": 4}])
@@ -239,7 +272,7 @@ def make_up(folder: Path, now: dt.datetime) -> tuple[Path, Path]:
     week = report(now)
     write(staff / "reports" / f"{week['week']}.json", week)
     done = [(2, "mango", "command", "weather clear"), (9, "papaya", "command", "kick Peelgood Mind the rules"),
-            (26, "mango", "save", "server/config/market.json"), (50, "papaya", "note", "Moss_Boss"),
+            (26, "mango", "save", "server/plugins/PvPManager/config.yml"), (50, "papaya", "note", "Moss_Boss"),
             (74, "mango", "restart", "")]
     write(staff / "actions.log", "".join(
         f"{staff_panel.stamp(now - dt.timedelta(hours=h))} {who} {what} {on}".rstrip() + "\n"
@@ -256,6 +289,10 @@ def make_panel(folder: Path) -> staff_panel.Panel:
                               backup_settings=nothing, backup_failing=nothing, standings=folder / "standings")
     for name, role in ((USER, "owner"), ("papaya", "admin"), ("guava", "moderator")):
         panel.auth.add_user("preview", name, role)
+    # Modrinth is not asked: it knows of no newer file, and a search finds nothing.
+    updates = staff_lookup.updates(panel)
+    updates.post, updates.get = lambda url, body: {}, lambda url: []
+    staff_host.host(panel).fetch = lambda url, most: b'{"hits": []}'
     return panel
 
 

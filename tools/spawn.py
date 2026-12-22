@@ -6,8 +6,8 @@ It writes (edit this file, not them):
   package/monkey/datapacks/monkey-spawn/         the build as structure files, and the functions that place it
 
 Staff place it once, on a new world, before anyone joins: stand where the middle should go and run
-`/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn"). `monkey:spawn/clear_mobs` and the rest
-are helpers of that. Nothing here runs by itself.
+`/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn"). The other three functions are its steps.
+Nothing here runs by itself.
 
 The whole build is one grid of block names (`Grid`), made by `design()` from a fixed random seed, so a run always
 gives the same bytes. marketing/film and marketing/art draw from the same grid: what the site shows is this build.
@@ -27,7 +27,7 @@ from repo import Repo
 DATAPACK = "monkey-spawn"
 FN = f"data/{NS}/function/spawn"
 STRUCTURES = f"data/{NS}/structure/spawn"
-SEED = 71            # the calendar in docs/relaunch/season-1.md starts from nothing; so does this
+SEED = 71            # any number: change it for a different scatter of trees and leaves
 SIZE = 129           # x and z
 HEIGHT = 96
 C = SIZE // 2
@@ -650,7 +650,7 @@ def functions() -> dict[str, str]:
     """`build` keeps the chunks loaded, clears the air above the plateau a slab at a time, places the pieces, and
     puts everyone's first steps on the plaza."""
     clear, place = [], []
-    for y in range(GROUND + 1, HEIGHT, 1):
+    for y in range(GROUND + 1, HEIGHT):
         reach = RADIUS + 2
         clear.append(f"fill ~{-reach} ~{y - GROUND} ~{-reach} ~{reach} ~{y - GROUND} ~{reach} air strict")
     for (i, j, k) in pieces():

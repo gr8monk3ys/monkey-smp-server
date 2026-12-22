@@ -251,7 +251,7 @@ SHOTS = {
     "hero": dict(eye=(C, G + 11, C + 50), target=(C, G + 11, C - 40), lens=27, shift=(0, 0.15)),
     "phone": dict(eye=(C, G + 12, C + 56), target=(C, G + 12, C - 40), lens=40, shift=(0, 0.14)),
     "gate": dict(eye=(C + 9, G + 4, C - 12), target=(C - 2, G + 14, C - 40), lens=24),
-    "market": dict(eye=(C + 3, G + 5, C + 15), target=(C + 25, G + 6, C + 2), lens=24),
+    "market": dict(eye=(C - 1, G + 4, C + 21), target=(C + 25, G + 10, C + 1), lens=22),
     "tree": dict(eye=(C + 2, G + 4, C + 14), target=(C - 25, G + 24, C - 3), lens=22),
     "plaza": dict(eye=(C + 4, G + 6, C + 44), target=(C - 2, G + 14, C - 20), lens=26),
     "top": dict(eye=(C, G + 170, C + 1), target=(C, G, C), lens=40),

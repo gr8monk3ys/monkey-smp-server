@@ -18,3 +18,4 @@ chatHeightUnfocused:0.44
 menuBackgroundBlurriness:3
 resourcePacks:["vanilla","file/stand-ins"]
 incompatibleResourcePacks:["file/stand-ins"]
+chatWidth:0.36

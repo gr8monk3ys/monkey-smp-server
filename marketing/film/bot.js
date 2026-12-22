@@ -1,5 +1,5 @@
 // A stand-in opponent: joins the film server as an older client (ViaVersion lets it in) and does what direct.py types.
-//   node bot.js <name>    then one command a line: chat <text> | look <yaw> <pitch> | walk <0|1> | jump | swing | rate <n> | quit
+//   node bot.js <name>    then one command a line: chat <text> | look <yaw> <pitch> | go <forward|left|right> <0|1> | jump | swing | rate <n> | quit
 // `rate 0.1` slows the player down with the server's own clock (tick rate 2), so a fall or a knock looks right on film.
 const { performance } = require('perf_hooks');
 const real = performance.now.bind(performance);
@@ -16,7 +16,7 @@ require('readline').createInterface({ input: process.stdin }).on('line', (line) 
   const [op, ...rest] = line.split(' ');
   if (op === 'chat') bot.chat(rest.join(' '));
   if (op === 'look') bot.look(-(Number(rest[0]) - 180) * Math.PI / 180, -Number(rest[1]) * Math.PI / 180, true);
-  if (op === 'walk') bot.setControlState('forward', rest[0] === '1');
+  if (op === 'go') bot.setControlState(rest[0], rest[1] === '1');
   if (op === 'jump') { bot.setControlState('jump', true); setTimeout(() => bot.setControlState('jump', false), 300); }
   if (op === 'swing') bot.swingArm('right');
   if (op === 'window') { if (bot.currentWindow) { console.log('window', JSON.stringify(bot.currentWindow.title), bot.currentWindow.slots.map((i, n) => i && n + ':' + i.name).filter(Boolean).join(' ')); confirm(bot.currentWindow); } }

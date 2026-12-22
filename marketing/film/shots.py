@@ -155,7 +155,8 @@ take("3-dig", 4, look=[[0, 180, 6], [0.8, 180, 6], [1.1, 180, 30], [1.8, 180, 30
            74: [{"op": "key", "name": "keyAttack", "down": False}]})
 print(client.order("state"), mc(f"clear {NAME} diamond 0"))
 
-# 4. Selling, and the shop.
+# 4. Selling, and the shop, as an ordinary player: staff see extra lines in the menus.
+rcon(f"deop {NAME}")
 mc(f"give {NAME} diamond 11")
 mc(f"tp {NAME} {P[0] + 9} {P[1] + 1} {P[2] + 17} -124 -4")
 settle(20)
@@ -163,7 +164,7 @@ time.sleep(10)
 client.order("cmd", text="shop")
 time.sleep(2)
 client.still("still-shop.png")
-take("4-shop", 5, mouse=[[0, 16], [0.4, 16], [0.9, 28], [1.8, 28], [2.4, 1], [3.2, 1], [3.6, 0], [5, 0]],
+take("4-shop", 5, mouse=[[0, 16], [0.4, 16], [0.9, 28], [1.8, 28], [2.4, 18], [5, 18]],
      cues={34: [{"op": "click", "slot": 28}]})
 client.still("still-ores.png")
 client.order("close")
@@ -256,11 +257,14 @@ settle(30)
 time.sleep(11)
 client.still("still-fight.png")
 bots["Rook"]("rate 0.1")
-hits = [14, 28, 42, 56, 70, 84, 98, 112]
+hits = [24, 38, 52, 66, 80, 94, 108]                  # the fifth one usually ends it
 cues = {t: [{"op": "attack", "name": "Rook"}] for t in hits}
-cues[8] = [lambda: bots["Rook"]("swing")]
-cues[24] = [lambda: bots["Rook"]("walk 1"), f"{MC}damage {NAME} 5 player_attack by Rook"]
+cues[12] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 5 player_attack by Rook"]
 cues[56] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 4 player_attack by Rook"]
+for start, way, ticks in ((2, "left", 6), (16, "right", 6), (28, "forward", 4), (42, "right", 5), (54, "left", 8),
+                          (68, "forward", 4)):          # side to side, and back in after each knock
+    cues.setdefault(start, []).append(lambda way=way: bots["Rook"](f"go {way} 1"))
+    cues.setdefault(start + ticks, []).append(lambda way=way: bots["Rook"](f"go {way} 0"))
 take("8-fight", 9, look=[[0, 180, 4], [9, 180, 6]], cues=cues)
 bots["Rook"]("rate 1")
 print(client.order("state"), bots["Rook"].said()[-300:])
@@ -273,10 +277,11 @@ client.order("hud", on=False)
 mc(f"gamemode spectator {NAME}")
 mc(f"tp {NAME} {X} {Y + 60} {Z + 60}")
 mc("worldborder warning distance 0")
-mc("worldborder set 210")
+mc("worldborder set 176")                 # the camera starts just outside it
 client.order("view", path=[[0, *at(-70, 74, 92, 217, 34)]])
 settle(40)
-mc("worldborder set 70 90")
+time.sleep(15)
+mc("worldborder set 60 120")
 take("9-border", 5, path=[[0, *at(-70, 74, 92, 217, 34)], [5, *at(-52, 66, 84, 212, 36)]])
 mc("worldborder set 6000")
 

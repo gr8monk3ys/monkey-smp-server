@@ -24,9 +24,10 @@ sed -i -e 's/^online-mode=.*/online-mode=false/' -e 's/^enable-code-of-conduct=.
 mkdir -p "$here/mod/run"
 cp "$here/options.txt" "$here/mod/run/options.txt"
 
-(cd "$root" && MONKEY_MEMORY_GB=5 sh start.sh < <(sleep infinity) > "$out/server.log" 2>&1) &
+java=$(find "$root" -type f -name java -perm -u+x | head -1)
+(cd "$server" && "$java" -Xms4G -Xmx5G -XX:+UseG1GC -jar paper-*.jar --nogui < <(sleep infinity) > "$out/server.log" 2>&1) &
 for _ in $(seq 150); do grep -q 'Done (' "$server/logs/latest.log" 2>/dev/null && break; sleep 2; done
-grep 'Done (' "$server/logs/latest.log"
+grep 'Done (' "$server/logs/latest.log" || { tail -60 "$out/server.log"; exit 1; }
 
 (cd "$here/mod" && xvfb-run -a -s "-screen 0 1920x1080x24" gradle --no-daemon runClient \
   --args="--username ${FILM_NAME:-Kiko} --width 1920 --height 1080 --quickPlayMultiplayer 127.0.0.1:25565" > "$out/client.log" 2>&1) &

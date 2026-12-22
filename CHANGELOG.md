@@ -22,10 +22,12 @@
 
 ### Security
 
-- **The staff page hides more secrets**, in Files, downloads, search and settings forms: database passwords in one-line
-  maps, names with spaces, lists and text blocks under a secret name, webhook addresses, addresses with a password in
-  them, and names that say API key, webhook or credential. Key files (`.pem`, `.key`), like floodgate's, are not open
-  to it at all. Jars turned off (`.jar.disabled`) and what lies beside the jars in `plugins/` are the owner's to change.
+- **The staff page hides more secrets**, in Files, downloads, search and settings forms (`tools/staff_secrets.py`):
+  in nested settings, lists, one-line maps, text over several lines, names like `dbPass` or `server-key`, webhook
+  addresses and addresses with a password in them. A save can no longer bring a hidden value out by renaming what hides
+  it, or put one password where another was. Key files (`.pem`, `.key`), like floodgate's, are not open to it at all.
+- **Only the owner writes scripts and `spigot.yml` there**, as well as jars turned off (`.jar.disabled`) and what lies
+  beside the jars in `plugins/`: Spigot's `/restart` runs a script `spigot.yml` names. The console refuses `restart`.
 
 ## [3.6.1] - 2026-12-13
 

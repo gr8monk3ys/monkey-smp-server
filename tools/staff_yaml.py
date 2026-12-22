@@ -113,7 +113,10 @@ class _Reader:
         said: list[str] = []
         while n < len(self.lines) and self.lines[n].kind != "content":
             line = self.lines[n]
-            said = [] if line.kind == "blank" else [*said, self.t[line.at + 1:line.end]]
+            if line.kind == "blank":
+                said = []
+            else:
+                said.append(self.t[line.at + 1:line.end])
             n += 1
         if n < len(self.lines) and self.t[self.lines[n].at] == "\t":
             raise Bad("a tab where YAML wants spaces")
@@ -158,11 +161,11 @@ class _Reader:
             if lines or t[i:i + 1] != ":" or i >= end:
                 return None
         else:
-            m = re.compile(r"[^\n]*?(?=\s*:(?:[ \t]|$))").match(t[at:end])
-            if not m or re.search(r"\s#", m[0]) or t[at] in "[{":
+            m = re.search(r":(?=[ \t]|$)", t[at:end])
+            name = t[at:at + m.start()].rstrip() if m else ""
+            if not m or re.search(r"\s#", name) or t[at] in "[{":
                 return None
-            name = m[0]
-            i = t.index(":", at + m.end())
+            i = at + m.start()
             if not name or name.startswith(_NOT_PLAIN) or name == "<<":
                 raise Bad("a key this page doesn't follow")
         return (name, i + 1) if i + 1 >= end or t[i + 1] in " \t" else None
@@ -268,7 +271,7 @@ class _Reader:
     def plain(self, at: int, end: int, first: bool = True) -> tuple[int, str]:
         """(where the plain text at `at` ends, the comment after it)."""
         body = self.t[at:end]
-        m = re.search(r"[ \t]+#", body)
+        m = re.search(r"(?<=[ \t])#", body)
         word = (body[:m.start()] if m else body).rstrip()
         if first and (word.startswith(_NOT_PLAIN) or re.match(r"[-?:](?:\s|$)", word)):
             raise Bad("a value this page doesn't follow")
@@ -377,7 +380,7 @@ class _Reader:
                 raise Bad("list items need commas between them")
             if c in "\"'" and word is None:
                 value, end, lines = quoted(t, i)
-                simple = simple and not lines and depth == 1
+                simple = simple and not lines and depth == 1 and t[end:end + 1] != ":"      # ['a':b] holds a map
                 items.append(value)
                 raws.append(t[i:end])
                 kinds.add("text")

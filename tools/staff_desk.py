@@ -572,7 +572,7 @@ def search_files(panel, query: dict) -> dict:
                 continue
             # Matched against the text as the editor shows it, secrets masked: matching the real text would let a
             # search for "rcon.password=a", "=ab"... spell out a password from whether it finds anything.
-            for number, line in enumerate(sp.mask_secrets(text)[0].splitlines(), 1):
+            for number, line in enumerate(sp.mask_secrets(text, name)[0].splitlines(), 1):
                 if wanted in line.lower():
                     found.append({"path": "/".join(parts), "line": number, "text": line.strip()[:200]})
                     if len(found) >= SEARCH_SHOWN:

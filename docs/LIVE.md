@@ -896,7 +896,8 @@ sudo -u monkey git -C /srv/monkey/repo checkout FETCH_HEAD -- deploy/staff deplo
     deploy/Caddyfile.staff-login deploy/monkey-staff-helper.path deploy/monkey-staff-helper.service \
     deploy/monkey-staff-helper.sh deploy/monkey-sftp.sh tools/staff_status.py tools/staff_panel.py tools/staff_auth.py \
     tools/helper_queue.py tools/staff_apex.py tools/staff_host.py tools/staff_more.py tools/staff_modcfg.py \
-    tools/staff_yaml.py tools/staff_events.py tools/staff_desk.py tools/staff_spark.py tools/staff_watch.py tools/staff_lookup.py \
+    tools/staff_yaml.py tools/staff_secrets.py tools/staff_events.py tools/staff_desk.py tools/staff_spark.py \
+    tools/staff_watch.py tools/staff_lookup.py \
     tools/staff_report.py tools/packs.py tools/rcon.py tools/ledger.py tools/saved_world.py tools/nbt.py \
     tools/season_calendar.py tools/status.py tools/staff_trends.py
 ```
@@ -979,15 +980,17 @@ What Diego can do: anything the server console can, but the two below; edit `con
 `server.properties`, the `.json` lists and the other config files in `server/`; upload a mod; restart, stop and start
 the server. What he cannot do, whatever the page sends:
 
-- see or run `seed` (the seed is secret), or `stop` in the console (the container would start again at once: use
-  Stop). `execute ... run seed` and `minecraft:stop` are refused too.
+- see or run `seed` (the seed is secret), or `stop` or `restart` in the console (use the Server tab: a stop starts
+  again at once, and Spigot's restart runs a script). `execute ... run seed` and `minecraft:stop` are refused too.
 - open the worlds (`world*`: listed by name only), `libraries/`, `versions/`, `bluemap/` or any `*.db` file; change
   `logs/` or `crash-reports/` (read-only); reach anything outside `server/` (no `..`, no absolute path, no link that
   leads out: every path is checked again once links are followed).
 - see a password or the seed: in any file, the value of a key with password, secret, token, API key, webhook or
   seed in its name (`rcon.password` and `level-seed` in `server.properties`, a bot's token in `config/`, a plugin's
   database password) shows as `********`, a download too. So do a webhook's address, an address with a password in it,
-  and what a `.yml` has under such a key. Key files (`.pem`, `.key`) aren't open to the page at all. Saving a line that still says `********` keeps the value on disk; typing a new value replaces it. In `logs/` and
+  and what stands under such a key (`tools/staff_secrets.py`). Key files (`.pem`, `.key`) aren't open to the page at all.
+  Saving a line that still says `********` keeps the value on disk; typing a new value replaces it. A save that would
+  bring one out (its key renamed, or moved out of its section) is refused. In `logs/` and
   `crash-reports/` every line is masked as the console's are (a crash report can hold the seed and addresses), and one
   over 2 MB can't be downloaded here.
 - delete a folder, or save over someone else's change: a save made after someone else saved the same file is refused
@@ -1139,7 +1142,9 @@ Roles, typed confirmations, the history and `actions.log` are the same. What dif
   folders that hold data (players' files, ranks, caches: `DATA_DIRS` in `tools/staff_modcfg.py`) and at most 80 files
   of one plugin. BlueMap's `.conf` files open in Files.
 - In Files, an admin edits what is inside a plugin's own folder. Everything else in `plugins/`, and scripts
-  (`craftscripts/`, `.js`, `.sk`), is the owner's, as `mods/` is.
+  (`craftscripts/`, `.js`, `.sk`, and `.sh` and the like anywhere), is the owner's, as `mods/` is. So is `spigot.yml`,
+  which names the script a restart runs: an admin changes its other settings on the Plugin settings tab.
+- The lag finder works as it is: Paper comes with spark.
 
 | What | Who | What it does |
 |---|---|---|

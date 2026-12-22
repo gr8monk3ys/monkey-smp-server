@@ -249,3 +249,8 @@ def test_random_files_read_as_pyyaml_reads_them_or_not_at_all():
             after = flat(yaml.safe_load(new), {k[:-3] for k in r if k.endswith("[0]")})
             assert after == {**got, key: fresh}, (key, fresh, text, new)
     assert taken > 4000
+
+
+def test_a_quoted_key_in_a_one_line_list_is_a_map_not_two_items():
+    rows = {r["path"][0]: r for r in staff_yaml.parse("a: ['a':b]\nb: ['a', c]\n")}
+    assert rows["a"]["type"] == "fixed" and rows["b"]["value"] == ["a", "c"]

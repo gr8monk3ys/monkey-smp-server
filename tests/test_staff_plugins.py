@@ -278,3 +278,76 @@ def test_season_1s_own_settings_all_open_and_the_named_ones_are_there(paper):
 def test_every_plugin_of_the_release_is_checked_for_updates_as_a_plugin():
     assert MANIFEST["server"]["type"] == "paper" and not MANIFEST["mods"]
     assert staff_apex.PAPER.folder == "plugins" and staff_apex.FABRIC.folder == "mods"
+
+
+# ---------------------------------------------------------------- what a review found (Dec 2026)
+
+
+def _put(sp, rel, text):
+    path = sp.root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+def _save(sp, rel, text):
+    return sp.call("PUT", "/api/file", {"path": rel, "text": text, "mtime": (sp.root / rel).stat().st_mtime},
+                   headers=as_role("admin"))
+
+
+def test_an_admin_cannot_bring_a_secret_out_by_renaming_its_section(paper):
+    text = "tokens:\n  discord: tok-real\nx: 1\n"
+    path = _put(paper, "plugins/Shop/config.yml", text)
+    _, read = paper.call("GET", "/api/file?path=plugins/Shop/config.yml", headers=as_role("admin"))
+    code, answer = _save(paper, "plugins/Shop/config.yml", read["text"].replace("tokens:", "zzz:"))
+    assert code == 400 and "tok-real" not in json.dumps(answer) and path.read_text() == text
+
+
+def test_one_password_changed_leaves_the_others_alone(paper):
+    path = _put(paper, "plugins/Shop/config.yml", "mysql:\n  password: old-a\nredis:\n  password: keep-b\n")
+    assert _save(paper, "plugins/Shop/config.yml", "mysql:\n  password: new-a\nredis:\n  password: ********\n"
+                 )[0] == 200
+    assert path.read_text() == "mysql:\n  password: new-a\nredis:\n  password: keep-b\n"
+
+
+def test_a_form_saves_a_webhook_and_touches_nothing_else(paper):
+    text = "alerts:\n  url: ''\nprivate-key: |\n  AAA  \n  BBB\na: 1\n"
+    path = _put(paper, "plugins/Shop/config.yml", text)
+    hook = "https://discord.com/api/webhooks/1/hook-real"
+    code, _ = paper.call("PUT", "/api/mod-config", {"path": "plugins/Shop/config.yml", "mtime": path.stat().st_mtime,
+                                                    "values": {"alerts.url": hook, "a": 2}}, headers=as_role("admin"))
+    assert code == 200 and path.read_text() == text.replace("''", f"'{hook}'").replace("a: 1", "a: 2")
+    _, data = paper.call("GET", "/api/mod-config?path=plugins/Shop/config.yml")
+    assert "hook-real" not in json.dumps(data)
+
+
+def test_an_admin_cannot_name_or_write_a_script_the_server_runs(paper):
+    """Spigot's /restart runs settings.restart-script."""
+    path = _put(paper, "spigot.yml", "settings:\n  restart-script: ./start.sh\n  timeout-time: 60\n")
+    admin = as_role("admin")
+    _, data = paper.call("GET", "/api/mod-config?path=spigot.yml", headers=admin)
+    row = {r["key"]: r for r in data["fields"]}["settings.restart-script"]
+    assert row["type"] == "fixed" and "owner" in row["locked"]
+    body = {"path": "spigot.yml", "mtime": path.stat().st_mtime}
+    for values, want in (({"settings.restart-script": "x.sh"}, 403), ({"settings.timeout-time": 90}, 200)):
+        assert paper.call("PUT", "/api/mod-config", {**body, "values": values}, headers=admin)[0] == want
+    assert _save(paper, "spigot.yml", "settings:\n  restart-script: x.sh\n")[0] == 403
+    for rel in ("start.sh", "config/x.SH", "plugins/Shop/go.sh", "plugins/Shop/go.ps1"):
+        body = {"path": rel, "text": "id\n", "mtime": None}
+        assert paper.call("PUT", "/api/file", body, headers=admin)[0] == 403, rel
+    for command in ("restart", "/spigot:restart", "minecraft:restart", "execute as @a run restart"):
+        assert paper.call("POST", "/api/command", {"command": command}, headers=admin)[0] == 403, command
+
+
+def test_many_plugin_files_do_not_push_papers_own_out_of_the_list(paper):
+    for n in range(9):
+        for i in range(90):
+            _put(paper, f"plugins/P{n}/f{i}.yml", "a: 1\n")
+    _put(paper, "config/paper-global.yml", "a: 1\n")
+    data = paper.call("GET", "/api/mod-configs")[1]
+    paths = [f["path"] for g in data["mods"] for f in g["files"]]
+    assert data["cut"] and "config/paper-global.yml" in paths and "bukkit.yml" in paths
+
+
+def test_paper_comes_with_spark(paper):
+    assert paper.call("GET", "/api/spark")[1]["installed"] is True

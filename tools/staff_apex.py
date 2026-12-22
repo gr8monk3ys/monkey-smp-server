@@ -59,6 +59,7 @@ from typing import NamedTuple
 
 import helper_queue as hq
 import staff_host
+import staff_secrets
 import staff_yaml
 
 sp = None   # tools/staff_panel.py, the module that serves these (register)
@@ -235,7 +236,7 @@ def why_locked(key: str) -> str | None:
     for prefix, why in LOCKED_PREFIXES.items():
         if key.startswith(prefix):
             return why
-    if sp is not None and sp._SECRET_KEY.search(key):
+    if staff_secrets.leaf(key):
         return "A secret: shown as ********, never changed here."
     return None
 
@@ -619,7 +620,7 @@ class Extras:
             if key in PROPERTIES:
                 continue
             locked = why_locked(key)
-            secret = sp._SECRET_KEY.search(key) and raw.strip()
+            secret = staff_secrets.leaf(key) and raw.strip()
             unknown.append({"key": key, "value": sp.MASK if secret else unescape(raw),
                             "locked": locked or "Not a setting this form knows: change it in Files."})
         return {"path": "server.properties", "mtime": st.st_mtime, "groups": list(GROUPS), "fields": fields,
@@ -657,10 +658,9 @@ class Extras:
             changed.append(key)
         if not changed:
             return {"changed": [], "mtime": st.st_mtime}
-        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history, puts
-        # each ******** back as the value on disk and logs "save server.properties".
-        shown, _ = sp.mask_secrets("".join(lines))
-        done = self.p.save(user, {"path": "server.properties", "text": shown, "mtime": mtime})
+        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history and
+        # logs "save server.properties".
+        done = self.p.save(user, {"path": "server.properties", "text": "".join(lines), "mtime": mtime}, real=True)
         self.p.record(user, "settings", ", ".join(changed))
         return {"changed": changed, "mtime": done["mtime"]}
 

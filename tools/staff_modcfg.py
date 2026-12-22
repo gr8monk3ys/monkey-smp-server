@@ -19,8 +19,7 @@ that changed, so every comment, blank line, key order and the rest of each line 
 spans lines (a TOML multi-line string, an inline table, a list with comments in it, a date) is shown, never changed:
 use Files. The new text then goes through staff_panel's own file save: the check that nobody saved since the file was
 read, the copy in the history, the write and the "save" line in actions.log; this adds one "mod-setting" line naming
-the keys. A value that Files hides (staff_panel.Secrets: a key that says password, secret, token, webhook or seed, an
-address with a password in it) is masked and locked here too.
+the keys. A value that Files hides (tools/staff_secrets.py) is masked and locked here too.
 
 The comment above a key (and one after its value) is its help text. Forge-style "Range: A ~ B" and "Allowed Values:
 A, B" in it become the field's limits and choices, and the save checks them too.
@@ -39,6 +38,7 @@ import re
 import stat
 from pathlib import Path, PurePosixPath
 
+import staff_secrets
 import staff_yaml
 from staff_yaml import Bad  # a part of the file a reader doesn't follow
 
@@ -774,10 +774,6 @@ def edit(fmt: str, text: str, values: dict) -> tuple[str, list[str]]:
 # ---------------------------------------------------------------- the panel's side
 
 
-def _line_starts(text: str) -> list[int]:
-    return [0] + [m.end() for m in re.finditer("\n", text)]
-
-
 def sp_apex():
     import staff_apex
     return staff_apex
@@ -797,18 +793,21 @@ def mod_name(rel: str) -> str:
     return stem.lower() or parts[-1].lower()
 
 
-def _secret(row: dict, text: str, starts: list[int]) -> bool:
-    """Whether a value is a secret: its key says so, or Files would hide something on the lines its text touches.
-    Files' own mask_secrets judges those lines, with its own line splitting (\\r and the other breaks too), so the
-    form never shows what Files masks."""
-    if row["type"] != "bool" and sp._SECRET_KEY.search(row["key"]):       # a switch (webhook.enabled) hides nothing
-        return True
-    if row["type"] == "bool" and sp._SECRET_KEY.search(staff_yaml.last(row["key"])):
-        return True
-    first = starts[bisect.bisect_right(starts, row["start"]) - 1]
-    after = bisect.bisect_right(starts, max(row["start"], row["end"] - 1))
-    last = starts[after] if after < len(starts) else len(text)
-    return sp.mask_secrets(text[first:last])[1] > 0
+def _secrets(text: str, name: str, rows: list[dict]) -> set[str]:
+    """The keys of the values that are secrets: what Files hides, and one with a secret's name and nothing in it yet."""
+    spans = sorted(staff_secrets.find(text, name).values())
+    starts, found = [a for a, _ in spans], set()
+    for row in rows:
+        n = bisect.bisect_left(starts, max(row["end"], row["start"] + 1)) - 1    # the last to start before its end
+        if n >= 0 and spans[n][1] > row["start"] \
+                or row["value"] == "" and staff_secrets.leaf(staff_yaml.last(row["key"])):
+            found.add(row["key"])
+    return found
+
+
+# Settings that decide what runs as the server.
+OWNERS = {("spigot.yml", "settings.restart-script")}
+OWNERS_WHY = "It names a script the server runs: the owner changes it in Files."
 
 
 SAFE_INT = 2 ** 53     # past this a browser rounds a number (an ID such as a Discord channel's)
@@ -856,16 +855,14 @@ class ModConfigs:
                 if d.is_file() and (d.name.endswith(".properties") and d.name != "server.properties"
                                     or self.paper and d.name in PAPER_FILES):
                     yield d.name
-        if self.paper:
-            yield from self._in_plugins(root)
-        base = root / CONFIG_DIR
-        if not base.is_dir():
-            return
+        base = root / CONFIG_DIR            # before the plugins, which can be more than the list holds
         for folder, dirs, names in os.walk(base):
             depth = len(Path(folder).relative_to(base).parts)
             dirs[:] = sorted(d for d in dirs if depth + 1 < DEPTH)
             for name in sorted(names):
                 yield Path(os.path.relpath(os.path.join(folder, name), root)).as_posix()
+        if self.paper:
+            yield from self._in_plugins(root)
 
     def _in_plugins(self, root: Path):
         """Each plugin's settings files, at most PLUGIN_FILES_MAX of one (the rest are in Files)."""
@@ -951,20 +948,19 @@ class ModConfigs:
         path, parts, fmt = self._file(rel)
         text, st = self.p.read_text(path)
         name = "/".join(parts)
-        starts = _line_starts(text)
         try:
             rows, skipped = parse(fmt, text)
         except Bad as e:
             return {"path": name, "format": fmt, "mtime": st.st_mtime, "fields": [], "skipped": 0,
                     "error": f"This file can't be read as a form ({e}): edit it in Files.",
                     "writable": self.p.file_rule(parts) == "writable"}
-        out = []
+        out, secrets = [], _secrets(text, name, rows)
         for row in rows:
             shown = {k: v for k, v in row.items() if k not in ("start", "end", "layout")}
             shown["about"] = sp.mask_secrets(row["about"])[0]
-            if _secret(row, text, starts):
+            if row["key"] in secrets:
                 shown.update(value=sp.MASK, type="fixed", locked="A secret: change it in Files.")
-            elif why := _unsafe(row):
+            elif why := OWNERS_WHY if (name, row["key"]) in OWNERS else _unsafe(row):
                 shown.update(value=json.dumps(row["value"]) if row["type"] == "list" else str(row["value"]),
                              type="fixed", locked=why)
             out.append(shown)
@@ -985,15 +981,17 @@ class ModConfigs:
         text, st = self.p.read_text(path)
         if st.st_mtime != mtime:
             raise sp.Refused(409, "Someone else saved this file since you opened it: reload it.")
-        starts = _line_starts(text)
         try:
             rows = {row["key"]: row for row in parse(fmt, text)[0]}
         except Bad as e:
             raise sp.Refused(400, f"This file can't be read as a form ({e}): edit it in Files.") from None
+        secrets = _secrets(text, name, list(rows.values()))
         for key in values:
             row = rows.get(key) if isinstance(key, str) else None
-            if row and _secret(row, text, starts):
+            if row and key in secrets:
                 raise sp.Refused(403, f"{key} is a secret: change it in Files.")
+            if (name, key) in OWNERS:
+                raise sp.Refused(403, f"{key}: {OWNERS_WHY}")
             if row and (why := _unsafe(row)):
                 raise sp.Refused(403, f"{key}: {why}")
         new, changed = edit(fmt, text, values)
@@ -1005,10 +1003,9 @@ class ModConfigs:
             self._only_those(rows, new, changed)
         if new.count("\n") != text.count("\n") and not any(rows[k]["type"] == "list" for k in changed):
             raise sp.Refused(500, "That change would have moved other lines: nothing was saved.")
-        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history, puts
-        # each ******** back as the value on disk and logs "save PATH".
-        shown, _ = sp.mask_secrets(new)
-        done = self.p.save(user, {"path": name, "text": shown, "mtime": mtime})
+        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history and
+        # logs "save PATH".
+        done = self.p.save(user, {"path": name, "text": new, "mtime": mtime}, real=True)
         keys = ", ".join(changed[:10]) + (f" and {len(changed) - 10} more" if len(changed) > 10 else "")
         self.p.record(user, "mod-setting", f"{name}: {keys}")
         return {"changed": changed, "mtime": done["mtime"]}

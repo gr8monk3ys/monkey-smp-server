@@ -34,6 +34,16 @@ def test_the_way_out_runs_from_the_plaza_through_the_monkeys_mouth(grid):
         level = min(steps, key=lambda y: abs(y - level))
 
 
+def test_both_roads_have_stairs_down_from_the_plateaus_edge(grid):
+    text = spawn.functions()["place.mcfunction"]
+    for way, rise in ((-1, "south"), (1, "north")):
+        first = way * (spawn.RADIUS + 1)
+        assert grid.get(spawn.C, spawn.GROUND, spawn.C + first - way)          # the road reaches the first step
+        assert not grid.get(spawn.C, spawn.GROUND, spawn.C + first)
+        steps = re.findall(rf"~(-?\d+) ~(-?\d+) ~\d ~\1 ~\2 \w+_stairs\[facing={rise}\]", text)
+        assert [(int(y), int(z)) for y, z in steps] == [(-i, first + way * i) for i in range(spawn.STEPS)]
+
+
 def test_every_piece_is_placed_once_and_fits_the_games_limit():
     pieces = spawn.pieces()
     placed = re.findall(r"place template monkey:spawn/p(\d)(\d)(\d)", spawn.functions()["place.mcfunction"])

@@ -291,7 +291,7 @@ def head(title: str, description: str, url: str) -> str:
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1f6142">
   <link rel="icon" href="{ROOT}favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="{ROOT}fonts/pixelify-sans-monkey-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{ROOT}fonts/bungee-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{ROOT}fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{ROOT}wrapped/site.css">
   <link rel="stylesheet" href="wrapped.css">
@@ -323,7 +323,7 @@ def foot(links: dict[str, str], made: dt.date) -> str:
         return f' &middot; <a href="{esc(url)}"{titled}>{label}</a>'
     return f"""  </main>
 
-  <footer class="crown">
+  <footer>
     <p><a href="{ROOT}">Monkey SMP</a>{link("DISCORD_INVITE", "Discord")}{link("MAP_URL", "Live map")}</p>
     <p class="small">Made from the server's saved world on {made.day} {season_calendar.MONTHS[made.month - 1]} \
 {made.year}. Ask staff in the Discord to take your page down.</p>

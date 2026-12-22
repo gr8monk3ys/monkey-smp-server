@@ -1,40 +1,34 @@
 import type { ReactNode } from "react";
-import { LaunchTime } from "@/components/links";
 
-// The front page's rules, one stone tablet each (#rules). Season 1 placeholders: the short form of the rules the
-// relaunch plan sets out. The Season 1 rulebook (docs/RULES.md, being rewritten for the relaunch) replaces them, so
-// change both together.
+/** The front page's rules (#rules): the ones people get banned over, in short. The rulebook
+ * (docs/relaunch/rules.md, /guide/rules) is the full text, so change both together. */
 export type Tablet = { title: string; text: ReactNode };
 
 export const rules: Tablet[] = [
   {
-    title: "Season 1 launch",
-    text: <>Launch: <LaunchTime template="{date} at {pacific} ({eastern})" />, everyone let in at once on a new
-      world. Everyone starts with nothing.</>,
-  },
-  {
-    title: "Hearts and PvP",
-    text: "Outside spawn and claimed bases, PvP is on and a kill steals a heart. New players get 3 hours of "
-      + "protection, counted in play time. No combat logging.",
-  },
-  {
-    title: "Fair trades",
-    text: "Give what you said you'd give. No lying about an item, an amount or a price, and no changing a deal once "
-      + "it's agreed. Scammers give back what they took.",
-  },
-  {
     title: "No cheating",
-    text: "No hacked clients, x-ray, duping or exploits, and no account sharing. Found a dupe or a bug? Report it to "
-      + "staff; using one gets you banned.",
+    text: "No hacked clients, x-ray, dupes or exploits. Found a dupe? Tell staff and you're fine. Use it and you're "
+      + "gone.",
   },
   {
-    title: "Real money stays out",
-    text: "No buying or selling items, money, hearts or accounts for real money. The store sells cosmetics only.",
+    title: "No combat logging",
+    text: "A hit tags you both for 20 seconds. Leave while you're tagged and you die, and it costs you a heart.",
   },
   {
-    title: "Respect people",
-    text: "No slurs, hate, harassment or sharing anyone's personal information. Keep it all-ages, and no stream "
-      + "sniping without permission.",
+    title: "No heart farming",
+    text: "Hearts come from real fights. Trade kills with a friend or a second account and staff take them back.",
+  },
+  {
+    title: "Keep real money out of it",
+    text: "Don't buy or sell items, hearts, land or accounts for real money.",
+  },
+  {
+    title: "Be decent",
+    text: "No slurs, hate or harassment, and never share anyone's personal information. There are kids here.",
+  },
+  {
+    title: "Everything else is fair",
+    text: "Raids, betrayals and bad deals are part of the game. If it isn't inside a claim, it can be taken.",
   },
 ];
 

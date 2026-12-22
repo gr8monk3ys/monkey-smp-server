@@ -48,7 +48,8 @@ export function Plaque({ address, first = true, label = "Server address" }:
 }
 
 /** The dock: the address and the store, in reach at the bottom of the screen once the page's own plaque has
- * scrolled away (on a page without one, from the start), and gone again while the footer's is in view. The page
+ * scrolled away (on a page without one, from the start), and gone again while the footer's is in view. The front
+ * page's picture (.sky) keeps it away too. The page
  * is built without it, so nothing depends on it. */
 export function Dock({ address, store }: { address: string; store: { href: string; title?: string } }) {
   const code = useRef<HTMLElement>(null);
@@ -61,7 +62,7 @@ export function Dock({ address, store }: { address: string; store: { href: strin
       entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting));
       setShown(![...seen.values()].some(Boolean));
     });
-    document.querySelectorAll(".plaque, footer").forEach((plaque) => {
+    document.querySelectorAll(".sky, .plaque, footer").forEach((plaque) => {
       seen.set(plaque, true);
       watcher.observe(plaque);
     });

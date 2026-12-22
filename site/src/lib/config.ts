@@ -107,6 +107,12 @@ export function shortWhen(when: Date): string {
   return `${(DAYS[west.weekday] ?? "").slice(0, 3)} ${west.day} ${(MONTHS[west.month - 1] ?? "").slice(0, 3)}, ${clock(west)} Pacific`;
 }
 
+/** 'Sat 6 Feb': the day of a week's event, `weeks` after the launch. */
+export function weekDay(weeks: number): string {
+  const t = local(new Date(new Date(config.LAUNCH_AT).getTime() + weeks * 7 * 86_400_000), "America/Los_Angeles");
+  return `${(DAYS[t.weekday] ?? "").slice(0, 3)} ${t.day} ${(MONTHS[t.month - 1] ?? "").slice(0, 3)}`;
+}
+
 /** A launch template ('{date} at {pacific} ({eastern})') filled in. */
 export function sayLaunch(template: string): string {
   const words = launchWords();

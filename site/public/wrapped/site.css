@@ -1,12 +1,11 @@
-/* Monkey SMP: the monkey's own jungle, drawn in Minecraft's flat block language (DESIGN.md).
- * Leaf green is the ground, bone is text, gold is action (a gold fill is always pressable), stone is reference.
- * Every object is flat block colour with a stepped bevel, a 2 px outline and stepped pixel corners (the
- * --frame-* images); nothing casts a shadow, glows or blurs, and motion steps instead of gliding. */
+/* Monkey SMP (DESIGN.md). The page is the world: the canopy over spawn at the top, bedrock at the bottom, and
+ * pictures of the real spawn build on the way down. Gold is money and action (a gold fill is always pressable), heart
+ * red is hearts and PvP, stone is reference. Objects are flat blocks with a stepped bevel (the --frame-* images). */
 
 @font-face {
-  font-family: "Pixelify Sans Monkey";
-  src: url("/fonts/pixelify-sans-monkey-bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Bungee";
+  src: url("/fonts/bungee-latin.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -23,28 +22,28 @@
 }
 
 :root {
-  --shade: #0e3122;   /* deepest: counters, the footer */
-  --ground: #133f2b;  /* the page */
-  --leaf: #184e35;    /* the logo's tile: the pricing band */
-  --leaf-2: #1f6142;  /* the canopy */
+  --shade: #0a2419;   /* deepest green: counters, slots */
+  --ground: #0f3324;  /* the page */
+  --leaf-2: #1c5a3c;  /* rules and lines, the nav */
   --leaf-3: #2b7a4b;
   --bone: #f9f8f5;    /* headings and strong text, from the wordmark */
   --bone-2: #e2dcce;  /* body text */
   --sage: #b3dcbf;    /* secondary text, a pale leaf */
+  --line: var(--leaf-2);  /* what separates rows; each layer of ground sets its own */
   --gold: #e8b23a;    /* action and money, from "SMP" */
-  --heart: #f05a4f;   /* hearts and PvP only, never body text on green (docs/relaunch/marketing/brand.md) */
   --gold-hi: #f3cb6b;
+  --heart: #f05a4f;   /* hearts and PvP only, never body text (docs/relaunch/marketing/brand.md) */
   --ink: #1a1f23;     /* outlines; text on gold and stone */
   --ink-2: #2e3530;   /* secondary text on stone */
   --stone: #b6bcad;   /* reference: the address plaque, the rule tablets */
   --ring: var(--bone);
 
-  --display: "Pixelify Sans Monkey", sans-serif;
+  --display: "Bungee", Impact, sans-serif;
   --body: "Atkinson Hyperlegible Next", sans-serif;
   --mono: "Atkinson Hyperlegible Mono", monospace;
   --wide: 76rem;
   --measure: 32em;  /* about 70 characters of Atkinson a line */
-  --gutter: max(16px, calc((100% - var(--wide)) / 2));
+  --gutter: max(20px, calc((100% - var(--wide)) / 2));
 
   /* Block frames for border-image (14 x 14, sliced 6 px): outline, fill, light top row, dark bevel. */
   --frame-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1f23' d='M4 0h6v2H4zM4 12h6v2H4zM0 4h2v6H0zM12 4h2v6h-2zM2 2h2v2H2zM10 2h2v2h-2zM2 10h2v2H2zM10 10h2v2h-2z'/%3E%3Cpath fill='%23e8b23a' d='M4 2h6v10H4zM2 4h10v6H2z'/%3E%3Cpath fill='%23f3cb6b' d='M4 2h6v2H4z'/%3E%3Cpath fill='%23c98f1f' d='M2 8h10v2H2zM4 10h6v2H4z'/%3E%3C/svg%3E");
@@ -57,7 +56,6 @@
   --frame-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1f23' d='M4 0h6v2H4zM4 12h6v2H4zM0 4h2v6H0zM12 4h2v6h-2zM2 2h2v2H2zM10 2h2v2h-2zM2 10h2v2H2zM10 10h2v2h-2z'/%3E%3Cpath fill='%230e3122' d='M4 2h6v10H4zM2 4h10v6H2z'/%3E%3C/svg%3E");
   --frame-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1f23' d='M4 0h6v2H4zM4 12h6v2H4zM0 4h2v6H0zM12 4h2v6h-2zM2 2h2v2H2zM10 2h2v2h-2zM2 10h2v2H2zM10 10h2v2h-2z'/%3E%3Cpath fill='%231a1f23' d='M4 2h6v10H4zM2 4h10v6H2z'/%3E%3C/svg%3E");
   --frame-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%232b7a4b' d='M4 0h6v2H4zM4 12h6v2H4zM0 4h2v6H0zM12 4h2v6h-2zM2 2h2v2H2zM10 2h2v2h-2zM2 10h2v2H2zM10 10h2v2h-2z'/%3E%3C/svg%3E");
-  --moss: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%232b7a4b' d='M0 0h32v2H0zM0 2h6v2H0zM10 2h4v2h-4zM18 2h8v2h-8zM2 4h2v2H2zM20 4h2v2h-2z'/%3E%3Cpath fill='%231f6142' d='M6 2h2v2H6zM28 2h2v2h-2zM12 4h2v4h-2zM22 4h2v4h-2zM2 6h2v2H2z'/%3E%3C/svg%3E");
   /* The same two-step corner as a clip, for pictures: the outer edge, and the picture inside a 2 px outline. */
   --stair: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px,
     calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
@@ -68,6 +66,7 @@
     2px calc(100% - 2px), 0 calc(100% - 2px));
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v10H4zM0 4h10v2H0z'/%3E%3C/svg%3E");
   --icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M0 4h10v2H0z'/%3E%3C/svg%3E");
+
   color-scheme: dark;
 }
 
@@ -77,6 +76,7 @@ html {
   scrollbar-color: var(--leaf-3) var(--shade);
   -webkit-text-size-adjust: 100%;
 }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
   background: var(--ground);
@@ -86,23 +86,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--gold); color: var(--ink); }
-::-webkit-scrollbar { width: 14px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--shade); }
-::-webkit-scrollbar-thumb { background: var(--leaf-3); border: 3px solid var(--shade); }
 
 a { color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { color: var(--gold-hi); }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 code { font: 500 0.94em/1.3 var(--mono); color: var(--bone); }
 p { margin: 0 0 1em; }
+img { max-width: 100%; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 h1, h2, h3 { color: var(--bone); margin: 0 0 0.5em; text-wrap: balance; }
-h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.04; }
-h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
-h2 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); margin-bottom: 0.55em; }
-h3 { font: 700 1.3rem/1.2 var(--display); }
+h1, h2 { font: 400 clamp(2.3rem, 4.6vw, 4rem)/1.02 var(--display); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.75rem, 3.3vw, 2.9rem); line-height: 1.08; }
+h3 { font: 400 1.2rem/1.2 var(--display); }
 
 .skip { position: absolute; left: -999px; top: 16px; z-index: 10; }
 .skip:focus {
@@ -110,126 +107,65 @@ h3 { font: 700 1.3rem/1.2 var(--display); }
   background: var(--gold) padding-box; border: 6px solid transparent; border-image: var(--frame-gold) 6 fill / 6px;
 }
 
-/* Buttons: gold blocks for actions, bone outlines beside them. Pressing one pushes it down a pixel onto
- * its bevel; there is no easing to watch. */
+/* Buttons: gold blocks for actions, bone outlines beside them. Pressing one pushes it down onto its bevel. */
 .button, button {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 56px; padding: 0 18px; margin: 0;
+  min-height: 54px; padding: 0 16px; margin: 0;
   font: 700 1.0625rem/1.1 var(--body); color: var(--ink); text-decoration: none; text-align: center;
   background: var(--gold) padding-box; cursor: pointer;
   border: 6px solid transparent; border-image: var(--frame-gold) 6 fill / 6px;
 }
-.button:hover, button:hover { color: var(--ink); border-image-source: var(--frame-gold-hover); }
-.button:active, button:active { border-image-source: var(--frame-gold-down); transform: translateY(2px); }
-.button.ghost { color: var(--bone); background: none; border-image-source: var(--frame-bone); }
-.button.ghost:hover { border-image-source: var(--frame-bone-hover); }
-.button.ghost:active { transform: translateY(2px); }
+:is(.button, button):hover { color: var(--ink); border-image-source: var(--frame-gold-hover); }
+:is(.button, button):active { border-image-source: var(--frame-gold-down); transform: translateY(2px); }
+:is(.button, button).ghost { color: var(--bone); background: none; border-image-source: var(--frame-bone); }
+:is(.button, button).ghost:hover { border-image-source: var(--frame-bone-hover); }
 
-/* Until the cutover: the Season 1 strip above the canopy, in gold like every call to action. */
+/* Until the cutover: the Season 1 strip above the nav, on every page but the front one, which says it itself. */
 .next-season {
-  margin: 0; padding: 10px var(--gutter); color: var(--ink); background: var(--gold);
+  margin: 0; padding: 9px var(--gutter); color: var(--ink); background: var(--gold);
   font-size: 1rem; line-height: 1.4; text-align: center;
 }
-.next-season a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; padding-block: 10px; }
-.next-season a:hover { color: var(--ink); text-decoration-thickness: 2px; }
-.season-list { max-width: var(--measure); padding-left: 1.2em; font-size: 1.125rem; }
-.season-list li { margin-bottom: 0.6em; }
+.next-season a, .next-season a:hover { color: var(--ink); font-weight: 700; padding-block: 10px; }
 
-/* The canopy: the nav sits in a band of leaves whose blocks hang over the top of the page. */
+/* The canopy: the nav under a fringe of leaves. On the front page it lies over the picture. */
 .canopy {
-  position: relative; z-index: 2;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 32px;
-  padding: 14px var(--gutter) 10px;
-  background: var(--leaf-2);
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 32px;
+  padding: 14px var(--gutter) 10px; background: var(--shade);
 }
-.canopy::after, .crown::before {
-  content: ""; position: absolute; left: 0; right: 0; height: 48px; pointer-events: none;
+.canopy::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 48px; pointer-events: none;
   background: url("/img/canopy.svg") 0 0 / 256px 48px repeat-x;
 }
-.canopy::after { top: 100%; }
 .brand { display: block; line-height: 0; }
 .brand img { height: 48px; width: auto; image-rendering: pixelated; }
 .canopy nav { display: flex; flex-wrap: wrap; gap: 2px; margin-right: -10px; }
-.canopy nav a {
-  padding: 10px; color: var(--bone); font-weight: 700; text-decoration: none;
-}
+.canopy nav a { padding: 10px; color: var(--bone); font-weight: 700; text-decoration: none; }
 .canopy nav a:hover, .canopy nav a[aria-current="page"] {
-  color: var(--bone); text-decoration: underline; text-underline-offset: 6px;
+  color: var(--bone); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px;
 }
 /* Links in running text: the same words, with room for a thumb above and below them. */
 main :is(p, li, dd, figcaption) > a:not(.button) { padding-block: 10px; }
 
-/* A section crowned with leaves: a strip of the canopy colour with blocks hanging from it. */
-.crown { position: relative; border-top: 16px solid var(--leaf-2); }
-.crown::before { top: 0; }
-
-main > section, footer { padding: 112px var(--gutter); }
+main > section { position: relative; padding: 96px var(--gutter); }
 .note { max-width: var(--measure); font-size: 1.125rem; }
 .small { color: var(--sage); font-size: 0.95rem; }
+.prose-list { max-width: var(--measure); padding-left: 1.2em; font-size: 1.125rem; }
+.prose-list li { margin-bottom: 0.6em; }
+.lede { max-width: var(--measure); margin: 0; font-size: 1.2rem; color: var(--bone-2); }
 
-/* First screen: the hook across the top, what the server is beside the launch counting down, then the
- * address and the two ways in, what it takes in one line, and a look at the world; the trailer comes after.
- * The monkey peers out of the leaves. */
-.hero {
-  position: relative; display: grid; align-items: start; column-gap: 64px; padding-top: 96px; padding-bottom: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "hook hook" "lede launch" "ways ways" "facts facts" "status status" "view view" "trailer trailer";
-}
-.monkey {
-  position: absolute; z-index: 1; top: -64px; right: var(--gutter);
-  width: 224px; height: 224px; image-rendering: pixelated;
-}
-.hero h1 { grid-area: hook; margin-bottom: 0.45em; }
-/* The page for an address the site doesn't have: the hook, a line on where to go, and the two ways back. */
-.hero.lost { grid-template-areas: "hook hook" "lede lede" "ways ways"; padding-bottom: 112px; }
-.lede { grid-area: lede; max-width: var(--measure); margin: 0; font-size: 1.2rem; color: var(--bone-2); }
+/* The top of an inner page: its title and what it is for, on the leaves. */
+.hero { padding-top: 112px; padding-bottom: 32px; }
+.hero h1 { margin-bottom: 0.4em; }
+.hero .ways, .hero .cta { margin-top: 28px; }
+.hero.lost { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; gap: 32px 64px; padding-bottom: 96px; }
+.hero.lost .thief { width: 320px; height: auto; }
 
-.launch { grid-area: launch; }
-.launch .when { margin: 0; font-size: 1.125rem; color: var(--bone-2); }
-#launch-label { display: block; margin-bottom: 4px; font: 700 1.6rem/1.15 var(--display); color: var(--bone); }
-.counter { display: flex; flex-wrap: wrap; gap: 12px 14px; margin: 14px 0 10px; }
-.counter .cell { display: grid; justify-items: center; gap: 6px; }
-.counter b {
-  display: block; overflow: hidden; min-width: 84px; padding: 4px 8px 2px;
-  font: 700 2.75rem/1 var(--display); color: var(--gold); text-align: center; font-variant-numeric: tabular-nums;
-  background: var(--shade) padding-box; border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px;
-}
-.counter i { display: block; font-style: normal; }
-.counter .unit { font-size: 0.9rem; font-weight: 700; color: var(--sage); }
-/* Until the page's script starts, what the countdown will show holds its place (unseen), so the address and the
- * buttons below don't jump down when it appears: before the launch the blocks and the visitor's own time, after it
- * (.live) only the line saying the server is open. The LaunchHold inline script sets .live and drops
- * .pending when nothing will appear; without JavaScript nothing is held. */
-@media (scripting: enabled) {
-  .launch.pending:not(.live) .counter[hidden] { display: flex !important; visibility: hidden; }
-  .launch.pending #countdown[hidden] { display: block !important; visibility: hidden; min-height: 1.6em; }
-}
-#countdown { margin: 0; color: var(--sage); }
+.banner { padding-block: 16px 0; }
+.banner img { display: block; width: 100%; height: clamp(220px, 34vw, 460px); object-fit: cover; object-position: 50% 78%; }
 
-/* The signature moment: a digit that changes drops into its block like a placed block, in four steps. */
-.counter i.drop { animation: drop 320ms steps(4, end) backwards; }
-.counter .cell:nth-child(2) i.drop { animation-delay: 80ms; }
-.counter .cell:nth-child(3) i.drop { animation-delay: 160ms; }
-@keyframes drop { from { transform: translateY(-100%); } }
-
-/* The same move on scroll: a block of a [data-place] list that starts below the fold waits out of sight
- * (.unplaced, set by the Place component) and drops into place in three steps as it comes into view (.placed). In-page
- * links scroll there instead of jumping. Neither happens for visitors who asked for less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-  .unplaced { opacity: 0; }
-  .placed { animation: place 240ms steps(3, end) backwards; }
-}
-@keyframes place { from { transform: translateY(-18px); } }
-
-/* The front page opens with the same move: the monkey drops into place, then the hook under it. Only a transform,
- * so the words are there to read (and to count as painted) from the first frame. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero .monkey { animation: place 320ms steps(4, end) backwards; }
-  .hero .monkey + h1 { animation: place 320ms 80ms steps(4, end) backwards; }
-}
-
-.ways { grid-area: ways; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; }
 .plaque {
   --ring: var(--ink);
   display: inline-grid; grid-template-columns: minmax(0, auto) auto; align-items: center; gap: 0 18px;
@@ -237,42 +173,87 @@ main > section, footer { padding: 112px var(--gutter); }
   background: var(--stone) padding-box; border: 6px solid transparent; border-image: var(--frame-stone) 6 fill / 6px;
 }
 .plaque > span { font-size: 0.875rem; font-weight: 700; color: var(--ink-2); }
-.plaque code { grid-column: 1; font-size: 1.25rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.plaque code { grid-column: 1; font-size: 1.2rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .plaque button { grid-column: 2; grid-row: 1 / span 2; min-height: 48px; min-width: 96px; }
-.cta { display: flex; flex-wrap: wrap; gap: 14px; }
-/* What it takes, under the ways in (under the hook on a phone): the game, the price and the guarantee, split by small blocks. The list
- * starts one gap to the left and clips it, so a line that wraps never starts with a block. */
-.facts {
-  grid-area: facts; display: flex; flex-wrap: wrap; margin: 20px 0 0 -26px; padding: 0; list-style: none;
-  clip-path: inset(-4px -4px -4px 26px); font-weight: 700; color: var(--bone);
-}
-.facts li { display: flex; align-items: center; }
-.facts li::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 10px; background: var(--sage); }
-/* A look at the world before any of the reading: a wide strip on a big screen, a 16:9 picture on a phone. */
-.view { grid-area: view; margin-top: 36px; }
-.view .shot > img { aspect-ratio: 21 / 9; object-position: 50% 62%; }
 
-/* Pictures sit in the same outline as everything else, and each says where it was taken. */
-.shot { position: relative; padding: 2px; background: var(--ink); clip-path: var(--stair); }
-.shot > img, .shot > video {
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
-  background: var(--shade); clip-path: var(--stair-in);
-}
-.where, .tag {
-  display: inline-block; padding: 0 6px; font: 700 0.875rem/1.5 var(--body); color: var(--bone);
-  background: var(--ink) padding-box; border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px;
-}
-.where { position: absolute; z-index: 1; top: 12px; left: 12px; }
-figure { margin: 0; }
-figcaption { margin-top: 12px; color: var(--sage); max-width: var(--measure); }
+/* ------------------------------------------------------------------ the front page, from the canopy down */
 
-/* The server's status (components/status.tsx): a shade block like the countdown's, three cells of label over
- * value. Every state fills the same two lines a cell, so nothing below moves when the file arrives. The square
- * is lit (sage) while the server is online, hollow while it is offline, and the leaf of the block otherwise. */
-.status { grid-area: status; margin-top: 36px; max-width: 56rem; }
-.status dl {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; margin: 0; padding: 12px 18px 14px;
+.front picture { display: block; }
+.front picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The sky over spawn, with the hook in it. The thief is off with somebody's heart, and runs as you scroll. */
+.sky { height: min(56.25vw, 100svh); min-height: 560px; margin-top: -48px; padding: 0; overflow: clip; }
+.sky picture { position: absolute; inset: 0; }
+.sky picture img { object-position: 50% 82%; }
+.sky h1 {
+  position: relative; padding: clamp(84px, 9vw, 132px) var(--gutter) 0; margin: 0; text-align: center;
+  font-size: clamp(2.6rem, 6.6vw, 6.4rem); line-height: 0.98; color: var(--bone);
+  paint-order: stroke fill; -webkit-text-stroke: 0.16em var(--ink); text-shadow: 0 0.09em 0 var(--ink);
+}
+.sky h1 .steal { display: block; color: #ff6a5e; }
+.sky .thief { position: absolute; right: 5vw; bottom: 1.5vw; width: 19vw; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .sky .thief { animation: hop 520ms steps(6) infinite alternate; }
+  @supports (animation-timeline: scroll()) {
+    .sky picture img { animation: sink linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+    .sky .thief { animation: hop 520ms steps(6) infinite alternate, flee linear both;
+      animation-timeline: auto, scroll(); animation-range: normal, 0 80vh; animation-composition: add; }
+  }
+}
+@keyframes hop { to { transform: translateY(-14px) rotate(-2deg); } }
+@keyframes flee { to { transform: translateX(34vw); } }
+@keyframes sink { to { transform: translateY(12vh) scale(1.04); } }
+
+/* The first solid ground: what it is, the way in, and how long until it opens. */
+.landing {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px 72px; align-items: start;
+  padding-block: 56px 72px;
+}
+.landing .lede { font-size: 1.35rem; line-height: 1.5; color: var(--bone); }
+.landing .ways { margin-top: 28px; }
+
+.launch .when { margin: 0; color: var(--bone-2); }
+#launch-label { display: block; margin-bottom: 4px; font: 400 1.35rem/1.15 var(--display); color: var(--bone); }
+.counter { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 10px; }
+.counter .cell { display: grid; justify-items: center; gap: 6px; }
+.counter b {
+  display: block; overflow: hidden; min-width: 88px; padding: 6px 8px 4px;
+  font: 400 2.5rem/1 var(--display); color: var(--gold); text-align: center; font-variant-numeric: tabular-nums;
   background: var(--shade) padding-box; border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px;
+}
+.counter i { display: block; font-style: normal; }
+.counter .unit { font-size: 0.9rem; font-weight: 700; color: var(--sage); }
+/* Until the page's script starts, what the countdown will show holds its place (unseen), so nothing below it jumps
+ * when it appears: before the launch the blocks and the visitor's own time, after it (.live) only the line saying the
+ * server is open. The LaunchHold inline script sets .live and drops .pending when nothing will appear; without
+ * JavaScript nothing is held. */
+@media (scripting: enabled) {
+  .launch.pending:not(.live) .counter[hidden] { display: flex !important; visibility: hidden; }
+  .launch.pending #countdown[hidden] { display: block !important; visibility: hidden; min-height: 1.6em; }
+}
+#countdown { margin: 0; color: var(--sage); }
+
+/* A digit that changes drops into its block like a placed block, in four steps. */
+.counter i.drop { animation: drop 320ms steps(4, end) backwards; }
+.counter .cell:nth-child(2) i.drop { animation-delay: 80ms; }
+.counter .cell:nth-child(3) i.drop { animation-delay: 160ms; }
+@keyframes drop { from { transform: translateY(-100%); } }
+
+/* The same move on scroll: a block of a [data-place] list that starts below the fold waits out of sight (.unplaced,
+ * set by the Place component) and drops into place in three steps as it comes into view (.placed). */
+@media (prefers-reduced-motion: no-preference) {
+  .unplaced { opacity: 0; }
+  .placed { animation: place 240ms steps(3, end) backwards; }
+}
+@keyframes place { from { transform: translateY(-18px); } }
+
+/* The server's status (components/status.tsx): three cells of label over value. Every state fills the same two lines
+ * a cell, so nothing below moves when the file arrives. The square is lit while the server is online, hollow while it
+ * is offline, and the leaf of the block otherwise. */
+.status { grid-column: 1 / -1; }
+.status dl {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; margin: 0; padding-top: 20px;
+  border-top: 2px solid var(--line);
 }
 .status dt { display: flex; align-items: center; gap: 8px; font: 700 0.8125rem/1.5 var(--body); color: var(--sage); }
 .status dd { margin: 2px 0 0; }
@@ -280,109 +261,133 @@ figcaption { margin-top: 12px; color: var(--sage); max-width: var(--measure); }
 .status .main { font-weight: 700; color: var(--bone); }
 .status .sub { font-size: 0.95rem; color: var(--sage); }
 .status .sub a { color: var(--gold); }
-.status .sub a:hover { color: var(--gold-hi); }
-.dot { display: inline-block; flex: none; width: 10px; height: 10px; background: var(--leaf-2); }
+.dot { display: inline-block; flex: none; width: 10px; height: 10px; background: var(--leaf-3); }
 .online .dot { background: var(--sage); }
-.offline .dot { background: none; box-sizing: border-box; border: 2px solid var(--sage); }
+.offline .dot { background: none; border: 2px solid var(--sage); }
 .status-line { display: flex; align-items: baseline; gap: 10px; min-height: 3.2em; color: var(--bone-2); }
 .status-line .dot { position: relative; top: -1px; }
 .status-line b { color: var(--bone); }
 
-.trailer { grid-area: trailer; margin-top: 64px; }
+/* The market: the auction house fills the right of the screen, to its edge. */
+.market {
+  display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 64px; align-items: center;
+  padding-block: 0; padding-right: 0; background: #174a33;
+}
+.market .words { padding-block: 72px; }
+.market .words p { max-width: var(--measure); }
+.market picture { align-self: stretch; min-height: 680px; position: relative; }
+.market picture img { position: absolute; inset: 0; }
+.prices { width: 100%; max-width: 26rem; margin: 28px 0 20px; border-collapse: collapse; }
+.prices caption { padding-bottom: 8px; text-align: left; font-weight: 700; color: var(--sage); }
+.prices :is(th, td) { padding: 9px 0; border-top: 2px solid var(--leaf-3); }
+.prices th { font-weight: 600; text-align: left; color: var(--bone); }
+.prices td { text-align: right; font: 400 1.25rem/1.2 var(--display); color: var(--gold); }
 
-/* The world: what you get, read as a two-column field guide beside the heading; where a feature has a hard
- * number, the number leads it. */
-#world { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 24px 64px; }
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; }
-.features article { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; align-items: start; }
+/* The gate at dusk, edge to edge. */
+.gate { display: grid; align-items: end; min-height: max(620px, 56vw); overflow: clip; }
+.gate picture { position: absolute; inset: 0; }
+.gate .words {
+  position: relative; max-width: 35rem; padding: 26px 28px 28px; color: var(--bone-2);
+  background: #1b1428 padding-box; border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px;
+}
+.gate .words h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
+.hearts .row { display: flex; flex-wrap: wrap; gap: 5px; min-height: 62px; margin: 18px 0 10px; max-width: 330px; align-content: flex-start; }
+.heart { width: 28px; height: 25px; }
+.heart .edge { fill: #000; }
+.heart .fill { fill: var(--heart); }
+.heart .shine { fill: #ffd3cd; }
+.heart.empty .edge { fill: #4a3b55; }
+.hearts .said { min-height: 3.2em; margin: 0 0 12px; font-weight: 700; color: var(--bone); }
+.hearts .moves { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 56px; }
+.features h3 { margin: 18px 0 0.5em; }
+.features p { margin: 0; }
 /* An item in its slot, as in an inventory: 12 pixels of sprite at four screen pixels each. */
 .slot {
   display: block; width: 64px; height: 64px; padding: 2px;
   background: var(--shade) padding-box; border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px;
 }
 .slot svg { display: block; width: 48px; height: 48px; }
-.features .fig { margin: 0 0 8px; font: 700 2.25rem/1 var(--display); color: var(--bone); }
-.features h3 { margin-bottom: 0.4em; }
-.features p { margin: 0; max-width: var(--measure); }
 
-.gallery { display: grid; gap: 32px 20px; margin-top: 40px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.gallery figure { grid-column: span 2; }
-.gallery figure:first-child { grid-column: span 4; grid-row: span 2; }
+#gallery { padding-top: 0; }
+.gallery { display: grid; gap: 32px 20px; margin-top: 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Pictures sit in the same stepped outline as everything else. */
+.shot { padding: 2px; background: var(--ink); clip-path: var(--stair); }
+.shot > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; clip-path: var(--stair-in); }
+figure { margin: 0; }
+figcaption { margin-top: 12px; color: var(--sage); max-width: var(--measure); }
 
-/* Three steps in; the numbers are the order you do them in. */
-.steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 40px 48px; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: step; }
-.steps li { counter-increment: step; }
-.steps li::before {
-  content: counter(step); display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 20px;
-  font: 700 2.5rem/1 var(--display); color: var(--gold);
-  background: var(--shade) padding-box; border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px;
+/* Underground: each layer starts with a ragged row of its own blocks (marketing/art/strata.py). */
+.layer { padding-top: 120px; }
+.layer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 192px; margin-bottom: -48px;
+  background: var(--edge) 50% 100% / 1536px 192px repeat-x; image-rendering: pixelated; pointer-events: none;
 }
-.steps p { margin: 0; }
-.steps code { overflow-wrap: anywhere; }
-/* The two ways to install, one under the other: whose it is, what to do, and the file. */
-.paths { margin: 16px 0 0; }
-.paths div { padding: 14px 0 16px; border-top: 2px solid var(--leaf-2); }
-.paths dt { font-weight: 700; color: var(--bone); }
-.paths dd { margin: 0; }
-.paths .button { min-height: 48px; margin-top: 12px; }
-/* How to check a download: closes the list, in the size of the pass's small print. */
-.steps .check { padding-top: 14px; border-top: 2px solid var(--leaf-2); font-size: 0.975rem; }
+.front > section:has(+ .layer) { padding-bottom: 232px; }
+.dirt { --edge: url("/img/strata-dirt.png"); --line: #4c3425; --sage: #d8c3ab; background: #2a1b13; }
+.stone { --edge: url("/img/strata-stone.png"); --line: #454b52; --sage: #c3cad0; background: #2a2e33; }
+.deep { --line: #3a3745; --sage: #bfbacb; background: #1c1b22; }
+.deep.layer { --edge: url("/img/strata-deep.png"); }
+.deep + .deep { padding-top: 24px; }
 
-/* Pricing: one pass, the same for everyone, as the one solid block; the tiers beside it only change how you
- * look, so they are drawn as an outline. */
-#pricing { background: var(--leaf); padding-top: 128px; }
-.plans { display: grid; gap: 24px; margin-top: 40px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-.panel {
-  display: flex; flex-direction: column; padding: 22px 26px 28px;
-  background: var(--leaf-2) padding-box; border: 6px solid transparent; border-image: var(--frame-leaf) 6 fill / 6px;
+/* The season, drawn as what the border leaves of the world. */
+.season-map { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 32px 72px; margin: 44px 0 32px; align-items: start; }
+.map { position: sticky; top: 32px; }
+.land {
+  position: relative; aspect-ratio: 1; overflow: hidden; background: url("/img/season-land.png") center / 100% no-repeat;
+  image-rendering: pixelated; border: 6px solid transparent; border-image: var(--frame-ink) 6 / 6px;
 }
-.panel.support { background: none; border-image: var(--frame-line) 6 / 6px; }
-.panel h3 { font-size: 1.6rem; }
-.price { margin: 8px 0 4px; font: 700 clamp(3.5rem, 7vw, 5rem)/1 var(--display); color: var(--bone); }
-.price span { font: 700 1.125rem var(--body); color: var(--sage); }
-.alt { color: var(--sage); font-weight: 700; }
-.needs { padding: 14px 0; margin: 0 0 18px; border-block: 2px solid var(--leaf); font-size: 0.975rem; }
-.panel ul { margin: 0 0 18px; padding-left: 1.1em; }
-.panel li { margin-bottom: 4px; }
-.panel li::marker { color: var(--gold); }
-.panel .button { align-self: flex-start; margin-top: 8px; }
-.tag { margin-left: 8px; vertical-align: middle; font-family: var(--body); }
-.tiers { width: 100%; margin: 4px 0 22px; border-collapse: collapse; }
-.tiers th, .tiers td { padding: 14px 0; text-align: left; vertical-align: top; border-top: 2px solid var(--leaf); }
-.support .tiers th, .support .tiers td { border-top-color: var(--leaf-2); }
-.tiers th { padding-right: 20px; white-space: nowrap; font: 700 1.25rem/1.2 var(--display); color: var(--bone); }
-.tiers th span { display: block; margin-top: 4px; font: 700 0.95rem var(--body); color: var(--sage); }
-.extras { display: grid; gap: 40px 56px; margin-top: 64px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ladder { list-style: none; margin: 0 0 18px; padding: 0; }
-.ladder li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; border-top: 2px solid var(--leaf-2); }
-.ladder li:last-child { border-bottom: 2px solid var(--leaf-2); }
-.ladder b { font: 700 1.25rem/1.2 var(--display); color: var(--bone); }
+.land span { position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side); translate: -50% -50%; }
+.land .line { outline: 1px dashed rgb(255 255 255 / 0.35); }
+.land .border { outline: 4px solid #7ff0ff; box-shadow: 0 0 0 200vw rgb(12 8 20 / 0.72); }
+@media (prefers-reduced-motion: no-preference) {
+  .land .border { transition: width 480ms steps(12), height 480ms steps(12); }
+}
+.land .spawn { width: 12px; height: 12px; background: var(--heart); outline: 3px solid var(--ink); }
+.map p { margin: 14px 0 0; color: var(--sage); }
+.map b { font: 400 1.5rem/1 var(--display); color: var(--bone); }
+.weeks { list-style: none; margin: 0; padding: 0; border-bottom: 2px solid var(--line); }
+.weeks li { border-top: 2px solid var(--line); }
+.weeks button, .weeks button:is(:hover, :active) {
+  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: baseline; gap: 8px; width: 100%;
+  min-height: 0; padding: 12px 0; color: var(--bone); text-align: left; background: none; border: 0; transform: none;
+}
+.weeks .n { font: 400 1.15rem/1.2 var(--display); color: var(--sage); }
+.weeks b { font: 400 1.15rem/1.2 var(--display); }
+.weeks .date { font-weight: 600; color: var(--sage); }
+.weeks button:is(:hover, [aria-expanded="true"]) :is(b, .n) { color: var(--gold); }
+.weeks p { margin: -4px 0 16px; padding-left: calc(2.6rem + 8px); max-width: var(--measure); }
 
-/* Rules carved as stone tablets, in columns, each as tall as its rule, with moss along the top. */
-.rules { list-style: none; margin: 40px 0 0; padding: 0; columns: 3 19rem; column-gap: 20px; }
-/* The creators' terms: what you earn leads across the top, the other six pair up in rows, so no column
- * ends a tablet short. */
-.rules.terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; columns: auto; }
-.rules.terms li { margin: 0; }
-.rules.terms li:first-child { grid-column: 1 / -1; }
-.rules.terms li:first-child p { max-width: var(--measure); }
-.rules li {
-  --ring: var(--ink);
-  position: relative; break-inside: avoid; margin: 0 0 20px; padding: 18px 20px 22px; color: var(--ink);
+/* Two editions, side by side: a sign each. */
+.editions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+.editions article {
+  --ring: var(--ink); padding: 18px 24px 22px; color: var(--ink);
   background: var(--stone) padding-box; border: 6px solid transparent; border-image: var(--frame-stone) 6 fill / 6px;
 }
-.rules li::before {
-  content: ""; position: absolute; top: -4px; left: -2px; right: -2px; height: 8px;
-  background: var(--moss) 0 0 / 32px 8px repeat-x;
-}
-.rules h3 { color: var(--ink); }
-.rules p { margin: 0; }
-.rules a { color: var(--ink); }
-.rules + .small { max-width: var(--measure); margin-top: 12px; }
+.editions h3 { font-size: 1.7rem; color: var(--ink); }
+.editions ol { margin: 0; padding-left: 1.3em; }
+.editions li { margin-bottom: 0.7em; }
+.editions li::marker { font-weight: 700; }
+.editions :is(code, a, b) { color: var(--ink); }
+.editions code { display: inline-block; padding: 2px 8px; font-weight: 600; background: #dfe3d6; overflow-wrap: anywhere; }
+
+/* Rules, and the creators' terms: plain rows of two, a title and what it means. */
+.rules { list-style: none; margin: 36px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
+.rules li { padding: 20px 0 22px; border-top: 2px solid var(--line); }
+.rules h3 { margin-bottom: 0.4em; }
+.rules p { margin: 0; max-width: var(--measure); }
+.rules.terms li:first-child { grid-column: 1 / -1; }
+
+.store { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 72px; }
+.store dl { margin: 0; }
+.store dl div { padding: 14px 0 16px; border-top: 2px solid var(--line); }
+.store dt { font: 400 1.1rem/1.2 var(--display); color: var(--bone); }
+.store dd { margin: 4px 0 0; }
 
 /* Questions: rows that open; the marker is a drawn pixel plus. */
-.faq { display: grid; gap: 0 56px; margin-top: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-details { border-top: 2px solid var(--leaf-2); }
+.faq { display: grid; gap: 0 64px; margin-top: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+details { border-top: 2px solid var(--line); }
 summary {
   display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; cursor: pointer; list-style: none;
   font: 700 1.125rem/1.35 var(--body); color: var(--bone);
@@ -395,50 +400,43 @@ summary::after {
 details[open] summary::after { -webkit-mask-image: var(--icon-minus); mask-image: var(--icon-minus); }
 summary:hover { color: var(--gold-hi); }
 details p { margin: -4px 0 20px; max-width: var(--measure); }
-/* An answer folds open in three steps, like a block placed, where the browser can animate a row to its full height
- * (::details-content); elsewhere it opens at once, as it always did, and with JavaScript off it works the same. */
-@media (prefers-reduced-motion: no-preference) {
-  .faq details { interpolate-size: allow-keywords; }
-  .faq details::details-content {
-    block-size: 0; overflow: clip;
-    transition: block-size 240ms steps(3, end), content-visibility 240ms allow-discrete;
-  }
-  .faq details[open]::details-content { block-size: auto; }
-}
 
-/* Press kit: each image at a whole-number scale of its pixels. */
-.kit { display: grid; gap: 40px; margin-top: 40px; justify-items: start; }
-.kit img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
-.kit .plate {
-  box-sizing: content-box; width: 352px; max-width: calc(100% - 56px); padding: 22px 16px;
-  background: var(--ink) padding-box; border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px;
-}
-.kit .wide { width: 640px; image-rendering: auto; }
-/* On a wide screen the Discord banner sits beside the logo and the server-list banner. */
-@media (min-width: 1100px) {
-  .kit { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 64px; align-items: start; }
-  .kit figure:last-child { grid-column: 2; grid-row: 1 / span 2; }
-}
+.kit { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px 56px; margin-top: 32px; align-items: start; }
+.kit figure:first-child { grid-row: span 2; }
+.kit img { display: block; height: auto; }
+.kit :is(.plate, .pixels) { image-rendering: pixelated; }
+.kit .plate { width: 352px; }
 
-/* The last word before the footer: the same way in as the first screen, with the monkey back to see you off. */
-.outro { position: relative; }
-.outro .monkey { top: 96px; width: 160px; height: 160px; }
-.outro :is(h2, .facts) { max-width: calc(100% - 184px); }
-.outro .facts { margin-top: 0; }
-.outro .ways { margin-top: 28px; }
+/* How far down you are. */
+.depth {
+  position: fixed; z-index: 4; right: 22px; top: 50%; height: 220px; margin: -110px 0 0; padding: 0; pointer-events: none;
+  border-right: 4px dotted rgb(249 248 245 / 0.55);
+}
+.depth span {
+  position: absolute; right: 8px; top: calc(var(--down, 0) * 100%); translate: 0 -50%; padding: 2px 8px; white-space: nowrap;
+  font: 400 0.95rem/1.4 var(--display); color: var(--bone); background: var(--ink);
+}
+@media (max-width: 1420px) { .depth { display: none; } }
 
-/* The footer: the logo and the address, then the site's links in three short lists. */
-footer { position: relative; padding-top: 112px; padding-bottom: 64px; background: var(--shade); }
+/* The footer is bedrock: as far down as the world goes, and where the thief sits with it. */
+footer {
+  position: relative; margin-top: 144px; padding: 88px var(--gutter) 64px; --line: #2c2c33; --sage: #b9b9c2; background: #0f0f13;
+}
+footer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 192px; margin-bottom: -48px;
+  background: url("/img/strata-bedrock.png") 50% 100% / 1536px 192px repeat-x; image-rendering: pixelated;
+}
+.front + footer { margin-top: 0; }
+.front > section:last-child { padding-bottom: 232px; }
+footer .thief { position: absolute; right: var(--gutter); bottom: calc(100% + 52px); width: 150px; height: auto; }
 .foot { display: grid; grid-template-columns: max-content repeat(3, minmax(0, 1fr)); gap: 40px 72px; margin-bottom: 48px; }
 .foot-home { display: grid; gap: 24px; justify-items: start; align-content: start; }
-.foot h2 { margin: 0 0 6px; font: 700 0.95rem/1.5 var(--body); color: var(--sage); }
+.foot h2 { margin: 0 0 6px; font: 700 0.95rem/1.5 var(--body); letter-spacing: 0; color: var(--sage); }
 .foot ul { list-style: none; margin: 0; padding: 0; }
 .foot li a { display: block; padding: 9px 0; color: var(--bone); font-weight: 700; text-decoration: none; }
-.foot li a:hover { color: var(--bone); text-decoration: underline; text-underline-offset: 6px; }
-/* The Wrapped pages (tools/wrapped.py) keep the footer as one line of links. */
-footer > p:first-child a { color: var(--bone); font-weight: 700; }
-footer > p:first-child a:hover { color: var(--gold-hi); }
+.foot li a:hover { text-decoration: underline; text-underline-offset: 6px; }
 footer .small { margin: 0; }
+main:has(.lost) + footer .thief { display: none; }
 
 /* The dock (components/plaque.tsx): the address and the pass, in reach once the page's own have scrolled away.
  * A block in the corner on a wide screen, a band along the bottom of a phone. It steps up into place. */
@@ -459,70 +457,59 @@ footer .small { margin: 0; }
 .dock-address:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 960px) {
-  #world { grid-template-columns: 1fr; }
-  .plans, .extras { grid-template-columns: 1fr; }
-  .steps { grid-template-columns: 1fr; max-width: 40rem; gap: 32px; }
-  /* One column: each number sits beside its step instead of above it. */
-  .steps li { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; align-content: start; }
-  .steps li::before { grid-row: 1 / span 3; margin-bottom: 0; }
-  .steps li > * { grid-column: 2; }
-  .steps h3 { margin-top: 4px; }
-  .monkey { width: 160px; height: 160px; top: -48px; }
-  .outro .monkey { top: 96px; width: 128px; height: 128px; }
-  .outro :is(h2, .facts) { max-width: calc(100% - 144px); }
+  main > section { padding-block: 72px; }
+  .landing, .market, .season-map, .store, .kit { grid-template-columns: minmax(0, 1fr); }
+  .landing { padding-block: 40px 64px; }
+  .market { gap: 0; padding-inline: 0; padding-block: 0; }
+  .market .words { padding: 64px var(--gutter) 40px; }
+  .market picture { min-height: 0; aspect-ratio: 3 / 2; }
+  .gate { min-height: 0; padding: 0 0 72px; }
+  .gate picture { position: relative; aspect-ratio: 16 / 10; }
+  .gate .words { max-width: none; margin: -40px 12px 0; padding: 20px 18px 22px; }
+  .features { grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 40rem; }
+  .features article { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 20px; }
+  .features .slot { grid-row: span 2; }
+  .features h3 { margin-top: 0; }
+  .season-map { gap: 24px; }
+  .map { position: static; display: grid; grid-template-columns: minmax(0, 22rem); }
+  .front > section:has(+ .layer), .front > section:last-child { padding-bottom: 176px; }
+  .layer { padding-top: 72px; }
+  :is(.layer, footer)::before { height: 144px; margin-bottom: -36px; background-size: 1152px 144px; }
   .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .foot-home { grid-column: 1 / -1; }
+  footer .thief { width: 110px; bottom: calc(100% + 40px); }
 }
 
 @media (max-width: 760px) {
-  .rules.terms { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  h2 { font-size: clamp(1.6rem, 7.4vw, 2.2rem); }
   .canopy { padding-top: 12px; padding-bottom: 6px; }
-  .canopy::after, .crown::before { height: 36px; background-size: 192px 36px; }
+  .canopy::after { height: 36px; background-size: 192px 36px; }
   .brand img { height: 32px; }
-  .canopy nav { width: calc(100% + 10px); margin: 0 -5px; gap: 0; }
+  .canopy nav { width: calc(100% + 10px); margin: 0 -5px; gap: 0; justify-content: space-between; }
   .canopy nav a { padding: 10px 5px; font-size: 1rem; }
-  main > section, footer { padding-top: 72px; padding-bottom: 72px; }
-  /* On a phone the countdown, the address and the two ways in come before the description, so they all
-   * fit on the first screen. */
-  /* What it takes goes right under the hook: a phone's browser bars hide the buttons on the first screen, so the
-   * game, the price and the guarantee come before them. */
-  .hero { padding-top: 56px; padding-bottom: 0; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hook" "facts" "launch" "ways" "status" "view" "lede" "trailer"; }
-  .facts { margin-top: 0; }
-  .view { margin-top: 28px; }
-  .view .shot > img { aspect-ratio: 16 / 9; }
-  /* One cell a row, label beside value, on a phone. */
-  .status { margin-top: 28px; }
-  .status dl { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px 14px 12px; }
-  .hero:has(.launch) .lede { margin-top: 32px; }
-  .hero.lost { grid-template-areas: "hook" "lede" "ways"; padding-bottom: 72px; }
-  #pricing { padding-top: 88px; }
-  footer { padding-top: 88px; padding-bottom: 48px; }
-  .monkey { width: 96px; height: 96px; top: -28px; }
-  .lede { font-size: 1.125rem; }
-  .launch { margin-top: 20px; }
+  .hero { padding-top: 72px; padding-bottom: 24px; }
+  .hero.lost { grid-template-columns: minmax(0, 1fr); }
+  .hero.lost .thief { width: 180px; }
+  .sky { height: calc(100svh - 150px); min-height: 480px; max-height: 720px; margin-top: -36px; }
+  .sky picture img { object-position: 50% 100%; }
+  .sky h1 { padding-top: 64px; font-size: clamp(2.2rem, 11.2vw, 3.4rem); }
+  .sky .thief { width: 132px; right: 10px; bottom: 8px; }
+  .landing .lede { font-size: 1.2rem; }
+  .status dl { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .launch.pending #countdown[hidden] { min-height: 3.2em; }
-  .steps li { grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; }
-  .steps li::before { width: 56px; height: 56px; font-size: 2rem; }
-  .steps h3 { margin-top: 0; }
-  .ways { margin-top: 28px; }
+  .counter b { min-width: 76px; font-size: 2.1rem; }
   /* The address gets its own full-width line, so it never breaks mid-name; Copy moves up beside the label. */
   .plaque { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 6px 4px 10px 12px; }
   .plaque code { grid-column: 1 / -1; grid-row: 2; font-size: 1.125rem; }
   .plaque button { grid-row: 1; min-height: 44px; }
-  .counter b { min-width: 72px; font-size: 2.25rem; }
-  .features, .faq { grid-template-columns: 1fr; }
-  .gallery { grid-template-columns: 1fr; gap: 28px; }
-  .gallery figure, .gallery figure:first-child { grid-column: auto; grid-row: auto; }
-  .panel { padding: 18px 18px 24px; }
-  .tiers th { white-space: normal; }
-  .ladder li { grid-template-columns: 1fr; gap: 2px; }
-  .trailer { margin-top: 48px; }
-  .features article { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
-  .slot { width: 56px; height: 56px; padding: 4px; }
-  .slot svg { width: 36px; height: 36px; }
-  .outro .monkey { top: 52px; width: 96px; height: 96px; }
-  .outro :is(h2, .facts) { max-width: calc(100% - 104px); }
+  .gallery, .editions, .rules, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hearts .row { gap: 4px; max-width: 286px; min-height: 48px; }
+  .heart { width: 25px; height: 22px; }
+  .editions article { padding-inline: 14px; }
+  .editions code { padding-inline: 6px; font-size: min(0.9375rem, 3.7vw); }
   .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; margin-bottom: 36px; }
+  footer { padding-bottom: 120px; }
   .dock {
     left: 0; right: 0; bottom: 0; gap: 8px; max-width: none; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     border: 0; border-top: 2px solid var(--ink); background: var(--leaf-2);
@@ -537,25 +524,10 @@ footer .small { margin: 0; }
 }
 
 /* The nav's six links stay on one line down to a 360 px phone. */
-@media (max-width: 420px) {
-  .canopy nav a { padding-inline: 3px; }
-}
-@media (max-width: 380px) {
-  .canopy nav a { font-size: 0.875rem; }
-}
+@media (max-width: 420px) { .canopy nav a { padding-inline: 3px; } }
+@media (max-width: 380px) { .canopy nav a { font-size: 0.875rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   .counter i.drop, .dock { animation: none; }
-  .button:active, button:active, .button.ghost:active { transform: none; }
+  :is(.button, button):active { transform: none; }
 }
-
-/* Season 1: the heart red marks what lifesteal is about, and the guide says it still describes Season I. */
-.hero h1 .steal { color: var(--heart); }
-.notice {
-  margin: 0 0 32px;
-  padding: 14px 18px;
-  background: var(--stone);
-  color: var(--ink);
-  border-left: 6px solid var(--heart);
-}
-.notice a { color: var(--ink); }

@@ -15,7 +15,7 @@ function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
 }
 
-/** The strip above the canopy until the cutover: Season I is still running here, and Season 1 (free, no mods, Java
+/** The strip above the nav until the cutover, on every page but the front one (which says it itself): Season I is still running here, and Season 1 (free, no mods, Java
  * and Bedrock) is what people arriving from the new marketing are looking for. Remove it when the relaunch site
  * replaces this one. */
 function NextSeason({ here }: { here: Here }) {
@@ -27,9 +27,9 @@ function NextSeason({ here }: { here: Here }) {
   );
 }
 
-/** The canopy: the logo and the site's nav, in a band of leaves that hang over the top of the page. Every page
- * has the same six links, so nobody has to learn a second menu; on the front page the first three scroll to
- * their sections, and everywhere else Rules opens the full rulebook. */
+/** The top of every page: the logo and the site's nav under a fringe of leaves. Every page has the same six links, so
+ * nobody has to learn a second menu; on the front page the first three scroll to their sections, and everywhere else
+ * Rules opens the full rulebook. */
 export function Canopy({ here = "elsewhere" }: { here?: Here }) {
   const front = here === "home" ? "" : "/";
   const items: (NavItem & { at?: Here })[] = [
@@ -43,7 +43,7 @@ export function Canopy({ here = "elsewhere" }: { here?: Here }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <NextSeason here={here} />
+      {here !== "home" && <NextSeason here={here} />}
       <header className="canopy">
         <a className="brand" href={here === "home" ? "#" : "/"}>
           <img src="/kit/logo-1408w.png" alt="Monkey SMP" width={264} height={48} />
@@ -93,7 +93,8 @@ export function Footer({ here = "elsewhere" }: { here?: Here }) {
   ];
   return (
     <>
-      <footer className="crown">
+      <footer>
+        <img className="thief" src="/img/thief-sit.webp" alt="" width={480} height={628} loading="lazy" />
         <div className="foot">
           <div className="foot-home">
             <a className="brand" href={here === "home" ? "#" : "/"}>

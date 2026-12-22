@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 import checksums
+import economy
 import site_links
 from repo import REPO, Repo
 
@@ -406,3 +407,9 @@ def test_the_front_page_names_the_minecraft_version_the_server_runs():
     front = (REPO.root / "site" / "src" / "content" / "front.tsx").read_text(encoding="utf-8")
     (game,) = re.findall(r'export const GAME = "Minecraft Java ([^"]+)";', front)
     assert game == REPO.load_manifest()["minecraft"]
+
+
+def test_the_front_page_prices_are_the_shops():
+    board = json.loads((REPO.root / "site" / "src" / "content" / "prices.json").read_text(encoding="utf-8"))
+    pays = {i.material: i.sell for i in economy.read_table(REPO.root / economy.TABLE)}
+    assert board and [[name, item, pays[item]] for name, item, _ in board] == board

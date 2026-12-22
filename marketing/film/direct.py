@@ -84,7 +84,7 @@ class Bot:
             time.sleep(1)
             if "spawned" in self.said():
                 return
-        print(f"{name} never got in:", self.said()[-500:])
+        sys.exit(f"{name} never got in: {self.said()[-500:]}")
 
     def __call__(self, line: str) -> None:
         self.run.stdin.write(line + "\n")
@@ -105,7 +105,7 @@ def wait_in() -> None:
         if state.startswith("state in") and " - " in state:
             return
         time.sleep(1)
-    print("never got in:", state)
+    sys.exit(f"the client never got in: {state}")
 
 
 def settle(seconds: float = 6) -> None:
@@ -130,7 +130,7 @@ def take(name: str, seconds: float, path=None, look=None, mouse=None, cues=None)
         if line.startswith("done"):
             break
         if line.startswith("error"):
-            print("  client:", line)
+            sys.exit(f"take {name}: {line}")
         if line.startswith("tick "):
             for cue in cues.pop(int(line.split()[1]), []):
                 if callable(cue):

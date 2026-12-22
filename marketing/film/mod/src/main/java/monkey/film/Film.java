@@ -296,19 +296,31 @@ public final class Film implements ClientModInitializer {
                 "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", file).inheritIO()
                 .redirectInput(ProcessBuilder.Redirect.PIPE).start();
             Thread writer = new Thread(() -> {
-                try (OutputStream out = ffmpeg.getOutputStream()) {
-                    for (byte[] f; (f = queue.take()) != END; ) out.write(f);
+                boolean whole = true;
+                try {
+                    OutputStream out = ffmpeg.getOutputStream();
+                    for (byte[] f; (f = queue.take()) != END; ) {      // to the end even if ffmpeg dies: a full queue
+                        if (whole) whole = write(out, f);               // would hang the game
+                    }
+                    if (whole) out.close();
+                    whole &= ffmpeg.waitFor() == 0;
                 } catch (Exception e) {
                     e.printStackTrace();
+                    whole = false;
                 }
-                try {
-                    ffmpeg.waitFor();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-                reply.println("done " + file);
+                reply.println((whole ? "done " : "error ffmpeg lost ") + file);
             }, "film-writer");
             writer.start();
+        }
+
+        private static boolean write(OutputStream out, byte[] frame) {
+            try {
+                out.write(frame);
+                return true;
+            } catch (java.io.IOException e) {
+                e.printStackTrace();
+                return false;
+            }
         }
 
         void add(Minecraft mc) {

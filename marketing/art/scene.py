@@ -5,7 +5,6 @@ Blender's Cycles
     python marketing/art/scene.py -- <shot> <out.png> [width height samples]
 """
 import math
-import pickle
 import random
 import sys
 from pathlib import Path
@@ -182,9 +181,6 @@ def add_grid(cells: dict, mats: dict, name: str, origin=(0, 0, 0), stretch: floa
 
 def jungle_around(cells: dict) -> dict:
     """The canopy the plateau stands over. Only in the pictures: in the game the world's own land is there."""
-    kept = Path("/tmp/monkey-around.pickle")
-    if kept.exists():
-        return pickle.loads(kept.read_bytes())
     out = {}
     rng = random.Random(9)
     grid = spawn.Grid()
@@ -199,10 +195,8 @@ def jungle_around(cells: dict) -> dict:
                 y = G - 17 + 10 * spawn._noise(px, pz, 40, 20) + (d - 66) * 0.05
                 r = (7.5 if ring == 0 else 14) * rng.uniform(0.85, 1.2)
                 spawn.blob(grid, px, y, pz, r, r * 0.6, r, rng, hang=0)
-    out = {p: b for p, b in out.items() if any((p[0] + a, p[1] + h, p[2] + c) not in out for a, h, c in
+    return {p: b for p, b in out.items() if any((p[0] + a, p[1] + h, p[2] + c) not in out for a, h, c in
                                                ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)))}
-    kept.write_bytes(pickle.dumps(out))
-    return out
 
 
 def light(sun_from, colour, strength, angle, sky, sky_strength) -> None:

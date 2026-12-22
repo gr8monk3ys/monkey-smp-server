@@ -35,8 +35,10 @@ grep 'Done (' "$server/logs/latest.log" || { tail -60 "$out/server.log"; exit 1;
 (cd "$here/mod" && xvfb-run -a -s "-screen 0 1920x1080x24" gradle --no-daemon runClient \
   --args="--username ${FILM_NAME:-Kiko} --width 1920 --height 1080 --quickPlayMultiplayer 127.0.0.1:25565" > "$out/client.log" 2>&1) &
 
-python3 "$here/shots.py" "$server" "$out" || echo "director stopped: $?"
+filmed=0
+python3 "$here/shots.py" "$server" "$out" || filmed=$?
 cp "$server/logs/latest.log" "$out/server-latest.log"
 ls -la "$out"
 kill $(jobs -p) 2>/dev/null || true
 pkill java || true
+exit $filmed

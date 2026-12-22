@@ -14,5 +14,6 @@ ticks-per:
 settings:
   # Off (Bukkit's default refuses a second join from one address within 4 s). Behind the playit.gg tunnel players
   # can share one address, and so do households and schools; max-joins-per-tick in paper-global.yml paces a rush.
+  # Like every default, it is copied only into a server folder without a bukkit.yml: check it after the first boot.
   # tests/test_paper_defaults.py has the reasons.
   connection-throttle: -1

@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Mob Drops'
+    title: '&2&lMob Drops'
     items:
       1:
         material: rotten_flesh

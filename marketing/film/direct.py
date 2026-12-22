@@ -6,6 +6,7 @@ import json
 import re
 import socket
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -73,6 +74,26 @@ class Client:
     def still(self, name: str) -> None:
         self.order("still", file=str(OUT / name))
         self.read("done")
+
+
+class Bot:
+    """A second player (bot.js). Call it with a line of what it should do."""
+    def __init__(self, name: str) -> None:
+        self.log = open(OUT / f"bot-{name}.log", "w")
+        self.run = subprocess.Popen(["node", str(Path(__file__).parent / "bot.js"), name], stdin=subprocess.PIPE,
+                                    stdout=self.log, stderr=subprocess.STDOUT, text=True)
+        for _ in range(60):
+            time.sleep(1)
+            if "spawned" in self.said():
+                return
+        print(f"{name} never got in:", self.said()[-500:])
+
+    def __call__(self, line: str) -> None:
+        self.run.stdin.write(line + "\n")
+        self.run.stdin.flush()
+
+    def said(self) -> str:
+        return Path(self.log.name).read_text()
 
 
 rcon = Rcon()

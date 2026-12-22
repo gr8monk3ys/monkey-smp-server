@@ -21,6 +21,8 @@ rm -f "$server"/plugins/grimac-*.jar "$server"/plugins/bluemap-*.jar "$server"/p
 sed -i -e 's/^online-mode=.*/online-mode=false/' -e 's/^enable-code-of-conduct=.*/enable-code-of-conduct=false/' \
   -e 's/^view-distance=.*/view-distance=14/' -e 's/^difficulty=.*/difficulty=peaceful/' \
   -e 's/^broadcast-rcon-to-ops=.*/broadcast-rcon-to-ops=false/' "$server/server.properties"
+sed -i '/^antiAlt:/,/^[a-z]/s/enabled: true/enabled: false/' "$server/plugins/LifeStealZ/config.yml"
+(cd "$here" && npm install --no-save --no-audit --no-fund mineflayer@4.39.1 > "$out/npm.log" 2>&1)
 mkdir -p "$here/mod/run"
 cp "$here/options.txt" "$here/mod/run/options.txt"
 

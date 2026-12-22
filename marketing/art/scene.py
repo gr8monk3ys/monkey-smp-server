@@ -243,41 +243,60 @@ def camera(eye, target, lens, shift=(0, 0)) -> None:
 
 
 GOLDEN = dict(sun_from=(-0.75, 0.62, 0.7), colour=(1.0, 0.80, 0.55), strength=5.2, angle=1.2,
-              sky=((0.0, "#ffd9a0"), (0.5, "#ffc98f"), (0.62, "#8fc9d9"), (1.0, "#3f8fc4")), sky_strength=0.75)
+              sky=((0.0, "#ffe9bd"), (0.14, "#ffd9a6"), (0.36, "#9fdde0"), (0.8, "#3f9fcf")), sky_strength=0.75)
+DUSK = dict(sun_from=(0.8, 0.34, -0.5), colour=(1.0, 0.46, 0.34), strength=2.6, angle=2.5,
+            sky=((0.0, "#ff9a6b"), (0.2, "#e0637a"), (0.42, "#6b4a9b"), (0.9, "#1b2350")), sky_strength=0.5)
+
 SHOTS = {
-    "wide": dict(eye=(C + 6, G + 44, C + 104), target=(C, G + 9, C - 8), lens=36),
-    "gate": dict(eye=(C + 10, G + 5, C - 6), target=(C - 1, G + 15, C - 40), lens=24),
-    "market": dict(eye=(C - 2, G + 7, C + 24), target=(C + 22, G + 6, C - 2), lens=24),
+    "hero": dict(eye=(C, G + 11, C + 50), target=(C, G + 11, C - 40), lens=27, shift=(0, 0.15)),
+    "phone": dict(eye=(C, G + 12, C + 56), target=(C, G + 12, C - 40), lens=40, shift=(0, 0.14)),
+    "gate": dict(eye=(C + 9, G + 4, C - 12), target=(C - 2, G + 14, C - 40), lens=24),
+    "market": dict(eye=(C + 3, G + 5, C + 15), target=(C + 25, G + 6, C + 2), lens=24),
+    "tree": dict(eye=(C + 2, G + 4, C + 14), target=(C - 25, G + 24, C - 3), lens=22),
     "plaza": dict(eye=(C + 4, G + 6, C + 44), target=(C - 2, G + 14, C - 20), lens=26),
     "top": dict(eye=(C, G + 170, C + 1), target=(C, G, C), lens=40),
 }
+NEAR = {"gate", "market", "tree"}      # shots with nothing of the jungle beyond in them
 
 
-def main() -> None:
-    args = sys.argv[sys.argv.index("--") + 1:]
-    shot, out = args[0], args[1]
-    w, h, samples = (int(v) for v in (args[2:] + ["1280", "720", "24"][len(args) - 2:]))
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def setup(w: int, h: int, samples: int, clear: bool = False) -> None:
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     s.cycles.device, s.cycles.samples, s.cycles.use_denoising = "CPU", samples, True
     s.cycles.max_bounces, s.cycles.transparent_max_bounces = 5, 4
     s.cycles.use_adaptive_sampling = True
     s.render.resolution_x, s.render.resolution_y = w, h
-    s.render.film_transparent = "clear" in args
+    s.render.film_transparent = clear
     s.view_settings.view_transform = "AgX"
     s.view_settings.look = "AgX - Medium High Contrast"
     s.view_settings.exposure = 0.35
-    mats = materials()
-    cells = spawn.design().blocks
-    add_grid(cells, mats, "spawn")
-    if shot in ("wide", "plaza", "top"):
-        add_grid(jungle_around(cells), mats, "around")
-    light(**GOLDEN)
-    camera(**SHOTS[shot])
+
+
+def render(out: str) -> None:
+    s = bpy.context.scene
     s.render.filepath = str(Path(out).resolve())
     s.render.image_settings.color_mode = "RGBA"
     bpy.ops.render.render(write_still=True)
 
 
-main()
+def main() -> None:
+    args = sys.argv[sys.argv.index("--") + 1:]
+    shot, out = args[0], args[1]
+    dusk = "dusk" in args
+    w, h, samples = [int(v) for v in args[2:] if v.isdigit()] or (1280, 720, 24)
+    if dusk:
+        HAZE.update(colour="#a4527e", near=60)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    setup(w, h, samples)
+    mats = materials()
+    cells = spawn.design().blocks
+    add_grid(cells, mats, "spawn")
+    if shot not in NEAR:
+        add_grid(jungle_around(cells), mats, "around")
+    light(**DUSK if dusk else GOLDEN)
+    camera(**SHOTS[shot])
+    render(out)
+
+
+if __name__ == "__main__":
+    main()

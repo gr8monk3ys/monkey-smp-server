@@ -662,7 +662,7 @@ def functions() -> dict[str, str]:
             *place,
             f"fillbiome ~{-C} ~-20 ~{-C} ~{C} ~60 ~{C} jungle",
             "setworldspawn ~ ~1 ~14 180 0",
-            "gamerule spawn_radius 2",
+            "gamerule respawn_radius 2",
             f"forceload remove ~{-C} ~{-C} ~{C} ~{C}",
             'tellraw @a[gamemode=creative] {"text":"Spawn is up.","color":"gold"}'),
     }

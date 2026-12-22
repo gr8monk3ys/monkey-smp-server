@@ -18,6 +18,6 @@ place template monkey:spawn/p211 ~22 ~18 ~-21 none none 1.0 0 strict
 place template monkey:spawn/p212 ~22 ~18 ~22 none none 1.0 0 strict
 fillbiome ~-64 ~-20 ~-64 ~64 ~60 ~64 jungle
 setworldspawn ~ ~1 ~14 180 0
-gamerule spawn_radius 2
+gamerule respawn_radius 2
 forceload remove ~-64 ~-64 ~64 ~64
 tellraw @a[gamemode=creative] {"text":"Spawn is up.","color":"gold"}

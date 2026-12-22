@@ -125,3 +125,5 @@ def test_a_section_says_what_it_pays_most_for():
 def test_the_menu_has_a_place_for_every_section():
     sections = {i.section for i in economy.read_table(REPO.root / economy.TABLE)}
     assert len(sections) <= len(economy.SLOTS) == len(set(economy.SLOTS))
+    columns = {(slot - 1) % 9 for slot in economy.SLOTS}            # the plugin counts slots from 1
+    assert columns == {8 - column for column in columns}            # the same room left and right

@@ -31,6 +31,7 @@ export const NAMES: Record<Pack, string> = {
   "monkey-outposts": "outposts",
   "monkey-rules": "the welcome screen, the world border and the launch",
   "monkey-sieges": "outpost sieges",
+  "monkey-spawn": "the new spawn",
   "monkey-standings": "the weekly standings (bounties, wars, pacts)",
   "monkey-wardrobe": "the progress menu (challenges, the first-week quest)",
 };

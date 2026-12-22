@@ -4,6 +4,10 @@
 
 ### Added
 
+- **A spawn for Season 1** (`tools/spawn.py`, the `monkey-spawn` data pack): a jungle plateau with the market, the
+  auction house and the Heart Tree, and a stone monkey's head whose open mouth is the way out. Staff build it once on
+  the new world with `/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn").
+
 - **`tools/funnel.py --summary-json` prints the pass funnel as counts only** (buyers, players holding a pass,
   month-2 renewal rate, D7, paid pass payments in the last 4 weeks), never a name, for the orchestrator's weekly
   product verdict to read over SSH.

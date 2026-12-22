@@ -1,0 +1,50 @@
+"""tools/spawn.py: the Season 1 spawn is whole, walkable, and placed by commands the game accepts."""
+import re
+
+import pytest
+import spawn
+
+SOLID_FREE = (None, "short_grass", "fern")
+
+
+@pytest.fixture(scope="module")
+def grid():
+    return spawn.design()
+
+
+def test_new_players_arrive_on_solid_ground_with_room_to_stand(grid):
+    place = spawn.functions()["place.mcfunction"]
+    dz = int(re.search(r"setworldspawn ~ ~1 ~(\d+)", place)[1])
+    for dx in range(-2, 3):
+        for step in range(-2, 3):
+            x, z = spawn.C + dx, spawn.C + dz + step      # respawn_radius is 2
+            assert grid.get(x, spawn.GROUND, z), f"no floor at {dx}, {dz + step}"
+            assert not grid.get(x, spawn.GROUND + 1, z) and not grid.get(x, spawn.GROUND + 2, z)
+
+
+def test_the_way_out_runs_from_the_plaza_through_the_monkeys_mouth(grid):
+    """A walker going north from the pool never meets a wall: some x within the mouth is open at every step."""
+    level = spawn.GROUND
+    for z in range(spawn.C - 12, 2, -1):
+        steps = [y for x in range(spawn.C - 3, spawn.C + 4) for y in range(level - 2, level + 2)
+                 if grid.get(x, y, z) and not grid.get(x, y + 1, z) and not grid.get(x, y + 2, z)]
+        if not steps:
+            assert spawn.C - z >= spawn.RADIUS - 8, f"blocked {spawn.C - z} blocks out"
+            return
+        level = min(steps, key=lambda y: abs(y - level))
+
+
+def test_every_piece_is_placed_once_and_fits_the_games_limit():
+    pieces = spawn.pieces()
+    placed = re.findall(r"place template monkey:spawn/p(\d)(\d)(\d)", spawn.functions()["place.mcfunction"])
+    assert sorted(placed) == sorted(tuple(map(str, corner)) for corner in pieces)
+    assert all(max(max(p) for p in blocks) < 48 for blocks in pieces.values())
+
+
+def test_the_commands_use_names_this_minecraft_has():
+    text = "".join(spawn.functions().values())
+    assert "spawnRadius" not in text and "gamerule spawn_radius" not in text    # it's respawn_radius: a wrong
+    assert "gamerule respawn_radius 2" in text                                  # name stops the whole function
+    for region in re.findall(r"fill (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) air", text):
+        x1, y1, z1, x2, y2, z2 = (int(v[1:] or 0) for v in region)
+        assert (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1) <= 32768

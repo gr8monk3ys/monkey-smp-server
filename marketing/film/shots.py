@@ -242,36 +242,47 @@ FX, FZ, FY = flattest()
 mc(f"tp {NAME} {FX} 100 {FZ}")
 settle(20)
 mc("time set 11600")
-for who, dz, yaw in ((NAME, 3.2, 180), ("Rook", 0, 0)):
-    mc(f"tp {who} {FX + 0.5} {FY} {FZ + dz + 0.5} {yaw} 0")
-mc("attribute Rook knockback_resistance base set 0.75")
-mc(f"gamemode survival {NAME}")
-for who in (NAME, "Rook"):
-    mc(f"clear {who}")
-    mc(f"effect clear {who}")
-    sword = "netherite_sword[enchantments={sharpness:3}]" if who == NAME else "iron_sword"
-    mc(f"item replace entity {who} hotbar.0 with {sword}")
-    mc(f"item replace entity {who} armor.chest with iron_chestplate")
-    mc(f"item replace entity {who} armor.legs with iron_leggings")
+mc(f"attribute {NAME} entity_interaction_range base set 4.5")            # so a knock back doesn't make a miss
+mc("attribute Rook knockback_resistance base set 0.8")
 bots["Rook"]("chat /newbie disable")
 client.order("hud", on=True)
-client.order("hold", slot=0)
-client.order("grab")
-settle(30)
-time.sleep(11)
-client.still("still-fight.png")
-bots["Rook"]("rate 0.1")
-hits = [24, 38, 52, 66, 80, 94, 108]                  # the fifth one usually ends it
-cues = {t: [{"op": "attack", "name": "Rook"}] for t in hits}
-cues[12] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 5 player_attack by Rook"]
-cues[56] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 4 player_attack by Rook"]
-for start, way, ticks in ((2, "left", 6), (16, "right", 6), (28, "forward", 4), (42, "right", 5), (54, "left", 8),
-                          (68, "forward", 4)):          # side to side, and back in after each knock
-    cues.setdefault(start, []).append(lambda way=way: bots["Rook"](f"go {way} 1"))
-    cues.setdefault(start + ticks, []).append(lambda way=way: bots["Rook"](f"go {way} 0"))
-take("8-fight", 9, look=[[0, 180, 4], [9, 180, 6]], cues=cues)
-bots["Rook"]("rate 1")
-print(client.order("state"), bots["Rook"].said()[-300:])
+
+
+def fight() -> bool:
+    """One fight, filmed. Whether Rook died in it: now and then a blow lands late and he lives."""
+    before = bots["Rook"].said().count("died")
+    for who, dz, yaw in ((NAME, 3.0, 180), ("Rook", 0, 0)):
+        mc(f"gamemode survival {who}")
+        mc(f"tp {who} {FX + 0.5} {FY} {FZ + dz + 0.5} {yaw} 0")
+        mc(f"clear {who}")
+        mc(f"effect clear {who}")
+        mc(f"effect give {who} instant_health 1 5 true")
+        sword = "netherite_sword[enchantments={sharpness:3}]" if who == NAME else "iron_sword"
+        mc(f"item replace entity {who} hotbar.0 with {sword}")
+        mc(f"item replace entity {who} armor.chest with iron_chestplate")
+        mc(f"item replace entity {who} armor.legs with iron_leggings")
+    client.order("hold", slot=0)
+    client.order("grab")
+    settle(30)
+    time.sleep(22)                              # out of combat, and the chat faded
+    client.still("still-fight.png")
+    bots["Rook"]("rate 0.1")
+    cues = {t: [{"op": "attack", "name": "Rook"}] for t in (24, 38, 56, 80, 94)}         # the fourth ends it
+    cues[12] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 5 player_attack by Rook"]
+    cues[48] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 4 player_attack by Rook"]
+    for start, way, ticks in ((2, "left", 6), (16, "right", 6), (28, "forward", 5), (42, "forward", 4),
+                              (50, "left", 5), (60, "forward", 6), (70, "right", 5)):  # and back in after each knock
+        cues.setdefault(start, []).append(lambda way=way: bots["Rook"](f"go {way} 1"))
+        cues.setdefault(start + ticks, []).append(lambda way=way: bots["Rook"](f"go {way} 0"))
+    take("8-fight", 9, look=[[0, 180, 4], [9, 180, 6]], cues=cues)
+    bots["Rook"]("rate 1")
+    time.sleep(3)
+    print(client.order("state"), bots["Rook"].said()[-300:])
+    return bots["Rook"].said().count("died") > before
+
+
+if not any(fight() for _ in range(4)):
+    raise SystemExit("Rook lived through four fights")
 client.still("still-heart.png")
 time.sleep(1)
 

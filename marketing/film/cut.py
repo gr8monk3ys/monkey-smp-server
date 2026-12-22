@@ -23,9 +23,9 @@ W, H, FPS = 1920, 1080, 60
 SMALL = HERE.parents[1] / "site/public/fonts/atkinson-next-latin.woff2"
 HONEST = "Filmed in Minecraft on the Season 1 server build, before launch. Players are stand-ins."
 
-KILL = 4.0           # when Rook falls in 8-fight; the music stops on it (bar 17, 32 seconds in)
+KILL = 2.8           # when Rook falls in 8-fight; the music stops on it (bar 17, 32 seconds in)
 
-HEARTS = (440, 700)  # the corner of the third of the screen with the row of hearts in it
+HEARTS = (596, 700)  # the corner of the third of the screen with the row of hearts in it
 
 # take, seconds in, seconds long, words: (from, to, [(line, colour)], where), and perhaps a corner to look closer from.
 # The music has a bar every 2 seconds.
@@ -36,10 +36,10 @@ SHOTS = [
     ("4-shop", 0.6, 4.0, [(0.2, 3.8, [("SELL IT", GOLD), ("TO THE", GOLD), ("SHOP.", GOLD)], "left")]),
     ("5-sell", 0.2, 2.0, []),
     ("6-auction", 0.0, 4.0, [(0.2, 3.8, [("OR TO", GOLD), ("EACH", GOLD), ("OTHER.", GOLD)], "left")]),
-    ("7-leave", 0.6, 4.0, [(0.2, 3.8, [("SPAWN IS SAFE.", CREAM), ("NOTHING ELSE IS.", RED)], "top")]),
-    ("8-fight", KILL - 4, 6.0, [(0.2, 3.6, [("KILL SOMEONE,", CREAM)], "under"),
-                                (4.6, 6.0, [("KEEP THEIR HEART.", RED)], "under")]),
-    ("8-fight", KILL + 2, 2.0, [(0.0, 1.9, [("KEEP THEIR HEART.", RED)], "under")], HEARTS),
+    ("7-leave", 0.0, 5.0, [(0.2, 4.8, [("SPAWN IS SAFE.", CREAM), ("NOTHING ELSE IS.", RED)], "top")]),
+    ("8-fight", KILL - 3, 5.0, [(0.2, 2.8, [("KILL SOMEONE,", CREAM)], "under"),
+                                (3.5, 5.0, [("KEEP THEIR HEART.", RED)], "under")]),
+    ("8-fight", KILL + 4.5, 2.0, [(0.0, 1.9, [("KEEP THEIR HEART.", RED)], "under")], HEARTS),
     ("9-border", 0.0, 4.0, [(0.2, 3.8, [("10 WEEKS. THEN", CREAM), ("THE BORDER CLOSES.", RED)], "low")]),
     ("10-end", 0.0, 8.0, []),
 ]
@@ -91,8 +91,10 @@ def shot(takes: Path, made: Path, n: int, start: float, long: float, overlays: l
     take = SHOTS[n][0]
     look = f"crop={W // 3}:{H // 3}:{close[0]}:{close[1]},scale={W}:{H}:flags=neighbor" if close else \
         f"scale={W}:{H}:flags=lanczos"
-    inputs = ["-ss", str(start), "-t", str(long), "-i", str(takes / f"{take}.mp4")]
-    chain = [f"[0:v]fps={FPS},{look},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=2,"
+    hold = max(0.0, -start)                      # a take that starts too late holds its first frame
+    inputs = ["-ss", str(max(0.0, start)), "-t", str(long), "-i", str(takes / f"{take}.mp4")]
+    chain = [f"[0:v]fps={FPS},{look},setpts=PTS-STARTPTS,"
+             f"tpad=start_mode=clone:start_duration={hold:.3f}:stop_mode=clone:stop_duration=2,"
              f"trim=duration={long},format=yuv420p[v0]"]
     for i, (a, b, im) in enumerate(overlays):
         file = made / f"{n}-{i}.png"
@@ -125,7 +127,8 @@ def main(takes: Path, music: str, out: str) -> None:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                         "-i", str(made / "list.txt"),
                         *sound, "-vf", f"fade=t=in:d=0.3,fade=t=out:st={total - 0.5}:d=0.5", "-r", str(FPS),
-                        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M",
+                        "-pix_fmt", "yuv420p",
                         "-movflags", "+faststart", out], check=True)
     print(out, total, "seconds")
 

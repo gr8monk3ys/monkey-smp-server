@@ -6,6 +6,7 @@ hidden: false
 economy: VAULTUNLOCKED
 fill-item:
   material: brown_stained_glass_pane
+  name: ' '
 item:
   material: bone
   name: '&6&lMob Drops'

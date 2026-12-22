@@ -181,6 +181,7 @@ def shop_files(items: list[Item]) -> dict[str, str]:
             "economy: VAULTUNLOCKED",
             "fill-item:",
             f"  material: {FILL}",
+            "  name: ' '",
             "item:",
             f"  material: {ICONS.get(section, rows[0].material)}",
             f"  name: '&6&l{section}'",

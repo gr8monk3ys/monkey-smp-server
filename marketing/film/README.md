@@ -2,7 +2,7 @@
 
 Films the packaged server in the real game, on GitHub's runners, so nobody has to sit and record it. Push a branch
 named `film/<anything>` and the Film workflow boots the server from this repo, starts a Minecraft client beside it,
-and films every shot in `shots.py`. The takes and stills land on a throwaway branch, `film-out`.
+and films every shot in `shots.py`. The takes and stills land on a throwaway branch, `film-out-rig` for a branch called `film/rig`.
 
 It's the real build with stand-in players: mannequins at the stalls, and bots (`bot.js`) for the auctions and the
 fight. Say so wherever a film from it is shown.
@@ -20,7 +20,7 @@ fight. Say so wherever a film from it is shown.
 To cut the trailer from a run's takes:
 
 ```sh
-git clone --depth 1 -b film-out <this repo> film-out
+git clone --depth 1 -b film-out-rig <this repo> film-out
 python3 marketing/film/music.py music.mid
 fluidsynth -ni -g 0.6 -r 48000 -F music.wav FluidR3_GM.sf2 music.mid
 python3 marketing/film/cut.py film-out music.wav trailer.mp4

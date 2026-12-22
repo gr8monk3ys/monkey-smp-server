@@ -1,6 +1,5 @@
 """The staff page on a Paper server (Season 1): the Mods and Mod settings tabs show its plugins and their settings,
 under the same roles, checks and record as a Fabric server's mods."""
-# ruff: noqa: F811 (apex and box are pytest fixtures)
 import hashlib
 import io
 import json
@@ -14,11 +13,13 @@ import staff_host
 import staff_lookup
 import staff_modcfg
 import staff_panel
-from test_staff_apex import actions, apex, as_role, jar  # noqa: F401 (apex is a fixture)
-from test_staff_panel import box  # noqa: F401
+import test_staff_apex
+import test_staff_panel
+from test_staff_apex import actions, as_role, jar
 
 from repo import REPO
 
+apex, box = test_staff_apex.apex, test_staff_panel.box       # their fixtures: a server folder and the real panel
 DEFAULTS = REPO.root / "package" / "monkey" / "defaults"
 MANIFEST = json.loads((REPO.root / "package" / "monkey" / "manifest.json").read_text(encoding="utf-8"))
 SHOP = "# Money\nprice: 5   # dollars\nmysql:\n  host: localhost\n  password: db-real\napi-token: tok-real\n"

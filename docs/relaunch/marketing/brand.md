@@ -88,8 +88,8 @@ letters). Refresh, don't replace:
 5. **Rules:** no Minecraft logo, no Mojang art, no creeper or other Mojang character, nothing cape-shaped (Mojang's
    usage guidelines), and nothing that suggests the server is official.
 
-Who makes it: a change to `marketing/logo.py` and a re-run of `marketing/build.py`, which writes every PNG and the
-banners. That folder isn't part of this pass, so it is a follow-up.
+Who makes it: a change to `marketing/logo.py` and a re-run of `marketing/build.py`, which writes every PNG.
+That folder isn't part of this pass, so it is a follow-up.
 
 ## Before launch, only Lorenzo can do
 

@@ -52,7 +52,7 @@ For different places:
 
 Keep what players already recognise and add one new colour for the new game.
 
-- **Keep the pixel jungle.** The canopy, the flat block colours with stepped corners, Pixelify Sans for headings and
+- **Keep the pixel jungle.** The canopy, the flat block colours with stepped corners, Bungee for headings and
   Atkinson Hyperlegible for reading (DESIGN.md has the full system). It already looks like our own thing and not a
   template.
 - **Gold means money and action.** Coins, the shop, every button. It was already the action colour, and on an economy

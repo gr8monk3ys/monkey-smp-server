@@ -46,7 +46,7 @@ function Head({ name }: { name: string }) {
 
 function Badge({ children, kind }: { children: string; kind: "new" | "away" | "on" }) {
   return (
-    <span className={cx("px-1.5 text-xs font-bold", kind === "new" ? "bg-gold text-ink" : kind === "on" ? "bg-ok text-ink" : "bg-leaf-2 text-bone-2")}>{children}</span>
+    <span className={cx("px-1.5 text-xs font-bold", kind === "new" ? "bg-bone text-ink" : kind === "on" ? "bg-ok text-ink" : "bg-leaf-2 text-bone-2")}>{children}</span>
   );
 }
 
@@ -78,9 +78,9 @@ export function PlayerCards({ d, active }: { d: any; active: boolean }) {
       {rows === null && !error && <p className="text-sage">Reading the player list.</p>}
       {rows && !list.length && <p className="text-sage">Nobody has joined yet.</p>}
       {list.length > 0 && (
-        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 xs:grid-cols-2 lg:grid-cols-3">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 xs:grid-cols-2">
           {list.slice(0, CARDS).map((p) => (
-            <li key={p.name} className="flex min-w-0 items-center gap-3 bg-leaf p-2">
+            <li key={p.name} className="flex min-w-0 items-center gap-3 py-1">
               <Head name={p.name} />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">

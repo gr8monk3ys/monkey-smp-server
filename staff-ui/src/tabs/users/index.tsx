@@ -76,7 +76,7 @@ export default function UsersTab({ active }: TabProps) {
         <Message kind="note">{note}</Message>
         {handover && <Handover {...handover} done={() => setHandover(null)} />}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid gap-x-12 gap-y-2 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <Panel title="Logins" meta={users ? `(${users.length})` : undefined}>
           {users === null ? (
             <p className="skeleton h-24" aria-label="Loading" />
@@ -114,7 +114,7 @@ function UserRow({ u, self, act, handover }: { u: User; self?: string; act: Act;
       title={
         <span className="flex flex-wrap items-baseline gap-x-2.5">
           <b className="wrap-anywhere">{u.name}</b>
-          <span className={u.role === "owner" ? "text-gold" : "meta"}>{u.role}</span>
+          <span className={u.role === "owner" ? "text-bone" : "meta"}>{u.role}</span>
           {flags.length > 0 && <span className="meta">{flags.join(", ")}</span>}
         </span>
       }

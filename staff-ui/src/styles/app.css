@@ -1,22 +1,16 @@
-/* The staff page in the website's block language (DESIGN.md, "Staff page"): flat colour, stepped pixel corners from
- * the 14 x 14 SVG frames, no shadows, no gradients, no easing. Tailwind 4 for layout; the brand's tokens below are
- * its theme, so `bg-shade`, `text-sage`, `font-display` and the rest are the site's own colours and faces.
+/* The staff page in the website's language (DESIGN.md, "Staff page"): the site's greens, Bungee over Atkinson, stepped
+ * block frames, no shadows, no gradients, no easing. Sections are split by a line, as on the site: a box is something
+ * to press, something to type in, or a sign. Tailwind 4 for layout; the tokens below are its theme, so `bg-shade`,
+ * `text-sage` and `font-display` are the site's own.
  * The security policy allows no inline style: every look is a class here or a Tailwind utility. */
 @import "tailwindcss";
 @import "./tokens.css";
 
-@font-face {
-  font-family: "Atkinson Hyperlegible Mono";
-  src: url("/fonts/atkinson-mono-latin.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-
 @theme {
-  --color-shade: #0e3122;
-  --color-ground: #133f2b;
-  --color-leaf: #184e35;
-  --color-leaf-2: #1f6142;
+  --color-shade: #0a2419;
+  --color-ground: #0f3324;
+  --color-leaf: #174a33;   /* the site's market band: a row under the pointer, a skeleton */
+  --color-leaf-2: #1c5a3c;
   --color-leaf-3: #2b7a4b;
   --color-bone: #f9f8f5;
   --color-bone-2: #e2dcce;
@@ -27,14 +21,17 @@
   --color-stone: #b6bcad;
   --color-ink: #1a1f23;
   --color-ink-2: #2e3530;
+  --color-dirt: #2a1b13;
+  --color-bedrock: #0f0f13;
+  --color-dusk: #1b1428;
   --color-ok: #b3dcbf;
   --color-warn: #f0a13c;
   --color-bad: #ff8675;
   --color-line-1: #c2871a;
   --color-line-2: #49a36e;
-  --font-display: "Pixelify Sans Monkey", sans-serif;
+  --font-display: "Bungee", Impact, sans-serif;
   --font-body: "Atkinson Hyperlegible Next", sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-mono: "Atkinson Hyperlegible Mono", monospace;
   --radius-*: initial;              /* no rounded corners anywhere (DESIGN.md, Shapes) */
   --shadow-*: initial;              /* no shadows (The No Shadow Rule) */
   --breakpoint-xs: 25rem;           /* 400 px: a phone held upright */
@@ -55,6 +52,7 @@
 @utility frame-stone { border: 6px solid transparent; border-image: var(--frame-stone) 6 fill / 6px; }
 @utility frame-leaf { border: 6px solid transparent; border-image: var(--frame-leaf) 6 fill / 6px; }
 @utility frame-ink { border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px; }
+@utility frame-dusk { border: 6px solid transparent; border-image: var(--frame-dusk) 6 fill / 6px; }
 @utility frame-line { border: 6px solid transparent; border-image: var(--frame-line) 6 / 6px; }
 
 @layer base {
@@ -72,8 +70,9 @@
     font-variant-numeric: tabular-nums;
   }
   h1, h2, h3, h4 { color: var(--bone); font-weight: 700; line-height: 1.2; text-wrap: balance; }
-  h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.04; }
-  h2 { font-family: var(--font-display); font-size: 1.35rem; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.04; }
+  h2 { font-size: 1.35rem; }
   h3 { font-size: 1.125rem; }
   h4 { font-size: 1rem; }
   a { color: var(--gold); text-underline-offset: 3px; }
@@ -102,7 +101,8 @@
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
   .btn:disabled:hover { border-image: var(--frame-bone) 6 / 6px; }
   .btn svg { width: 1.1em; height: 1.1em; flex: none; }
-  .btn-primary { color: var(--ink); border-image: var(--frame-gold) 6 fill / 6px; }
+  /* The colour under a filled frame too: what a contrast check reads, and what shows if the frame doesn't draw. */
+  .btn-primary { background: var(--gold) padding-box; color: var(--ink); border-image: var(--frame-gold) 6 fill / 6px; }
   .btn-primary:hover { color: var(--ink); border-image: var(--frame-gold-hover) 6 fill / 6px; }
   .btn-primary:active:not(:disabled) { border-image: var(--frame-gold-down) 6 fill / 6px; }
   .btn-primary:disabled:hover { border-image: var(--frame-gold) 6 fill / 6px; }
@@ -110,8 +110,8 @@
   .btn-danger:hover { color: var(--bad); border-image: var(--frame-bad-hover) 6 fill / 6px; }
   .btn-danger:disabled:hover { border-image: var(--frame-bad) 6 / 6px; }
   .btn-small { min-height: 36px; padding: 0 0.625rem; font-size: 0.9375rem; }
-  /* A pressed toggle in a group (time range, console view): gold, since it is the chosen action. */
-  .btn[aria-pressed="true"] { color: var(--ink); border-image: var(--frame-gold) 6 fill / 6px; }
+  /* A pressed toggle in a group (time range, console view): stone, since there is nothing left to press. */
+  .btn[aria-pressed="true"] { background: var(--stone) padding-box; color: var(--ink); border-image: var(--frame-stone) 6 fill / 6px; }
   .link {
     padding: 0; border: 0; background: none; color: var(--gold); font-weight: 700; cursor: pointer;
     text-decoration: underline; text-underline-offset: 3px; text-align: left;
@@ -138,9 +138,11 @@
   .label { display: block; margin-bottom: 0.25rem; color: var(--bone); font-weight: 700; font-size: 0.9375rem; }
 
   /* ---------------------------------------------------------------- surfaces */
-  .panel { min-width: 0; padding: 1rem 1.125rem 1.25rem; border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px; }
-  @media (max-width: 30rem) { .panel { padding: 0.75rem 0.75rem 1rem; } }
-  .panel > h3:first-child, .panel-head h3 { font-family: var(--font-display); font-size: 1.2rem; }
+  /* A section: a line above it, as the site's lists have, and its heading in the display face. */
+  .panel { min-width: 0; padding: 1.125rem 0 1.5rem; border-top: 2px solid var(--leaf-2); }
+  .frame-stone + .panel, .frame-stone + div > .panel { margin-top: 1.5rem; }
+  .panel > h3:first-child, .panel-head h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.125rem; }
+  .panel-head h3 .meta { font-family: var(--font-body); }
   .fine { color: var(--sage); font-size: 0.9375rem; max-width: 46em; }
   .meta { color: var(--sage); font-size: 0.875rem; font-weight: 400; }
   .num { color: var(--bone); font-weight: 700; }
@@ -193,7 +195,7 @@
   .log .sent { color: var(--gold); }
 
   /* A small skeleton block while the first answer is on its way: stepped, never a shimmer. */
-  .skeleton { display: block; height: 1rem; background: var(--leaf); }
+  .skeleton { display: block; height: 1rem; background: var(--color-leaf); }
   @media (prefers-reduced-motion: no-preference) {
     .skeleton { animation: blink 1.2s steps(2, jump-none) infinite; }
     .step-in { animation: var(--animate-step-in); }
@@ -211,14 +213,43 @@
 /* Pixel art and the site's pictures. */
 .pixelated { image-rendering: pixelated; }
 
-/* The canopy fringe under the header (the site's own tile, served at /img/ by Caddy). */
-.canopy { height: 24px; background: url("/img/canopy.svg") repeat-x top left / 128px 24px; image-rendering: pixelated; }
+/* The fringe of leaves under the bar, over whatever is below it, as on the site. */
+.canopy { position: absolute; inset: 100% 0 auto; height: 24px; pointer-events: none; background: url("/img/canopy.svg") 0 0 / 128px 24px repeat-x; }
+
+/* ------------------------------------------------------------------ the rail: down through the world
+ * What you can only watch is up in the leaves, what changes the server is in the dirt, and the owner's is on bedrock,
+ * where the thief sits. Each layer starts with a ragged row of its own blocks. */
+.layer { position: relative; }
+.layer::before {
+  content: ""; position: absolute; inset: auto 0 100%; height: 64px; margin-bottom: -16px; pointer-events: none;
+  background: var(--edge) 0 100% / 512px 64px repeat-x; image-rendering: pixelated;
+}
+.layer-dirt { --edge: url("/img/strata-dirt.png"); --sage: #d8c3ab; background: var(--dirt); }
+.layer-bedrock { --edge: url("/img/strata-bedrock.png"); --sage: #b9b9c2; background: var(--bedrock); }
+.rail-link {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 40px; padding: 0 0.5rem; color: var(--bone-2);
+  font-weight: 700; text-decoration: none; border: 6px solid transparent; border-block-width: 2px;
+}
+.rail-link:hover { color: var(--bone); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.rail-link[aria-current="page"] { min-height: 44px; color: var(--bone); border-width: 6px; border-image: var(--frame-ink) 6 fill / 6px; }
+.rail-link[aria-current="page"] svg { color: var(--gold); }
+@media (max-height: 53rem) { .rail-thief { display: none; } }
+
+/* ------------------------------------------------------------------ pictures of the spawn, edge to edge */
+.world { position: relative; overflow: clip; background: var(--shade); }
+.world > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The status word on the picture, outlined as the site's own headline is. */
+.on-world { paint-order: stroke fill; -webkit-text-stroke: 0.16em var(--ink); text-shadow: 0 0.09em 0 var(--ink); }
+
+/* The numbers under it: one row of slots, as a hotbar. */
+.hotbar { display: grid; gap: 2px; background: var(--ink); border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px; }
+.hotbar > div { min-width: 0; padding: 0.625rem 0.75rem 0.75rem; background: var(--shade); }
 
 /* Buttons inside the confirm step, which is stone: an ink outline for Cancel, coral on ink for a step that takes
  * something away (still never a gold fill). */
 @layer components {
   .btn-on-stone { color: var(--ink); border-image: var(--frame-ink) 6 / 6px; }
   .btn-on-stone:hover { color: var(--bone); border-image: var(--frame-ink) 6 fill / 6px; }
-  .btn-danger-solid { color: var(--bad); border-image: var(--frame-ink) 6 fill / 6px; }
+  .btn-danger-solid { background: var(--ink) padding-box; color: var(--bad); border-image: var(--frame-ink) 6 fill / 6px; }
   .btn-danger-solid:hover { color: var(--bone); border-image: var(--frame-shade) 6 fill / 6px; }
 }

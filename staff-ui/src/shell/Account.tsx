@@ -93,7 +93,7 @@ export function Account() {
         <small className="hidden font-normal text-sage sm:inline">{me.role}</small>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" strokeWidth={2.5} />
       </summary>
-      <div className="frame-shade absolute right-0 z-40 mt-1.5 grid max-h-[calc(100dvh-8rem)] w-[min(24rem,calc(100vw-2rem))] gap-3.5 overflow-y-auto overscroll-contain bg-shade bg-clip-padding p-3.5">
+      <div className="frame-ink absolute right-0 z-40 mt-1.5 grid max-h-[calc(100dvh-8rem)] w-[min(24rem,calc(100vw-2rem))] gap-3.5 overflow-y-auto overscroll-contain bg-ink bg-clip-padding p-3.5">
         <p className="m-0">
           Logged in as <b>{me.user}</b>, {me.role}.
         </p>

@@ -67,6 +67,12 @@ staff.monkeysmp.lscaturchio.xyz {
 		file_server
 	}
 
+	# The website's pictures, for the page's own: public already.
+	handle /img/* {
+		root * /srv/monkey/repo/site/public
+		file_server
+	}
+
 	handle {
 		root * /srv/monkey/repo/deploy/staff
 		try_files {path} {path}.html

@@ -75,12 +75,13 @@ function Frame({ meError }: { meError: boolean }) {
   }, [current]);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:bg-[linear-gradient(to_right,var(--color-shade)_15rem,transparent_15rem)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <a href="#main" className="btn btn-primary fixed left-3 top-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
       <Rail tabs={visible} current={current} />
-      <div className="min-w-0">
+      {/* A container, so a picture in a tab can reach both edges of it (100cqw). */}
+      <div className="@container flex min-w-0 flex-col">
         <TopBar tabs={visible} current={current} />
-        <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-[84rem] px-4 pb-16 pt-6 outline-none sm:px-6 lg:px-10 lg:pt-8">
+        <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-[84rem] grow px-4 pb-16 pt-11 outline-none sm:px-6 lg:px-10 lg:pt-14">
           {meError && (
             <p className="msg msg-error mb-4" role="alert">
               The page couldn't ask who you are, so buttons that need a role stay off. Reload to try again.
@@ -94,30 +95,41 @@ function Frame({ meError }: { meError: boolean }) {
             ) : null,
           )}
         </main>
-        {current === "status" && (
-          <footer className="mx-auto max-w-[84rem] px-4 pb-10 sm:px-6 lg:px-10">
-            <p className="fine border-t-2 border-leaf-2 pt-4">
-              Look, don't touch: nothing on this tab can change the server. The other tabs can, and every change is
-              logged with your name. Please keep the address and your password to yourself.
-            </p>
-          </footer>
-        )}
+        <Bedrock />
       </div>
     </div>
   );
 }
 
-function Brand({ className }: { className?: string }) {
+function Brand({ className, small }: { className?: string; small?: boolean }) {
   return (
-    <a href="#status" aria-label="Monkey SMP staff" className={cx("flex shrink-0 items-center gap-2.5 text-bone no-underline hover:text-bone", className)}>
-      <img src="/img/monkey.svg" alt="" width={32} height={32} className="pixelated size-8 shrink-0" />
-      {/* On a phone the mark alone: the row has the status word and the account menu to fit. */}
-      <span className="hidden font-display text-xl leading-none sm:inline">
-        Monkey <span className="text-gold">SMP</span> <span className="text-sage">staff</span>
-      </span>
+    <a href="#status" aria-label="Monkey SMP staff" className={cx("shrink-0 text-bone no-underline hover:text-bone", className)}>
+      {small ? (
+        // On a phone the mark alone: the row has the status word and the account menu to fit.
+        <img src="/img/monkey.svg" alt="" width={36} height={36} className="pixelated size-9" />
+      ) : (
+        <>
+          <img src="/img/logo.png" alt="" width={176} height={32} className="pixelated h-8 w-44" />
+          <span className="mt-1.5 block font-display text-sm leading-none text-sage">Staff</span>
+        </>
+      )}
     </a>
   );
 }
+
+/** The bottom of the page, on a phone and a tablet: there is no rail there, so bedrock is here. */
+function Bedrock() {
+  return (
+    <footer className="layer layer-bedrock mt-24 px-4 pb-8 pt-6 sm:px-6 lg:hidden">
+      <Thief className="absolute bottom-[calc(100%-4px)] right-6 w-24" />
+      <p className="fine">Every change here is logged with your name. Keep the address and your password to yourself.</p>
+    </footer>
+  );
+}
+
+const Thief = ({ className }: { className?: string }) => (
+  <img src="/img/thief-sit.webp" alt="" width={480} height={628} className={cx("pointer-events-none h-auto", className)} loading="lazy" />
+);
 
 /** The status word and its mark, linked to the Status tab, in the header of every tab. */
 function Pulse() {
@@ -128,7 +140,7 @@ function Pulse() {
   }, [v?.word]); // eslint-disable-line react-hooks/exhaustive-deps
   const checked = status.data ? new Date(status.data.checked) : null;
   return (
-    <a href="#status" className="frame-shade flex min-h-11 min-w-0 items-center gap-2.5 px-2 py-1 text-bone no-underline hover:text-bone" aria-live="polite">
+    <a href="#status" className="flex min-h-11 min-w-0 items-center gap-2.5 text-bone no-underline hover:text-bone hover:underline hover:decoration-gold hover:decoration-2 hover:underline-offset-4" aria-live="polite">
       <span className="sr-only">Server: </span>
       <Mark kind={v?.kind ?? "unknown"} className="size-3.5" />
       <span className="min-w-0 truncate font-bold">{v?.word ?? "Checking"}</span>
@@ -143,9 +155,9 @@ function Pulse() {
 
 function TopBar({ tabs, current }: { tabs: typeof TABS; current: string }) {
   return (
-    <div className="sticky top-0 z-30 bg-leaf-2">
+    <div className="sticky top-0 z-30 bg-shade">
       <header className="flex items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 lg:px-10">
-        <Brand className="lg:hidden" />
+        <Brand small className="lg:hidden" />
         <div className="ml-auto flex min-w-0 items-center gap-2 lg:ml-0">
           <Pulse />
         </div>
@@ -180,7 +192,7 @@ function PhoneTabs({ tabs, current }: { tabs: typeof TABS; current: string }) {
           aria-current={t.id === current ? "page" : undefined}
           className={cx(
             "shrink-0 whitespace-nowrap border-b-4 px-3 pb-2 pt-1 font-bold no-underline",
-            t.id === current ? "border-bone text-bone" : "border-transparent text-sage hover:text-bone",
+            t.id === current ? "border-gold text-bone" : "border-transparent text-sage hover:text-bone",
           )}
         >
           {t.label}
@@ -190,45 +202,48 @@ function PhoneTabs({ tabs, current }: { tabs: typeof TABS; current: string }) {
   );
 }
 
-/** On a wide screen: the tabs in a rail on the left, grouped by job. */
+/** On a wide screen: the tabs in a rail on the left, grouped by job, down through the ground (app.css, "the rail"). */
+const LAYERS = [
+  { group: "Watching", look: "pb-14" },
+  { group: "Running", look: "layer layer-dirt pb-14 pt-5" },
+  { group: "Owner", look: "layer layer-bedrock grow pt-5" },
+] as const;
+
 function Rail({ tabs, current }: { tabs: typeof TABS; current: string }) {
-  const groups = ["Watching", "Running", "Owner"] as const;
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-shade px-4 py-5 lg:flex">
-      <Brand />
-      <nav aria-label="Sections" className="flex flex-col gap-5">
-        {groups.map((g) => {
-          const mine = tabs.filter((t) => t.group === g);
-          if (!mine.length) return null;
-          return (
-            <div key={g}>
-              <p className="mb-1.5 px-2 text-sm text-sage">{g}</p>
-              <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-                {mine.map((t) => {
-                  const Icon = ICONS[t.id];
-                  const on = t.id === current;
-                  return (
-                    <li key={t.id}>
-                      <a
-                        href={`#${t.id}`}
-                        aria-current={on ? "page" : undefined}
-                        className={cx(
-                          "flex min-h-11 items-center gap-3 px-2 font-bold no-underline",
-                          on ? "frame-gold -mx-1.5 text-ink hover:text-ink" : "text-bone-2 hover:bg-leaf hover:text-bone",
-                        )}
-                      >
-                        {Icon && <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={2.25} />}
-                        {t.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-      </nav>
-      <p className="mt-auto px-2 text-xs text-hint">Every change here is logged with your name.</p>
+    <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-shade [scrollbar-width:none] lg:block">
+      <div className="flex min-h-full flex-col">
+        <Brand className="px-5 pb-5 pt-4" />
+        <nav aria-label="Sections" className="flex grow flex-col">
+          {LAYERS.map(({ group, look }) => {
+            const mine = tabs.filter((t) => t.group === group);
+            return (
+              <div key={group} className={cx("flex flex-col px-3", look)}>
+                {mine.length > 0 && <p className="mb-1 px-3.5 text-sm text-sage">{group}</p>}
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {mine.map((t) => {
+                    const Icon = ICONS[t.id];
+                    return (
+                      <li key={t.id}>
+                        <a href={`#${t.id}`} aria-current={t.id === current ? "page" : undefined} className="rail-link">
+                          {Icon && <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={2.25} />}
+                          {t.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {group === "Owner" && (
+                  <div className="mt-auto flex items-end gap-2 pb-4 pl-3.5 pt-4">
+                    <p className="text-xs text-sage">Every change here is logged with your name.</p>
+                    <Thief className="rail-thief w-20 shrink-0" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </div>
     </aside>
   );
 }

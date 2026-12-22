@@ -50,6 +50,7 @@ def test_it_listens_on_this_machine_only():
 def test_the_steps_never_open_the_page_to_the_internet():
     commands = [line.strip() for block in re.findall(r"```sh\n(.*?)```", DOC, re.S) for line in block.splitlines()]
     assert "sudo tailscale serve --bg 8131" in commands
+    assert DOC.index('"autogroup:shared"') < DOC.index("share the box with them")       # narrowed first, then shared
     assert not [c for c in commands if "funnel" in c and not c.split("#")[0].rstrip().endswith("off")]
     assert not [c for c in commands if re.search(r"ufw|iptables|firewall", c)]
     for name in re.findall(r"deploy/[\w.-]+\.sh", DOC):
@@ -65,9 +66,12 @@ FAKES = {
     "id": 'echo "${FAKE_ID:-0}"',
     "sleep": ":",
     "systemctl": 'echo "systemctl $*" >>"$FAKE_CALLS"\n'
-                 'case "$*" in "is-active --quiet caddy.service") exit "${FAKE_CADDY_ON:-3}" ;; esac',
+                 'case "$*" in\n  "is-active --quiet caddy.service") exit "${FAKE_CADDY_ON:-3}" ;;\n'
+                 '  is-active*) case " $FAKE_ON " in *" $3 "*) exit 0 ;; esac; exit 3 ;;\n'
+                 '  "restart $FAKE_WONT_START") echo "Job for $2 failed." >&2; exit 1 ;;\nesac',
     "runuser": 'while [ "$1" != -- ]; do shift; done\nshift\necho "1 owner ready"',
-    "caddy": 'echo "caddy $*" >>"$FAKE_CALLS"\nexit "${FAKE_RC_caddy:-0}"',
+    "caddy": 'echo "caddy $*" >>"$FAKE_CALLS"\n'
+             'case $1 in version) echo "${FAKE_CADDY:-v2.11.4 h1:abc=}"; exit 0 ;; esac\nexit "${FAKE_RC_caddy:-0}"',
     "chown": 'echo "chown $*" >>"$FAKE_CALLS"',
     "tailscale": 'echo "tailscale $*" >>"$FAKE_CALLS"\ncase $1 in\n'
                  '  status) printf %s "$FAKE_STATUS" ;;\n  serve) printf %s "$FAKE_SERVE" ;;\nesac',
@@ -116,9 +120,13 @@ def test_install_starts_the_page_and_leaves_tailscale_to_the_owner(box):
     assert done.code == 0, done.out
     assert box.site.read_text() == HOME
     for unit in ("monkey-staff.timer", "monkey-panel.service", "monkey-staff-web.service"):
-        assert f"systemctl enable --now {unit}" in done.calls
+        assert {f"systemctl enable --now {unit}", f"systemctl restart {unit}"} & set(done.calls)
+        assert [c for c in done.calls if c.startswith("systemctl enable") and c.endswith(unit)]
     assert f"next: sudo tailscale serve --bg 8131, and the page is at https://{NAME}" in done.out
     assert changes(done.calls) == []
+    # The logins' folder is there, and private, before the web server that must not see it starts.
+    auth = next(n for n, c in enumerate(done.calls) if re.match(r"install -d -m 700 -o monkey .*/auth$", c))
+    assert auth < done.calls.index("systemctl restart monkey-staff-web.service")
     # Once it is shared, the last line is the address.
     assert box.run("--install", FAKE_SERVE=json.dumps(SERVED)).out.rstrip().endswith(f"the staff page: https://{NAME}")
 
@@ -141,7 +149,42 @@ def test_a_page_that_lets_a_visit_in_or_does_not_answer_is_taken_away(box, wrong
     assert done.calls[-1] == "systemctl disable --now monkey-staff-web.service" and not box.site.exists()
 
 
+@pytest.mark.parametrize("unit", ["monkey-staff-web.service", "monkey-panel.service"])
+def test_a_service_that_does_not_start_is_said_and_the_web_server_is_off(box, unit):
+    done = box.run("--install", FAKE_WONT_START=unit)
+    assert done.code == 1 and f"journalctl -u {unit}" in done.out and "did not start" in done.out
+    assert not box.site.exists()
+    if "web" in unit:
+        assert done.calls[-1] == f"systemctl disable --now {unit}"
+
+
+# Every way Tailscale can hold a page open to the internet: in the background or in a terminal, web or plain TCP, on
+# any of Funnel's three ports, to the page or straight to the controls behind it.
+def web(port, to, funnel=True):
+    return {"Web": {f"{NAME}:{port}": {"Handlers": {"/": {"Proxy": to}}}},
+            **({"AllowFunnel": {f"{NAME}:{port}": True}} if funnel else {})}
+
+
+OPEN = [(web(443, "http://127.0.0.1:8131"), "funnel --https=443"),
+        (web(8443, "http://localhost:8131/"), "funnel --https=8443"),
+        ({"Foreground": {"abc": web(443, "http://127.0.0.1:8131")}}, "funnel --https=443"),
+        ({**SERVED, "Foreground": {"abc": web(10000, "http://127.0.0.1:8131")}}, "funnel --https=10000"),
+        ({"TCP": {"10000": {"TCPForward": "127.0.0.1:8131"}}, "AllowFunnel": {f"{NAME}:10000": True}}, "=10000"),
+        (web(443, "http://127.0.0.1:8130"), "funnel --https=443"),
+        (web(443, "http://127.0.0.1:8130", funnel=False), "no login in front")]
+
+
+@pytest.mark.parametrize(("served", "said"), OPEN)
+def test_a_page_open_to_the_internet_is_a_problem(box, served, said):
+    done = box.run("--check", FAKE_SERVE=json.dumps(served))
+    assert "PROBLEM: Tailscale" in done.out and said in done.out
+    done = box.run("--install", FAKE_SERVE=json.dumps(served))
+    assert done.code == 1 and said in done.out and not box.site.exists()
+
+
 @pytest.mark.parametrize(("env", "said"), [
+    ({"FAKE_CADDY": "2.6.2"}, "older than 2.11.4"),
+    ({"FAKE_CADDY": "v2.11.3 h1:abc="}, "older than 2.11.4"),
     ({"FAKE_ID": "1000"}, "run as root"),
     ({"FAKE_STATUS": ""}, "Tailscale is not signed in"),
     ({"FAKE_STATUS": '{"Self": {"DNSName": "evil.example.com."}}'}, "Tailscale is not signed in"),
@@ -175,6 +218,9 @@ def test_remove_stops_it_and_keeps_the_logins(box, tmp_path):
     assert done.code == 0 and not box.site.exists() and (tmp_path / "staff").is_dir()
     assert "systemctl disable --now monkey-staff-web.service" in done.calls
     assert "sudo tailscale serve --https=443 off" in done.out and changes(done.calls) == []
+    assert "can't tell" in box.run("--remove", FAKE_SERVE="").out
+    done = box.run("--remove", FAKE_ON="monkey-panel.service")
+    assert done.code == 1 and "monkey-panel.service still runs" in done.out and "page is off" not in done.out
     assert box.run("--on").code == 2
 
 
@@ -191,6 +237,7 @@ def free_port() -> int:
 def page(tmp_path_factory):
     """deploy/Caddyfile.staff-home as it is, but for its ports and folders, before the real panel."""
     if not shutil.which("caddy"):
+        assert not os.environ.get("GITHUB_ACTIONS"), "CI must run these: ci.yml installs Caddy"
         pytest.skip("needs caddy")
     folder = tmp_path_factory.mktemp("home")
     panel = staff_preview.make_panel(folder)

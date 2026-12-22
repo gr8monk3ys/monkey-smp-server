@@ -28,10 +28,11 @@ These are the owner's steps. Run each command on the box.
 has a store, so decide which plan fits before step 2. The cheapest paid one, Standard, was $8 a user a month on 22 Dec
 2026 (https://tailscale.com/pricing). Someone you only share the box with uses their own account.
 
-1. Install Tailscale and Caddy (Arch):
+1. Install Tailscale and Caddy (Arch). Step 4 stops if Caddy is older than 2.11.4; this brings the whole box up to
+   date, so do it while nobody plays.
 
    ```sh
-   sudo pacman -S --needed tailscale caddy
+   sudo pacman -Syu --needed tailscale caddy
    ```
 
 2. Start Tailscale and sign in. The second command prints a link: open it and sign in, which makes your account the
@@ -41,6 +42,9 @@ has a store, so decide which plan fits before step 2. The cheapest paid one, Sta
    sudo systemctl enable --now tailscaled
    sudo tailscale up
    ```
+
+   Then, on the Machines page of Tailscale's admin console, open the box's menu (the three dots) and choose **Disable
+   Key Expiry**. Otherwise the box drops out of the network after 180 days and the page stops loading.
 
 3. Give the box a plain name if its name says something private. The next steps put `MACHINE.TAILNET.ts.net` in the
    public list of certificates, where anyone can read the name (not open the page).
@@ -84,18 +88,18 @@ The page is at `https://MACHINE.TAILNET.ts.net`, which steps 4 and 8 print in fu
 
 ## Let another staff member in
 
-1. In Tailscale's admin console, on the Machines page, share the box with them (Share, then an invite link). They get
-   this one machine and nothing else of your network.
-2. Sharing gives them every port on the box that your network can reach, SSH included. In the console's access
-   controls, put these two rules in place of the one that allows everything, so people you share with
-   (`autogroup:shared`) reach port 443 only:
+1. First narrow what a shared person can reach: by default that is every port on the box, SSH included. In Tailscale's
+   admin console, on the Access controls page, find the `"grants"` list and replace the one entry in it that allows
+   everything (`"src": ["*"], "dst": ["*"]`) with these two. Leave the rest of the file. People you share with
+   (`autogroup:shared`) then reach port 443 only:
 
    ```json
-   {"grants": [
-     {"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
-     {"src": ["autogroup:shared"], "dst": ["*"], "ip": ["443"]}
-   ]}
+   {"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
+   {"src": ["autogroup:shared"], "dst": ["*"], "ip": ["443"]},
    ```
+
+2. On the Machines page, share the box with them (Share, then an invite link). They get this one machine and nothing
+   else of your network.
 
 3. Make their login (`moderator`, `admin` or `owner`) and pass its link on privately:
 
@@ -126,6 +130,7 @@ To take someone out, disable their login on the page's Users tab and stop sharin
 | What you see | What to do |
 |---|---|
 | The address doesn't load at all | Tailscale is off on the phone, or the box is off or waiting for its disk password |
+| It stopped loading after months | The box's Tailscale key ran out (step 2): `sudo tailscale up --force-reauth`, at the box itself, then turn key expiry off |
 | 502, or "the page does not answer" in `--check` | `journalctl -u monkey-staff-web -u monkey-panel -n 30`, then step 4 again |
 | 403 with an empty page | It was opened by something other than its `ts.net` name |
 | "No reading yet" | The status job runs every 2 minutes. Longer than that: `journalctl -u monkey-staff -n 30` |
@@ -133,6 +138,7 @@ To take someone out, disable their login on the page's Users tab and stop sharin
 
 Where this was read, 22 Dec 2026: Tailscale's docs for [Serve](https://tailscale.com/docs/features/tailscale-serve), the
 [serve command](https://tailscale.com/docs/reference/tailscale-cli/serve),
-[HTTPS](https://tailscale.com/docs/how-to/set-up-https-certificates) and
+[HTTPS](https://tailscale.com/docs/how-to/set-up-https-certificates),
+[key expiry](https://tailscale.com/docs/features/access-control/key-expiry) and
 [sharing](https://tailscale.com/docs/features/sharing). The page's web server was tried with the real Caddy and the real
 panel; the Tailscale steps have not been run on the box yet.

@@ -1,7 +1,7 @@
 # Season 1 trailer brief
 
 Draft for Lorenzo. A 45-second trailer (cut-downs at 30 s and 15 s), for YouTube, the site, and TikTok and Shorts
-as 9:16 crops. The old trailer (`marketing/trailer.py`) is built from modded footage, so this needs new footage from
+as 9:16 crops. The old trailer was built from modded footage, so this needs new footage from
 the closed beta (late January).
 
 ## The job

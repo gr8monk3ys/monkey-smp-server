@@ -351,8 +351,8 @@ from real Saturday events once there are three or four good ones.
   going down. Export 9:16 (TikTok, Shorts, Reels) and 16:9 (the site, YouTube). Show the join address for the
   channel on screen for the last 3 seconds.
 - **Storage.** Raw recordings in `D:\DevData\monkey-smp-marketing\footage\real\`, never in the repo.
-- **The site.** When three or four real clips exist, cut a new trailer from them (`marketing/trailer.py`)
-  and change the caption to say what it shows. The "staged" caption goes with the old trailer.
+- **The site.** When three or four real clips exist, cut a new trailer from them and caption it with
+  what it shows.
 
 Posting a clip is an owner's call, every time.
 

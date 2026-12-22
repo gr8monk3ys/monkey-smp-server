@@ -5,8 +5,7 @@
     python tools/local_ci.py --open --force      check them again even if they have one
     python tools/local_ci.py 68 --dry-run        check, post nothing
 
-For when Actions can't run (this private repo's included minutes ran out in October 2026, and the account's
-Actions budget is $0), and for the checks a PR needs before review either way. It needs `git` and an
+For when Actions can't run (they stopped for a while in October 2026, when the account's minutes ran out), and for the checks a PR needs before review either way. It needs `git` and an
 authenticated `gh` (it posts statuses with `gh api`; it reads no token itself).
 
 Each PR's head is checked out into a temporary worktree (never this checkout), then THIS file's

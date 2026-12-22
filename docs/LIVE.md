@@ -22,9 +22,8 @@ repo (tag vX.Y.Z) <-- git fetch every 5 min -- VPS: monkey-deploy.timer --> dock
 A deploy restarts the server, so it should happen at a point someone chose and checked: a release tag. Players
 need nothing from a release (they join with a plain client, Java or Bedrock). So the VPS follows the newest
 `vX.Y.Z` tag. To make any merge to `main` go live instead, set
-`TRACK=main` in `/etc/monkey-deploy.env`. GitHub Actions doesn't start in this private repo right now
-(billing), and the VPS pulls rather than being pushed to, so nothing here depends on Actions or on an
-SSH key into the server.
+`TRACK=main` in `/etc/monkey-deploy.env`. The VPS pulls rather than being pushed to, so
+nothing here depends on GitHub Actions or on an SSH key into the server.
 
 ### The release gate
 
@@ -737,8 +736,8 @@ with that link. If memory use in those reports keeps climbing from day to day, s
 restart only hides it. Log: `journalctl -u monkey-restart -n 50`. To restart now as the timer would, as
 `monkey`: `RESTART_MIN_UPTIME=0 sh /srv/monkey/repo/deploy/monkey-deploy.sh --restart`.
 
-**The weekly update check** runs `tools/check_updates.py` against the live release, since the GitHub Actions
-check can't run in this private repo. It posts every Monday, with the report attached when there is anything
+**The weekly update check** runs `tools/check_updates.py` against the live release, so the check
+doesn't depend on GitHub Actions. It posts every Monday, with the report attached when there is anything
 newer, so a Monday without a post means the timer is broken. It changes nothing: taking an update is still
 `check_updates.py --apply` on a PC, the smoke test and a release (docs/MAINTAINING.md). Run it now with
 `sudo systemctl start monkey-updates`; log: `journalctl -u monkey-updates`.

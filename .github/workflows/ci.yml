@@ -2,7 +2,7 @@ name: CI
 
 # What runs when (docs/MAINTAINING.md, "Tests"): every push to a PR runs tools/checks.py, the same checks a
 # maintainer runs (python tools/checks.py) and tools/local_ci.py posts when Actions can't run. The boot jobs cost
-# far more (Windows minutes count double on this private repo), so `checks.py --boots` decides which a run needs:
+# far more (Windows minutes count double), so `checks.py --boots` decides which a run needs:
 # none for a draft PR, the ones its change can break for a ready one, all of them for a release tag, a manual
 # run or a PR labelled `boot`.
 on:
@@ -180,7 +180,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS minutes cost 10x on this private repo: only on manual runs and for releases
+        # macOS runners are slow and scarce: only on manual runs and for releases
         # (the macos input is true there and absent on pushes and pull requests).
         os: ${{ fromJSON(inputs.macos && '["Linux", "macOS"]' || '["Linux"]') }}
     runs-on: ${{ matrix.os == 'macOS' && 'macos-latest' || 'ubuntu-latest' }}

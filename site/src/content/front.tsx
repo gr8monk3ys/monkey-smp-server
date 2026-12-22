@@ -42,7 +42,7 @@ export const features: { item: ItemName; title: string; text: ReactNode }[] = [
 export const shots: { name: string; alt: string; caption: string }[] = [
   { name: "in-game-plaza", caption: "The plaza at spawn. No PvP here.",
     alt: "The spawn plaza in Minecraft: market stalls, a pool with a red heart over it and a stone monkey's head behind" },
-  { name: "in-game-tree", caption: "The heart tree. The stairs go all the way up.",
+  { name: "in-game-tree", caption: "The Heart Tree. You can climb it.",
     alt: "A huge jungle tree with two wooden decks and a staircase round its trunk, lanterns in its leaves" },
   { name: "in-game-shop", caption: "The shop's ore page. Hover to see what it pays.",
     alt: "The server shop's ore menu open in Minecraft, with the sell price of a diamond showing" },

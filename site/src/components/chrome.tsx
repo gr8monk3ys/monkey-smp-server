@@ -1,4 +1,4 @@
-import { config, type LinkKey, target } from "@/lib/config";
+import { config, type LinkKey, storeOpen, target } from "@/lib/config";
 import { newestWrapped } from "@/lib/wrapped";
 import { ConfigLink } from "./links";
 import { Dock, Plaque } from "./plaque";
@@ -15,9 +15,8 @@ function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
 }
 
-/** The strip above the nav until the cutover, on every page but the front one (which says it itself): Season I is still running here, and Season 1 (free, no mods, Java
- * and Bedrock) is what people arriving from the new marketing are looking for. Remove it when the relaunch site
- * replaces this one. */
+/** The strip above the nav until the cutover, on every page but the front one (which says it itself): Season I is still running
+ * here, and Season 1 is what people arriving from the new marketing are looking for. Remove it once Season 1 is on. */
 function NextSeason({ here }: { here: Here }) {
   return (
     <p className="next-season">
@@ -116,7 +115,9 @@ export function Footer({ here = "elsewhere" }: { here?: Here }) {
           by or associated with Mojang or Microsoft.
         </p>
       </footer>
-      <Dock address={config.ADDRESS} store={target("STORE_URL")} />
+      <Dock address={config.ADDRESS}
+        link={storeOpen ? { label: "Store", to: "STORE_URL", ...target("STORE_URL") }
+          : { label: "Discord", to: "DISCORD_INVITE", ...target("DISCORD_INVITE") }} />
     </>
   );
 }

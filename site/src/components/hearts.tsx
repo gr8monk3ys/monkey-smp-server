@@ -30,25 +30,26 @@ export function Hearts() {
     setHearts(hearts - 1);
     setSaid(hearts === 1 ? "That was your last one. You're out for 24 hours." : "They're walking away with one of yours.");
   };
+  const back = () => {
+    setHearts(BACK);
+    setSaid("Back in with 3. Your base is still yours.");
+  };
   return (
     <div className="hearts">
       <p className="row" role="img" aria-label={`${hearts} hearts`}>
         {Array.from({ length: Math.max(START, hearts) }, (_, i) => <Heart key={i} full={i < hearts} />)}
       </p>
       <p className="said" aria-live="polite">{said}</p>
-      {hearts > 0 ? (
-        <p className="moves">
-          <button type="button" onClick={kill}>Win a fight</button>
-          <button type="button" className="ghost" onClick={killed}>Lose a fight</button>
+      <p className="moves">
+        {hearts > 0 && <button type="button" onClick={kill}>Win a fight</button>}
+        {/* One button with two jobs, so whoever pressed it down to zero from a keyboard doesn't lose their place. */}
+        <button type="button" className={hearts > 0 ? "ghost" : undefined} onClick={hearts > 0 ? killed : back}>
+          {hearts > 0 ? "Lose a fight" : "Come back tomorrow"}</button>
+        {hearts > 0 && (
           <button type="button" className="ghost" onClick={() => setSaid("Costs nothing. Only players can take a heart.")}>
             Fall in lava</button>
-        </p>
-      ) : (
-        <p className="moves">
-          <button type="button" onClick={() => { setHearts(BACK); setSaid("Back in with 3. Your base is still yours."); }}>
-            Come back tomorrow</button>
-        </p>
-      )}
+        )}
+      </p>
     </div>
   );
 }

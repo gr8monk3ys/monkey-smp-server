@@ -167,8 +167,8 @@ export default function Home() {
           <Place as="ul" className="rules">
             {rules.map((r) => <li key={r.title}><h3>{r.title}</h3><p>{r.text}</p></li>)}
           </Place>
-          <p className="small"><a href="/guide/rules">The full rulebook</a> has every rule and what breaking it
-            costs.</p>
+          <p className="small">Raids, betrayals and bad deals are part of the game: if it isn&apos;t inside a claim, it can
+            be taken. <a href="/guide/rules">The full rulebook</a> has every rule and what breaking it costs.</p>
         </section>
 
         <section id="store" className="deep store">

@@ -148,8 +148,8 @@ export function ServerStatus({ url, mapUrl, launchAt, builtPhase, line = false }
     ? show(view.report, view.now, launch, mapUrl)
     : show(null, builtPhase === "preseason" ? launch - 1 : launch, launch, mapUrl);
 
-  // Before a season the countdown above it says all of this.
-  if (!line && shown.phase === "preseason") return null;
+  // Until the season opens the countdown says all of this, and a report still speaks for the season before it.
+  if (!line && (shown.phase === "preseason" || (view && view.now < launch))) return null;
 
   if (line) {
     return (

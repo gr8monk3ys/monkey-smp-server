@@ -19,16 +19,16 @@ export const rules: Tablet[] = [
     text: "Hearts come from real fights. Trade kills with a friend or a second account and staff take them back.",
   },
   {
+    title: "One account each",
+    text: "A second account, or playing on a friend's, needs staff approval. Out of hearts means out for the 24 hours.",
+  },
+  {
     title: "Keep real money out of it",
     text: "Don't buy or sell items, hearts, land or accounts for real money.",
   },
   {
     title: "Be decent",
     text: "No slurs, hate or harassment, and never share anyone's personal information. There are kids here.",
-  },
-  {
-    title: "Everything else is fair",
-    text: "Raids, betrayals and bad deals are part of the game. If it isn't inside a claim, it can be taken.",
   },
 ];
 

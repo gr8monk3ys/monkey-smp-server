@@ -478,6 +478,7 @@ main:has(.lost) + footer .thief { display: none; }
   .foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .foot-home { grid-column: 1 / -1; }
   footer .thief { width: 110px; bottom: calc(100% + 40px); }
+  #kit { padding-bottom: 220px; }
 }
 
 @media (max-width: 760px) {

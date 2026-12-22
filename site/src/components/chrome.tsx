@@ -15,9 +15,18 @@ function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
 }
 
-/** The strip above the nav until the cutover, on every page but the front one (which says it itself): Season I is still running
- * here, and Season 1 is what people arriving from the new marketing are looking for. Remove it once Season 1 is on. */
+/** The strip above the nav until the cutover: Season I is still running here, and Season 1 is what people arriving
+ * from the new marketing are looking for. The front page has the opening date in full, so there it says the other half:
+ * what the address leads to today. Remove it once Season 1 is on. */
 function NextSeason({ here }: { here: Here }) {
+  if (here === "home") {
+    return (
+      <p className="next-season">
+        <strong>Until 23 Jan the server is still Season I,</strong> with the old
+        modpack. <a href="/season-1">What&apos;s changing</a>
+      </p>
+    );
+  }
   return (
     <p className="next-season">
       <strong>Season 1 opens Sat 30 Jan, 5 PM PT:</strong> a fresh world, free to play, Java and Bedrock, no
@@ -42,7 +51,7 @@ export function Canopy({ here = "elsewhere" }: { here?: Here }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      {here !== "home" && <NextSeason here={here} />}
+      <NextSeason here={here} />
       <header className="canopy">
         <a className="brand" href={here === "home" ? "#" : "/"}>
           <img src="/kit/logo-1408w.png" alt="Monkey SMP" width={264} height={48} />

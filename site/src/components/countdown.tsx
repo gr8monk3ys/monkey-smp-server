@@ -63,7 +63,7 @@ export function Countdown({ launchAt, stage, children }:
         })}
       </p>
       <p id="countdown" hidden={!running}>
-        {live ? "The server is open: copy the address below and join." : yours}
+        {live ? "The server is open: copy the address and join." : yours}
       </p>
     </div>
   );

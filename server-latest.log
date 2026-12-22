@@ -1,0 +1,427 @@
+[21:06:04] [ServerMain/INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2) on Linux 7.0.0-1018-aws (amd64)
+[21:06:04] [ServerMain/INFO]: [bootstrap] Loading Paper 26.2-135-ver/26.2@e4d6dfd (2026-10-25T11:18:00Z) for Minecraft 26.2
+[21:06:04] [ServerMain/INFO]: [PluginInitializerManager] Initializing plugins...
+[21:06:05] [ServerMain/INFO]: [PluginInitializerManager] Initialized 23 plugins
+[21:06:05] [ServerMain/INFO]: [PluginInitializerManager] Paper plugins (3):
+ - Chunky (1.5.120), EconomyShopGUI (7.4.0), FancyNpcs (2.12.1)
+[21:06:05] [ServerMain/INFO]: [PluginInitializerManager] Bukkit plugins (20):
+ - ChunkSpawnerLimiter (5.1.0), CoreProtect (24.1), DeluxeTags (1.10.1-Release), DonutAuctionHouse (2.0.1), Essentials (2.22.0), EssentialsSpawn (2.22.0), Geyser-Spigot (2.11.3-SNAPSHOT), GriefPrevention (16.18.7), LPC (4.4.0), LifeStealZ (2.21.1), LuckPerms (5.5.95), PlaceholderAPI (2.12.3), PvPManager (4.0.30), UltraCosmetics (3.16-RELEASE), Vault (2.21.0), ViaBackwards (5.13.0), ViaVersion (5.13.0), WorldEdit (7.4.6+7648-00664b0), WorldGuard (7.0.19+2400-f395a16), floodgate (2.2.5-SNAPSHOT (b141-81b65cc))
+[21:06:08] [DataConverter MCTypeRegistry init thread/INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Initialising converters for DataConverter...
+[21:06:08] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[21:06:08] [DataConverter MCTypeRegistry init thread/INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Finished initialising converters for DataConverter in 450.0ms
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-boss, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-camera, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-clips, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-drops, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-events, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-finale, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-firsts, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-lore, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-nights, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-npcs, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-omens, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-rules, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-spawn, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack file/monkey-wardrobe, loading it automatically
+[21:06:08] [ServerMain/INFO]: Found new data pack paper, loading it automatically
+[21:06:09] [Worker-Main-1/INFO]: No existing world data, creating new world
+[21:06:10] [ServerMain/INFO]: Loaded 1585 recipes
+[21:06:10] [ServerMain/INFO]: Loaded 1730 advancements
+[21:06:10] [Server thread/INFO]: Starting minecraft server version 26.2
+[21:06:10] [Server thread/INFO]: Loading properties
+[21:06:10] [Server thread/INFO]: This server is running Paper version 26.2-135-ver/26.2@e4d6dfd (2026-10-25T11:18:00Z) (Implementing API version 26.2.build.135-stable)
+[21:06:10] [Server thread/INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[21:06:10] [Server thread/INFO]: Server Ping Player Sample Count: 12
+[21:06:10] [Server thread/INFO]: Using 4 threads for Netty based IO
+[21:06:10] [Server thread/WARN]: [Configurations] The global config file didn't have a version set, assuming latest
+[21:06:10] [Server thread/INFO]: [MoonriseCommon] Paper is using 1 worker threads, 1 I/O threads
+[21:06:10] [Server thread/WARN]: [Configurations] The world defaults config file didn't have a version set, assuming latest
+[21:06:10] [Server thread/INFO]: Default game type: SURVIVAL
+[21:06:10] [Server thread/INFO]: Generating keypair
+[21:06:10] [Server thread/INFO]: Starting Minecraft server on *:25565
+[21:06:10] [Server thread/INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[21:06:10] [Server thread/INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] [UltraCosmetics] Loading 1 libraries... please wait
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/7.1.0/HikariCP-7.1.0.pom
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.pom
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-parent/2.0.17/slf4j-parent-2.0.17.pom
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-bom/2.0.17/slf4j-bom-2.0.17.pom
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/7.1.0/HikariCP-7.1.0.jar
+[21:06:11] [BasicRepositoryConnector-maven-central.storage-download.googleapis.com-0-0/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] [UltraCosmetics] Loaded library /tmp/monkey/MonkeySMP-Server/server/libraries/com/zaxxer/HikariCP/7.1.0/HikariCP-7.1.0.jar
+[21:06:11] [Server thread/INFO]: [SpigotLibraryLoader] [UltraCosmetics] Loaded library /tmp/monkey/MonkeySMP-Server/server/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] [PvPManager] Loading 2 libraries... please wait
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-parent/2.0.13/slf4j-parent-2.0.13.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-bom/2.0.13/slf4j-bom-2.0.13.pom
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar
+[21:06:12] [BasicRepositoryConnector-maven-central.storage-download.googleapis.com-1-0/INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] [PvPManager] Loaded library /tmp/monkey/MonkeySMP-Server/server/libraries/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar
+[21:06:12] [Server thread/INFO]: [SpigotLibraryLoader] [PvPManager] Loaded library /tmp/monkey/MonkeySMP-Server/server/libraries/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+[21:06:12] [Server thread/INFO]: [ViaVersion] Loading server plugin ViaVersion v5.13.0
+[21:06:12] [Server thread/INFO]: [ViaVersion] ViaVersion 5.13.0 is now loaded. Registering protocol transformers and injecting...
+[21:06:13] [Server thread/INFO]: [ViaBackwards] Loading translations...
+[21:06:13] [Server thread/INFO]: [ViaBackwards] Registering protocols...
+[21:06:13] [Server thread/INFO]: [PlaceholderAPI] Loading server plugin PlaceholderAPI v2.12.3
+[21:06:13] [Server thread/INFO]: [LuckPerms] Loading server plugin LuckPerms v5.5.95
+[21:06:15] [Server thread/INFO]: [LuckPerms] Loading configuration...
+[21:06:15] [Server thread/INFO]: [Vault] Loading server plugin Vault v2.21.0
+[21:06:15] [Server thread/INFO]: [WorldEdit] Loading server plugin WorldEdit v7.4.6+7648-00664b0
+[21:06:16] [Server thread/INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@2c59a98b]
+[21:06:16] [Server thread/INFO]: [WorldEdit] Default configuration file written: config.yml
+[21:06:16] [Server thread/INFO]: [WorldGuard] Loading server plugin WorldGuard v7.0.19+2400-f395a16
+[21:06:16] [Server thread/INFO]: [floodgate] Loading server plugin floodgate v2.2.5-SNAPSHOT (b141-81b65cc)
+[21:06:16] [Server thread/WARN]: [floodgate] en_ is not a supported Floodgate language.
+[21:06:16] [Server thread/INFO]: [floodgate] Took 365ms to boot Floodgate
+[21:06:16] [Server thread/INFO]: [Essentials] Loading server plugin Essentials v2.22.0
+[21:06:16] [Server thread/INFO]: [GriefPrevention] Loading server plugin GriefPrevention v16.18.7
+[21:06:16] [Server thread/INFO]: [Geyser-Spigot] Loading server plugin Geyser-Spigot v2.11.3-SNAPSHOT
+[21:06:16] [Server thread/INFO]: [Geyser-Spigot] Loading extensions...
+[21:06:16] [Server thread/INFO]: [Geyser-Spigot] Loaded 0 extension(s)
+[21:06:16] [Server thread/INFO]: [ViaBackwards] Loading server plugin ViaBackwards v5.13.0
+[21:06:16] [Server thread/INFO]: [DonutAuctionHouse] Loading server plugin DonutAuctionHouse v2.0.1
+[21:06:16] [Server thread/INFO]: [CoreProtect] Loading server plugin CoreProtect v24.1
+[21:06:16] [Server thread/INFO]: [UltraCosmetics] Loading server plugin UltraCosmetics v3.16-RELEASE
+[21:06:17] [Server thread/INFO]: [Chunky] Loading server plugin Chunky v1.5.120
+[21:06:17] [Server thread/INFO]: [CSL] Loading server plugin ChunkSpawnerLimiter v5.1.0
+[21:06:17] [Server thread/INFO]: [PvPManager] Loading server plugin PvPManager v4.0.30
+[21:06:17] [Server thread/INFO]: [PvPManager] Registering WorldGuard flags...
+[21:06:17] [Server thread/INFO]: [FancyNpcs] Loading server plugin FancyNpcs v2.12.1
+[21:06:17] [Server thread/INFO]: [DeluxeTags] Loading server plugin DeluxeTags v1.10.1-Release
+[21:06:17] [Server thread/INFO]: [EconomyShopGUI] Loading server plugin EconomyShopGUI v7.4.0
+[21:06:17] [Server thread/INFO]: [EssentialsSpawn] Loading server plugin EssentialsSpawn v2.22.0
+[21:06:17] [Server thread/INFO]: [LifeStealZ] Loading server plugin LifeStealZ v2.21.1
+[21:06:17] [Server thread/INFO]: [LifeStealZ] Loading LifeStealZ...
+[21:06:17] [Server thread/INFO]: [LifeStealZ] WorldGuard found! Enabling WorldGuard support...
+[21:06:17] [Server thread/INFO]: [LifeStealZ] WorldGuard found! Enabled WorldGuard support!
+[21:06:17] [Server thread/INFO]: [LPC] Loading server plugin LPC v4.4.0
+[21:06:17] [Server thread/INFO]: [LuckPerms] Enabling LuckPerms v5.5.95
+[21:06:17] [Server thread/INFO]:         __    
+[21:06:17] [Server thread/INFO]:   |    |__)   LuckPerms v5.5.95
+[21:06:17] [Server thread/INFO]:   |___ |      Running on Bukkit - Paper
+[21:06:17] [Server thread/INFO]: 
+[21:06:17] [Server thread/INFO]: [LuckPerms] Loading storage provider... [YAML]
+[21:06:17] [Server thread/INFO]: [LuckPerms] Loading internal permission managers...
+[21:06:17] [Server thread/INFO]: [LuckPerms] Performing initial data load...
+[21:06:17] [Server thread/INFO]: [LuckPerms] Successfully enabled. (took 826ms)
+[21:06:17] [Server thread/INFO]: [Vault] Enabling Vault v2.21.0
+[21:06:17] [Server thread/INFO]: [Vault] Enabled Version 2.21.0
+[21:06:17] [Server thread/INFO]: [LuckPerms] Registered Vault permission & chat hook.
+[21:06:17] [Server thread/INFO]: [WorldEdit] Enabling WorldEdit v7.4.6+7648-00664b0
+[21:06:17] [Server thread/INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
+[21:06:18] [Server thread/INFO]: WEPIF: Updated config file
+[21:06:18] [Server thread/INFO]: WEPIF: Vault detected! Using Vault for permissions
+[21:06:18] [Server thread/INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.v26_2.PaperweightAdapter as the Bukkit adapter
+[21:06:18] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:06:18] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[21:06:18] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:06:18] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[21:06:18] [Server thread/INFO]: Preparing level "world"
+[21:06:19] [Server thread/INFO]: Selecting spawn point for level 'minecraft:overworld'...
+[21:06:25] [Server thread/INFO]: Selecting spawn point for level 'minecraft:the_nether'...
+[21:06:25] [Server thread/INFO]: Selecting spawn point for level 'minecraft:the_end'...
+[21:06:26] [Server thread/INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[21:06:26] [Server thread/INFO]: Preparing spawn area: 100%
+[21:06:26] [Server thread/INFO]: Prepared spawn area in 6917 ms
+[21:06:26] [Server thread/INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[21:06:26] [Server thread/INFO]: Preparing spawn area: 100%
+[21:06:26] [Server thread/INFO]: Prepared spawn area in 882 ms
+[21:06:26] [Server thread/INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[21:06:26] [Server thread/INFO]: Preparing spawn area: 100%
+[21:06:26] [Server thread/INFO]: Prepared spawn area in 222 ms
+[21:06:26] [Server thread/INFO]: Done preparing level "world" (7.408s)
+[21:06:26] [Server thread/INFO]: [ViaVersion] Enabling ViaVersion v5.13.0
+[21:06:26] [Server thread/INFO]: [ViaVersion] ViaVersion detected server version: 26.2 (776)
+[21:06:26] [Server thread/INFO]: [ViaVersion] The Vanilla protocol of Minecraft 1.20.5-1.21.4 is easily exploitable. If you don't need to support these versions, consider adding them to block-versions in the ViaVersion config: "1.20.5-1.20.6", "1.21-1.21.1", "1.21.2-1.21.3", "1.21.4"
+[21:06:26] [Server thread/INFO]: [PlaceholderAPI] Enabling PlaceholderAPI v2.12.3
+[21:06:26] [Server thread/INFO]: [PlaceholderAPI] Fetching available expansion information...
+[21:06:26] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: vaultunlocked [2.13.1]
+[21:06:26] [Server thread/INFO]: [WorldGuard] Enabling WorldGuard v7.0.19+2400-f395a16
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: config.yml
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: config_world.yml
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: blacklist.txt
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world) TNT ignition is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world) Lighters are PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world) Lava fire is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world) Fire spread is UNRESTRICTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world'
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: config_world.yml
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: blacklist.txt
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_nether) TNT ignition is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_nether) Lighters are PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_nether) Lava fire is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_nether) Fire spread is UNRESTRICTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world_nether'
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: config_world.yml
+[21:06:26] [Server thread/INFO]: [WorldGuard] Default configuration file written: blacklist.txt
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_the_end) TNT ignition is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_the_end) Lighters are PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_the_end) Lava fire is PERMITTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] (world_the_end) Fire spread is UNRESTRICTED.
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world_the_end'
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loading region data...
+[21:06:26] [Server thread/INFO]: [WorldGuard] Unloading and saving region data that is currently loaded...
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loading region data for loaded worlds...
+[21:06:26] [Server thread/INFO]: [WorldGuard] Loading region data...
+[21:06:26] [Server thread/INFO]: [WorldGuard] Regions saved after UUID migration! This won't happen again unless you change the relevant configuration option in WorldGuard's config.
+[21:06:26] [Server thread/INFO]: [floodgate] Enabling floodgate v2.2.5-SNAPSHOT (b141-81b65cc)
+[21:06:26] [Server thread/INFO]: [Essentials] Enabling Essentials v2.22.0
+[21:06:26] [Server thread/WARN]: [Essentials] Beginning Adventure locale file conversion.
+[21:06:26] [Server thread/ERROR]: [Essentials] You are running an unsupported server version!
+[21:06:26] [Server thread/INFO]: [Essentials] Creating config from template: plugins/Essentials/config.yml
+[21:06:26] [Server thread/WARN]: [Essentials] Missing userdata folder, aborting
+[21:06:26] [Server thread/INFO]: [Essentials] Creating config from template: plugins/Essentials/kits.yml
+[21:06:26] [Server thread/INFO]: [Essentials] Attempting to convert old kits in config.yml to new kits.yml
+[21:06:26] [Server thread/INFO]: [Essentials] No kits found to migrate.
+[21:06:26] [Server thread/INFO]: [Essentials] Starting Essentials ban format conversion
+[21:06:26] [Server thread/INFO]: [Essentials] Attempting to migrate ignore list to UUIDs
+[21:06:26] [Server thread/INFO]: [Essentials] Attempting to migrate legacy userdata keys to Configurate
+[21:06:26] [Server thread/INFO]: [Essentials] Done converting random teleport config.
+[21:06:26] [Server thread/INFO]: [Essentials] Creating config from template: plugins/Essentials/worth.yml
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.21+ InventoryView Interface ABI Provider as the provider for InventoryViewProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.14.4+ Persistent Data Container Provider as the provider for PersistentDataProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper 1.13+ Tile Entity Provider as the provider for TileEntityProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Container Provider as the provider for ContainerProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Reflection Formatted Command Alias Provider as the provider for FormattedCommandAliasProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.13+ Spawn Egg Provider as the provider for SpawnEggProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Tick Count Provider as the provider for TickCountProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Known Commands Provider as the provider for KnownCommandsProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.12.2+ Player Locale Provider as the provider for PlayerLocaleProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.14+ Sign Data Provider as the provider for SignDataProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.20.5+ Banner Data Provider as the provider for BannerDataProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.8.3+ Spawner Item Provider as the provider for SpawnerItemProvider
+[21:06:26] [Server thread/INFO]: [Essentials] No provider found for BiomeKeyProvider, but it is nullable
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.20.4+ Damage Event Provider as the provider for DamageEventProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.20.6+ Potion Meta Provider as the provider for PotionMetaProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.12+ Spawner Block Provider as the provider for SpawnerBlockProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Legacy Biome Name Provider as the provider for BiomeNameProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Serialization Provider as the provider for SerializationProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Reflection Online Mode Provider as the provider for OnlineModeProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.21.4+ Sync Commands Provider as the provider for SyncCommandsProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Material Tag Provider as the provider for MaterialTagProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.11+ Item Unbreakable Provider as the provider for ItemUnbreakableProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected 1.17.1+ World Info Provider as the provider for WorldInfoProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Selected Paper Server State Provider as the provider for ServerStateProvider
+[21:06:26] [Server thread/INFO]: [Essentials] Creating config from template: plugins/Essentials/tpr.yml
+[21:06:27] [Server thread/INFO]: [Essentials] Loaded 46312 items from items.json.
+[21:06:27] [Server thread/INFO]: [Essentials] Creating config from template: plugins/Essentials/custom_items.yml
+[21:06:27] [Server thread/INFO]: [Essentials] Using locale en
+[21:06:27] [Server thread/INFO]: [Essentials] ServerListPingEvent: Spigot iterator API
+[21:06:27] [Server thread/INFO]: [Essentials] Starting Metrics. Opt-out using the global bStats config.
+[21:06:27] [Server thread/INFO]: [Essentials] Using Vault based permissions (LuckPerms)
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Enabling GriefPrevention v16.18.7
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Finished loading configuration.
+[21:06:27] [Server thread/INFO]: [GriefPrevention] 0 total claims loaded.
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Customizable messages loaded.
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Successfully hooked into WorldGuard.
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Finished loading data (File Mode).
+[21:06:27] [Server thread/INFO]: [GriefPrevention] Boot finished.
+[21:06:27] [Server thread/INFO]: [Geyser-Spigot] Enabling Geyser-Spigot v2.11.3-SNAPSHOT
+[21:06:28] [Server thread/INFO]: [ViaBackwards] Enabling ViaBackwards v5.13.0
+[21:06:28] [Server thread/INFO]: [DonutAuctionHouse] Enabling DonutAuctionHouse v2.0.1
+[21:06:28] [Server thread/INFO]: [DonutAuctionHouse] Economy linked via Vault v2.21.0 using provider EssentialsX Economy.
+[21:06:28] [Server thread/INFO]: [io.nightbeam.donutauction.lib.hikari.HikariDataSource] DonutAuctionHousePool - Starting...
+[21:06:28] [Server thread/INFO]: [io.nightbeam.donutauction.lib.hikari.pool.HikariPool] DonutAuctionHousePool - Added connection org.sqlite.jdbc4.JDBC4Connection@2fcdc75a
+[21:06:28] [Server thread/INFO]: [io.nightbeam.donutauction.lib.hikari.HikariDataSource] DonutAuctionHousePool - Start completed.
+[21:06:28] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: donutauction [2.0.1]
+[21:06:28] [Server thread/INFO]: [DonutAuctionHouse] PlaceholderAPI found: %donutauction_...% placeholders registered.
+[21:06:28] [Server thread/INFO]: [DonutAuctionHouse] DonutAuctionHouse enabled using SQLITE storage, Buy It Now and auctions, sales tax on.
+[21:06:28] [Server thread/INFO]: [CoreProtect] Enabling CoreProtect v24.1
+[21:06:28] [ForkJoinPool.commonPool-worker-3/WARN]: [DonutAuctionHouse] Update check failed: HTTP 404
+[21:06:28] [Server thread/INFO]: [CoreProtect] CoreProtect Community Edition has been successfully enabled! 
+[21:06:28] [Server thread/INFO]: [CoreProtect] Using SQLite for data storage.
+[21:06:28] [Server thread/INFO]: --------------------
+[21:06:28] [Server thread/INFO]: [CoreProtect] Enjoy CoreProtect? Join our Discord!
+[21:06:28] [Server thread/INFO]: [CoreProtect] Discord: www.coreprotect.net/discord/
+[21:06:28] [Server thread/INFO]: --------------------
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Enabling UltraCosmetics v3.16-RELEASE
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Checking for update...
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] -------------------------------------------------------------------
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Thanks for using UltraCosmetics! Version: 3.16-RELEASE (commit d3bb611)
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Plugin by Datatags. Original Author: iSach
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Link: https://bit.ly/UltraCosmetics
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Initializing module NMS (expected version: 26+)
+[21:06:28] [Server thread/INFO]: [UltraCosmetics] Loaded NMS support
+[21:06:29] [Server thread/INFO]: [UltraCosmetics] Paper-specific features enabled
+[21:06:29] [Server thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] 
+[21:06:30] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: ultracosmetics [3.16-RELEASE]
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] Hooked into PlaceholderAPI
+[21:06:30] [Server thread/INFO]: [WorldGuard] Registering session handler be.isach.ultracosmetics.worldguard.FlagManager
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] 
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] WorldGuard custom flags enabled
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] 
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] Hooked into Vault:EssentialsX Economy for economy.
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] 
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] 
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] UltraCosmetics successfully finished loading in 1372ms!
+[21:06:30] [Server thread/INFO]: [UltraCosmetics] -------------------------------------------------------------------
+[21:06:30] [Server thread/INFO]: [Chunky] Enabling Chunky v1.5.120
+[21:06:30] [Server thread/INFO]: [CSL] Enabling ChunkSpawnerLimiter v5.1.0
+[21:06:30] [Server thread/INFO]: [BlockScannerFactory] Using BoundedSnapshot
+[21:06:30] [Server thread/INFO]: [PvPManager] Enabling PvPManager v4.0.30
+[21:06:30] [Server thread/INFO]: [PvPManager] Using player nametags: true
+[21:06:30] [Server thread/INFO]: [PvPManager] New messages file created successfully!
+[21:06:30] [Server thread/INFO]: [PvPManager] Connected to SQLITE database successfully
+[21:06:30] [Server thread/INFO]: [PvPManager] Players stored: 0
+[21:06:30] [Server thread/INFO]: [PvPManager] WorldGuard Found! Enabling Support For WorldGuard Regions
+[21:06:30] [Server thread/INFO]: [WorldGuard] Registering session handler me.chancesd.pvpmanager.integration.hook.worldguard.WorldGuardFlagHandler
+[21:06:30] [Server thread/INFO]: [PvPManager] Essentials Found! Hooked successfully
+[21:06:30] [Server thread/INFO]: [PvPManager] Vault Found! Using it for currency related features
+[21:06:30] [Server thread/INFO]: [PvPManager] PlaceholderAPI Found! Hooked successfully
+[21:06:30] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: pvpmanager [4.0.30]
+[21:06:30] [Server thread/INFO]: [PvPManager] GriefPrevention Found! Checking for conflicting settings
+[21:06:30] [Server thread/WARN]: [PvPManager] GriefPrevention has some combat features without showing any feedback messages. Make sure to set PunishLogout to false and set CombatTimeoutSeconds to 0 seconds in GP config. Conflicts with those features often get wrongly blamed on PvPManager due to the lack of GP feedback messages.
+[21:06:30] [Server thread/INFO]: [PvPManager] PvPManager v4.0.30 enabled (113 ms)
+[21:06:30] [Server thread/INFO]: [FancyNpcs] Enabling FancyNpcs v2.12.1
+[21:06:30] [Server thread/WARN]: [org.mineskin.MineSkinClient] Creating MineSkinClient without API key - Please get an API key from https://account.mineskin.org/keys
+[21:06:30] [FancyLogger/INFO]: [FancyNpcs] (Server thread) INFO: Plugin has been updated from version N/A to 2.12.1.
+[21:06:30] [ForkJoinPool.commonPool-worker-3/WARN]: [FancyNpcs] 
+-------------------------------------------------------
+You are not using the latest version of the FancyNpcs plugin.
+Please update to the newest version (2.13.0).
+https://modrinth.com/plugin/FancyNpcs
+-------------------------------------------------------
+
+[21:06:30] [FancyLogger/INFO]: [FancyNpcs] (ForkJoinPool.commonPool-worker-3) WARN: You are not using the latest version of the FancyNpcs plugin.
+[21:06:30] [FancyLogger/INFO]: [FancyNpcs] (Server thread) INFO: FancyNpcs (2.12.1) has been enabled.
+[21:06:30] [Server thread/INFO]: [DeluxeTags] Enabling DeluxeTags v1.10.1-Release
+[21:06:30] [Server thread/INFO]: [DeluxeTags] Using standard hex colors format: #aaFF00
+[21:06:30] [Server thread/INFO]: [DeluxeTags] MiniMessage formatting enabled for tags, messages, and GUI text.
+[21:06:30] [Server thread/INFO]: [DeluxeTags] 44 tags loaded
+[21:06:30] [Server thread/INFO]: [DeluxeTags] Loading DeluxeTags messages.yml
+[21:06:30] [Server thread/INFO]: [DeluxeTags] PAPI Chat enabled. This means your chat plugin will use placeholders to fetch the tags!
+[21:06:30] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: deluxetags [1.10.1-Release]
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] Enabling EconomyShopGUI v7.4.0
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Initializing paper meta...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Using lang-en.yml as language file
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Completed loading 8 section configs from /sections/
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Completed loading 8 shop configs from /shops/
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Updating Shop settings...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Successfully hooked into Vault and using EssentialsX Economy as economy provider
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Redstone' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Utility' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Blocks' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Ores' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Wood' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Mob_Drops' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Farming' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [ERROR]: Failed to load economy provider for shop 'Food' with reason 'No supported economy provider for VaultUnlocked detected, please install a plugin such as LiteEco', using default...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Completed loading 1 economy provider(s) for all 8 shop sections.
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Using minecraft version 26.2...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Spawner provider set to AUTO in config
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Automatically searching for compatible spawner provider....
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Failed to automatically find compatible spawner provider, using default...
+[21:06:30] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: esgui [1.1.0]
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Debug mode is enabled.
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Loading all items...
+[21:06:30] [Server thread/INFO]: [EconomyShopGUI] [INFO]: Initialized - Took 270ms to complete
+[21:06:30] [Server thread/INFO]: [EssentialsSpawn] Enabling EssentialsSpawn v2.22.0
+[21:06:30] [Server thread/INFO]: [EssentialsSpawn] Starting Metrics. Opt-out using the global bStats config.
+[21:06:30] [Server thread/INFO]: [LifeStealZ] Enabling LifeStealZ v2.21.1
+[21:06:30] [Server thread/INFO]: [LifeStealZ] Geyser found, enabling Bedrock player support.
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/cs-CZ.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/de-DE.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/en-US.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/es-ES.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/fr-FR.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/pl-PL.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/vi-VN.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/zh-CN.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/nl-NL.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/ru-RU.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/pt-BR.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/ja-JP.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/hu-HU.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/it-IT.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Saving file lang/tr-TR.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Using language file: plugins/LifeStealZ/lang/en-US.yml
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Using SQLite storage
+[21:06:31] [ESGUI_UTIL_THREAD #0/INFO]: [EconomyShopGUI] [INFO]: Successfully loaded 1285 item icon ids for bedrock forms
+[21:06:31] [FancyAnalytics-JavaSDK/ERROR]: [FancyAnalytics] Failed to create event (status 200): 
+[21:06:31] [Server thread/INFO]: [com.zetaplugins.zetacore.libs.reflections.Reflections] Reflections took 38 ms to scan 1 urls, producing 39 keys and 134 values
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Registered 5 commands
+[21:06:31] [Server thread/INFO]: [com.zetaplugins.zetacore.libs.reflections.Reflections] Reflections took 11 ms to scan 1 urls, producing 39 keys and 134 values
+[21:06:31] [Server thread/INFO]: [LifeStealZ] Registered 19 event listeners
+[21:06:31] [Server thread/INFO]: [PlaceholderAPI] Successfully registered internal expansion: lifestealz [2.21.1]
+[21:06:31] [Server thread/INFO]: [LifeStealZ] PlaceholderAPI found! Enabled PlaceholderAPI support!
+[21:06:31] [Server thread/INFO]: [LifeStealZ] LifeStealZ enabled!
+[21:06:31] [Server thread/INFO]: [LPC] Enabling LPC v4.4.0
+[21:06:31] [Server thread/INFO]: [LPC] Paper API detected — using Adventure chat rendering.
+[21:06:31] [Server thread/INFO]: [LPC] Running on Paper (API 26.2.build.135-stable) on Java 25.0.5.1 [Paper/Adventure chat]
+[21:06:31] [Server thread/INFO]: [spark] Starting background profiler...
+[21:06:31] [Folia Async Scheduler Thread #1/INFO]: [LPC] A new version of LPC is available: 4.5.0 (current: 4.4.0). Download: https://modrinth.com/plugin/lpc-chat
+[21:06:31] [Server thread/INFO]: [PlaceholderAPI] Placeholder expansion registration initializing...
+[21:06:31] [Server thread/INFO]: 0 placeholder hook(s) registered!
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] ******************************************
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] 
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] Loading Geyser version 2.11.3-b1254 (git-master-bbd7e67)
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] 
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] ******************************************
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] Registered 199 custom block overrides.
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] Registered 2 custom block item overrides.
+[21:06:32] [Server thread/INFO]: [Geyser-Spigot] Registered 7 custom blocks.
+[21:06:33] [PvPManager Worker Thread - 1/INFO]: [PvPManager] Checking for updates...
+[21:06:33] [PvPManager Worker Thread - 1/INFO]: [PvPManager] No update found
+[21:06:33] [Server thread/INFO]: [Geyser-Spigot] Registered 1 custom items
+[21:06:34] [GeyserServer-3-1/INFO]: [Geyser-Spigot] Started Geyser on UDP port 19132
+[21:06:34] [Server thread/INFO]: [Geyser-Spigot] Done (1.984s)! Run /geyser help for help!
+[21:06:34] [ForkJoinPool.commonPool-worker-3/INFO]: [Geyser-Spigot] There's a new Geyser update available to support Bedrock version 26.71. Download it here: https://geysermc.org/download
+[21:06:34] [Server thread/INFO]: Starting remote control listener
+[21:06:34] [Server thread/INFO]: Thread RCON Listener started
+[21:06:34] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[21:06:34] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:06:34] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:06:34] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:06:34] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:06:34] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:06:34] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:06:34] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:06:34] [Server thread/INFO]: Running delayed init tasks
+[21:06:34] [Server thread/INFO]: [Essentials] Essentials found a compatible payment resolution method: Vault Compatibility Layer (v2.21.0)!
+[21:06:34] [Craft Scheduler Thread - 2 - ViaVersion/INFO]: [ViaVersion] Finished mapping loading, shutting down loader executor.
+[21:06:34] [Craft Scheduler Thread - 1 - Essentials/INFO]: [Essentials] Fetching version information...
+[21:06:34] [Server thread/INFO]: [CoreProtect] WorldEdit logging successfully initialized.
+[21:06:34] [Server thread/INFO]: Done (30.089s)! For help, type "help"
+[21:06:34] [ForkJoinPool.commonPool-worker-1/INFO]: [Geyser-Spigot] Downloading Minecraft JAR to extract required files, please wait... (this may take some time depending on the speed of your internet connection)
+[21:06:34] [Craft Scheduler Thread - 4 - UltraCosmetics/INFO]: [UltraCosmetics] No updates available
+[21:06:34] [Server thread/WARN]: [ViaVersion] There is a newer plugin version available: 5.13.2, you're on: 5.13.0
+[21:06:34] [Server thread/INFO]: [DeluxeTags] ----------------------------
+[21:06:34] [Server thread/INFO]: [DeluxeTags]      DeluxeTags Updater
+[21:06:34] [Server thread/INFO]: [DeluxeTags]  
+[21:06:34] [Server thread/INFO]: [DeluxeTags] You are running 1.10.1-Release
+[21:06:34] [Server thread/INFO]: [DeluxeTags] The latest version
+[21:06:34] [Server thread/INFO]: [DeluxeTags] of DeluxeTags!
+[21:06:34] [Server thread/INFO]: [DeluxeTags]  
+[21:06:34] [Server thread/INFO]: [DeluxeTags] ----------------------------
+[21:06:34] [Craft Scheduler Thread - 1 - Essentials/WARN]: [Essentials] There is a new EssentialsX version available for download: 2.22.1.
+[21:06:34] [Craft Scheduler Thread - 1 - Essentials/WARN]: [Essentials] Download it here: https://essentialsx.net/downloads.html?branch=stable
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: *************************************************************************************
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: You are running the latest build for your Minecraft version (26.2)
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: However, you are 2 releases behind the latest stable release (26.3)!
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: It is recommended that you update as soon as possible
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: https://papermc.io/downloads/paper
+[21:06:34] [Paper Async Task Handler Thread - 1/WARN]: *************************************************************************************
+[21:06:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[21:06:35] [ForkJoinPool.commonPool-worker-1/INFO]: [Geyser-Spigot] Minecraft JAR has been successfully downloaded and loaded!
+[21:06:35] [Thread-29/INFO]: --------------------
+[21:06:35] [Thread-29/INFO]: [CoreProtect] Version 25.0 is now available.
+[21:06:35] [Thread-29/INFO]: [CoreProtect] Download: www.coreprotect.net/download/
+[21:06:35] [Thread-29/INFO]: --------------------
+[21:07:31] [User Authenticator #0/INFO]: UUID of player Kiko is c97af4ad-3a09-3812-8f92-b50d58982789
+[21:07:31] [Server thread/INFO]: [HorriblePlayerLoginEventHack] You have plugins listening to the PlayerLoginEvent, this will cause re-configuration APIs to be unavailable: [LuckPerms, LifeStealZ, GriefPrevention, WorldGuard]
+[21:07:38] [Server thread/WARN]: [Essentials] File motd.txt does not exist. Creating one for you.
+[21:07:38] [Server thread/INFO]: Kiko joined the game
+[21:07:38] [Server thread/INFO]: Kiko[/127.0.0.1:56486] logged in with entity id 2 at ([minecraft:overworld]-217.5, 83.0, -1001.5)
+[21:07:38] [Server thread/INFO]: Kiko has made the advancement [Getting an Upgrade]
+[21:07:43] [Server thread/INFO]: Kiko issued server command: /newbie disable
+[21:07:44] [User Authenticator #1/INFO]: UUID of player Rook is 0bb027b4-0e29-3772-af8c-91e0a911a96c
+[21:07:45] [Server thread/INFO]: Rook joined the game
+[21:07:45] [Server thread/INFO]: Rook[/127.0.0.1:32886] logged in with entity id 52 at ([minecraft:overworld]-212.5, 83.0, -1002.5)
+[21:07:45] [Server thread/INFO]: Locating element minecraft:plains took 29 ms
+[21:08:14] [Server thread/INFO]: Rook issued server command: /newbie disable
+[21:09:08] [Server thread/INFO]: Combat Rook was slain by Combat Kiko
+[21:10:14] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down

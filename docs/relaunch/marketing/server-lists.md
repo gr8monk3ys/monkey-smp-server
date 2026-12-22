@@ -52,7 +52,7 @@ Shorter, for lists that cut titles: **Monkey SMP: Economy Lifesteal SMP (Java + 
 > **Get rich.** Everyone starts Season 1 with nothing, on the same day. Mine, farm and grind, sell at the server
 > shop, and undercut your rivals in the auction house.
 >
-> **Steal hearts.** Spawn and your claimed base are safe. Everywhere else, a kill steals a heart. Run out and you
+> **Steal hearts.** Spawn and the market are safe. Everywhere else, your own base too, a kill steals a heart. Run out and you
 > spectate until the mid-season revival. Extra hearts are crafted or bought with in-game money, never real money.
 >
 > **Fair start.** New players get 48 hours of PvP grace to find their feet.

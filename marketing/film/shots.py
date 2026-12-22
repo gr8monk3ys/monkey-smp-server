@@ -16,8 +16,8 @@ def mc(command: str) -> str:
     return rcon(MC + command)
 
 
-def ground(x: int, z: int) -> float:
-    mc(f'execute positioned {x} 0 {z} positioned over ocean_floor run summon marker ~ ~ ~ {{Tags:["probe"]}}')
+def ground(x: int, z: int, kind: str = "ocean_floor") -> float:
+    mc(f'execute positioned {x} 0 {z} positioned over {kind} run summon marker ~ ~ ~ {{Tags:["probe"]}}')
     y = float(re.findall(r"(-?[\d.]+)d", mc("data get entity @e[type=marker,tag=probe,limit=1] Pos"))[1])
     mc("kill @e[type=marker,tag=probe]")
     return y
@@ -39,11 +39,13 @@ def stand_in(skin: str, x, y, z, yaw=0.0, tags="", hand="", name="") -> None:
 wait_in()
 time.sleep(4)
 client.order("close")
+client.order("cmd", text="newbie disable")
 rcon(f"op {NAME}")
 mc(f"gamemode spectator {NAME}")
 mc("gamerule advance_time false")
 mc("gamerule advance_weather false")
 mc("gamerule spawn_mobs false")
+mc("gamerule show_advancement_messages false")
 mc("time set 1000")
 mc("weather clear")
 level = re.search(r"^level-name=(.*)$", (SERVER / "server.properties").read_text(), re.M).group(1)
@@ -110,6 +112,7 @@ still("market", at(2, 5, 16, -118, -4, 70))
 still("tree", at(8, 5, 20, 120, -20, 75))
 still("above", at(30, 38, 62, 154, 24, 60))
 still("mouth", at(0, 3, -66, 0, -2, 70))
+still("outside", at(12, 1, -84, 18, -8, 70))
 still("gate-dusk", at(0, 5, -8, 180, -14, 70), 12700)
 still("plaza-dusk", at(-3, 4.5, 33, 183, -5, 70))
 
@@ -118,9 +121,9 @@ mc("time set 1000")
 client.order("view", path=[[0, *at(-46, 58, 150, 196, 14)]])
 settle(40)
 take("1-arrive", 6, path=[[0, *at(-46, 58, 150, 196, 14)],
-                          [3.4, *at(-16, 34, 88, 190, 10)], [6, *at(0, 9, 36, 180, 2)]])
+                          [3.6, *at(5, 40, 84, 183, 13)], [6, *at(0, 9, 36, 180, 2)]])
 # 2. Round the plaza, among people.
-take("2-plaza", 5, path=[[0, *at(17, 4, 25, 142, 4, 65)], [5, *at(-9, 5.5, 26, 196, -4, 65)]])
+take("2-plaza", 5, path=[[0, *at(9, 4, 27, 160, -2, 65)], [5, *at(-9, 5.5, 26, 196, -4, 65)]])
 
 # 3. Digging: a lit tunnel well below spawn.
 mx, my, mz = X + 100, -40, Z
@@ -131,7 +134,8 @@ mc(f"fill {mx - 1} {my} {mz - 4} {mx + 1} {my + 2} {mz + 4} air")
 for dx, dy, dz in ((0, 1, -5), (1, 1, -5), (0, 0, -5), (0, 1, -6), (-1, 2, -5), (0, 0, -6), (1, 0, -6)):
     mc(f"setblock {mx + dx} {my + dy} {mz + dz} deepslate_diamond_ore")
 mc(f"setblock {mx - 1} {my + 1} {mz - 3} wall_torch[facing=east]")
-mc(f"setblock {mx + 1} {my + 1} {mz + 1} wall_torch[facing=west]")
+mc(f"setblock {mx + 1} {my + 1} {mz - 3} wall_torch[facing=west]")
+mc(f"setblock {mx} {my + 2} {mz - 3} light[level=15]")
 mc(f"clear {NAME}")
 mc(f"give {NAME} diamond_pickaxe[enchantments={{efficiency:5,fortune:3}}]")
 mc(f"give {NAME} diamond_sword")
@@ -139,43 +143,43 @@ mc(f"give {NAME} torch 24")
 mc(f"tp {NAME} {mx + 0.5} {my} {mz - 1.6} 180 14")
 mc(f"gamemode survival {NAME}")
 mc(f"recipe give {NAME} *")
-time.sleep(8)
-client.order("cmd", text="newbie disable")
+time.sleep(12)                              # long enough for the chat to fade
 client.order("view", path=None)
 client.order("hud", on=True)
 client.order("hold", slot=0)
 client.order("grab")
 settle()
-take("3-dig", 4, look=[[0, 180, 6], [1.0, 180, 6], [1.5, 180, 32], [2.4, 180, 32], [2.9, 206, 6], [4, 206, 6]],
+take("3-dig", 4, look=[[0, 180, 6], [0.8, 180, 6], [1.1, 180, 30], [1.8, 180, 30], [2.1, 204, 4], [2.8, 204, 4],
+                       [3.1, 180, 4], [4, 180, 4]],
      cues={6: [{"op": "key", "name": "keyAttack", "down": True}],
            74: [{"op": "key", "name": "keyAttack", "down": False}]})
 print(client.order("state"), mc(f"clear {NAME} diamond 0"))
 
 # 4. Selling, and the shop.
 mc(f"give {NAME} diamond 11")
-mc(f"tp {NAME} {P[0] + 6} {P[1] + 1} {P[2] + 14} -112 -3")
+mc(f"tp {NAME} {P[0] + 9} {P[1] + 1} {P[2] + 17} -124 -4")
 settle(20)
+time.sleep(10)
 client.order("cmd", text="shop")
 time.sleep(2)
 client.still("still-shop.png")
-take("4-shop", 5, mouse=[[0, 13], [0.8, 28], [1.5, 28], [2.4, 16], [3.2, 12], [5, 12]],
-     cues={28: [{"op": "click", "slot": 28}]})
+take("4-shop", 5, mouse=[[0, 16], [0.4, 16], [0.9, 28], [1.8, 28], [2.4, 1], [3.2, 1], [3.6, 0], [5, 0]],
+     cues={34: [{"op": "click", "slot": 28}]})
 client.still("still-ores.png")
 client.order("close")
 time.sleep(1)
-take("5-sell", 3, look=[[0, -112, -3], [3, -106, -4]], cues={8: [{"op": "cmd", "text": "sellall"}]})
+client.order("hold", slot=3)
+take("5-sell", 3, look=[[0, -124, -4], [3, -120, -5]], cues={8: [{"op": "cmd", "text": "sellall hand"}]})
 client.still("still-sold.png")
 client.order("cmd", text="help")
 time.sleep(1.5)
 client.still("still-help.png")
 
-# 5. The auction house, with other people's things in it.
-sellers = {"Rook": (("netherite_sword[enchantments={sharpness:5}]", 48000),
-                    ("totem_of_undying", 12500), ("elytra", 95000), ("golden_apple 16", 3200)),
-           "Juniper": (("diamond_chestplate[enchantments={protection:4}]", 9800),
-                       ("ender_pearl 16", 2400), ("shulker_box", 6000), ("diamond 32", 3100), ("beacon", 30000)),
-           "Moss": (("trident", 15000), ("enchanted_golden_apple", 41000), ("obsidian 64", 900),
-                    ("experience_bottle 64", 5200), ("netherite_ingot 2", 18500))}
+# 5. The auction house, with other people's things in it. Five listings each is the server's own limit.
+sellers = {"Rook": (("netherite_sword[enchantments={sharpness:5}]", 48000), ("totem_of_undying", 12500),
+                    ("elytra", 95000), ("golden_apple 16", 3200), ("trident", 15000)),
+           "Juniper": (("diamond_chestplate[enchantments={protection:4}]", 9800), ("ender_pearl 16", 2400),
+                       ("shulker_box", 6000), ("diamond 32", 3100), ("beacon", 30000))}
 bots = {name: Bot(name) for name in sellers}
 for name, lots in sellers.items():
     rcon(f"eco give {name} 100000")
@@ -190,30 +194,52 @@ for name, lots in sellers.items():
 client.order("cmd", text="ah")
 time.sleep(2)
 client.still("still-ah.png")
-take("6-auction", 4, mouse=[[0, 0], [1.2, 2], [2.2, 2], [3, 5], [4, 5]])
+take("6-auction", 4, mouse=[[0, 0], [1.2, 0], [1.7, 2], [2.8, 2], [3.2, 4], [4, 4]])
 client.order("close")
 mc(f"tp Juniper {P[0] + 30} {P[1] + 1} {P[2]}")
-mc(f"tp Moss {P[0] + 31} {P[1] + 1} {P[2]}")
 
-# 6. Out through the mouth at sundown.
-mc("time set 12500")
+# 6. Out through the mouth at sundown, behind two others.
+mc("time set 12200")
 client.order("hud", on=False)
-mc(f"tp {NAME} {P[0]} {P[1] + 1} {P[2] - 22} 180 -8")
+mc(f"gamemode spectator {NAME}")
+for skin, x, z, hand in (("kai", -1.4, -24, "iron_sword"), ("zuri", 1.6, -26.5, "diamond_axe")):
+    stand_in(skin, P[0] + x, P[1] + 1, P[2] + z, 180, '"line"', hand)
+client.order("view", path=[[0, *at(0, 3.2, -13, 180, -10, 70)]])
 settle(20)
-client.order("grab")
-take("7-leave", 5, look=[[0, 180, -16], [2, 180, -8], [5, 180, 0]],
-     cues={0: [{"op": "key", "name": "keyUp", "down": True}, {"op": "key", "name": "keySprint", "down": True}],
-           98: [{"op": "key", "name": "keyUp", "down": False}, {"op": "key", "name": "keySprint", "down": False}]})
+take("7-leave", 5, path=[[0, *at(0, 3.2, -13, 180, -12, 70)], [2.4, *at(0, 3, -28, 180, -4, 70)],
+                         [5, *at(0, 2.8, -52, 180, 4, 70)]])
+mc("kill @e[type=mannequin,tag=line]")
 
 # 7. The fight.
 FX, FZ = find("plains")
 mc(f"gamemode spectator {NAME}")
 mc(f"tp {NAME} {FX} 140 {FZ}")
 time.sleep(12)
-FY = ground(FX, FZ)
-mc("time set 12000")
-for who, dz, yaw in ((NAME, 5, 180), ("Rook", 0, 0)):
-    mc(f"tp {who} {FX + 0.5} {FY + 1} {FZ + dz + 0.5} {yaw} 0")
+
+
+def flattest() -> tuple[int, int, float]:
+    """The flattest dry ground within sight: the same height 7 blocks each way, and no water or tree over it."""
+    best = (999.0, FX, FZ, 64.0)
+    for x in range(FX - 80, FX + 81, 20):
+        for z in range(FZ - 80, FZ + 81, 20):
+            y = ground(x, z)
+            if y < 63 or ground(x, z, "motion_blocking") != y:
+                continue
+            rough = sum(abs(ground(x + dx, z + dz, "motion_blocking") - y)
+                        for dx, dz in ((0, 7), (0, -7), (5, 0), (-5, 0)))
+            best = min(best, (rough, x, z, y))
+            if rough == 0:
+                break
+    return best[1:]
+
+
+FX, FZ, FY = flattest()
+mc(f"tp {NAME} {FX} 100 {FZ}")
+settle(20)
+mc("time set 11600")
+for who, dz, yaw in ((NAME, 3.2, 180), ("Rook", 0, 0)):
+    mc(f"tp {who} {FX + 0.5} {FY} {FZ + dz + 0.5} {yaw} 0")
+mc("attribute Rook knockback_resistance base set 0.75")
 mc(f"gamemode survival {NAME}")
 for who in (NAME, "Rook"):
     mc(f"clear {who}")
@@ -227,16 +253,15 @@ client.order("hud", on=True)
 client.order("hold", slot=0)
 client.order("grab")
 settle(30)
+time.sleep(11)
 client.still("still-fight.png")
 bots["Rook"]("rate 0.1")
-hits = [16, 32, 48, 62, 76, 90, 104]
+hits = [14, 28, 42, 56, 70, 84, 98, 112]
 cues = {t: [{"op": "attack", "name": "Rook"}] for t in hits}
-cues[0] = [{"op": "key", "name": "keyUp", "down": True}]
 cues[8] = [lambda: bots["Rook"]("swing")]
 cues[24] = [lambda: bots["Rook"]("walk 1"), f"{MC}damage {NAME} 5 player_attack by Rook"]
 cues[56] = [lambda: bots["Rook"]("swing"), f"{MC}damage {NAME} 4 player_attack by Rook"]
 take("8-fight", 9, look=[[0, 180, 4], [9, 180, 6]], cues=cues)
-client.order("key", name="keyUp", down=False)
 bots["Rook"]("rate 1")
 print(client.order("state"), bots["Rook"].said()[-300:])
 client.still("still-heart.png")
@@ -257,6 +282,6 @@ mc("worldborder set 6000")
 
 # 9. The gate at night, for the last card.
 mc("time set 13400")
-client.order("view", path=[[0, *at(0, 5, 2, 180, -13, 70)]])
+client.order("view", path=[[0, *at(0, 5, -6, 180, -13, 70)]])
 settle(30)
-take("10-end", 7, path=[[0, *at(0, 5, 2, 180, -13, 70)], [7, *at(0, 5, -5, 180, -15, 70)]])
+take("10-end", 8, path=[[0, *at(0, 5, -6, 180, -13, 70)], [8, *at(0, 5, -13, 180, -17, 70)]])

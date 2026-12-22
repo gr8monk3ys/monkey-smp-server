@@ -23,9 +23,9 @@ require('readline').createInterface({ input: process.stdin }).on('line', (line) 
   if (op === 'rate') { told = clock(); base = real(); rate = Number(rest[0]); }
   if (op === 'quit') { bot.quit(); process.exit(0); }
 });
-// The auction plugin asks before it lists: press the green button.
+// The auction plugin asks before it lists: press the last green pane (the ones before it change the price and time).
 function confirm(w) {
-  const yes = w.slots.findIndex((i) => i && /lime|green|emerald/.test(i.name));
+  const yes = w.slots.slice(0, 45).findLastIndex((i) => i && i.name === 'lime_stained_glass_pane');
   if (yes >= 0) bot.clickWindow(yes, 0, 0).catch(() => {});
 }
 bot.on('message', (m) => console.log('chat', m.toString()));

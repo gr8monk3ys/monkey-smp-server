@@ -12,7 +12,7 @@ function Rule({ rule, onSet }: { rule: any; onSet: (rule: any, value: boolean | 
     onSet(rule, t === "" || Number.isNaN(n) ? NaN : n);
   };
   return (
-    <Field label={<span className="font-mono">{rule.name}</span>} help={about} className={cx("py-1", rule.missing && "opacity-60")}>
+    <Field label={<span className="font-mono wrap-anywhere">{rule.name}</span>} help={about} className={cx("py-1", rule.missing && "opacity-60")}>
       {(id) =>
         rule.type === "bool" ? (
           <Check

@@ -21,9 +21,6 @@
   --color-stone: #b6bcad;
   --color-ink: #1a1f23;
   --color-ink-2: #2e3530;
-  --color-dirt: #2a1b13;
-  --color-bedrock: #0f0f13;
-  --color-dusk: #1b1428;
   --color-ok: #b3dcbf;
   --color-warn: #f0a13c;
   --color-bad: #ff8675;
@@ -44,7 +41,6 @@
 }
 
 /* ------------------------------------------------------------------ frames: border-image at 6 px, filled */
-@utility frame-gold { border: 6px solid transparent; border-image: var(--frame-gold) 6 fill / 6px; }
 @utility frame-bone { border: 6px solid transparent; border-image: var(--frame-bone) 6 / 6px; }
 @utility frame-bad { border: 6px solid transparent; border-image: var(--frame-bad) 6 / 6px; }
 @utility frame-shade { border: 6px solid transparent; border-image: var(--frame-shade) 6 fill / 6px; }
@@ -216,6 +212,9 @@
 /* The fringe of leaves under the bar, over whatever is below it, as on the site. */
 .canopy { position: absolute; inset: 100% 0 auto; height: 24px; pointer-events: none; background: url("/img/canopy.svg") 0 0 / 128px 24px repeat-x; }
 
+/* A laptop screen: the rail closes up so its last tab is still on it. */
+@custom-variant short (@media (max-height: 45rem));
+
 /* ------------------------------------------------------------------ the rail: down through the world
  * What you can only watch is up in the leaves, what changes the server is in the dirt, and the owner's is on bedrock,
  * where the thief sits. Each layer starts with a ragged row of its own blocks. */
@@ -224,8 +223,8 @@
   content: ""; position: absolute; inset: auto 0 100%; height: 64px; margin-bottom: -16px; pointer-events: none;
   background: var(--edge) 0 100% / 512px 64px repeat-x; image-rendering: pixelated;
 }
-.layer-dirt { --edge: url("/img/strata-dirt.png"); --sage: #d8c3ab; background: var(--dirt); }
-.layer-bedrock { --edge: url("/img/strata-bedrock.png"); --sage: #b9b9c2; background: var(--bedrock); }
+.layer-dirt { --edge: url("/img/strata-dirt.png"); --sage: #d8c3ab; --color-sage: #d8c3ab; background: var(--dirt); }
+.layer-bedrock { --edge: url("/img/strata-bedrock.png"); --sage: #b9b9c2; --color-sage: #b9b9c2; background: var(--bedrock); }
 .rail-link {
   display: flex; align-items: center; gap: 0.75rem; min-height: 40px; padding: 0 0.5rem; color: var(--bone-2);
   font-weight: 700; text-decoration: none; border: 6px solid transparent; border-block-width: 2px;
@@ -234,6 +233,7 @@
 .rail-link[aria-current="page"] { min-height: 44px; color: var(--bone); border-width: 6px; border-image: var(--frame-ink) 6 fill / 6px; }
 .rail-link[aria-current="page"] svg { color: var(--gold); }
 @media (max-height: 53rem) { .rail-thief { display: none; } }
+@media (max-height: 45rem) { .rail-link, .rail-link[aria-current="page"] { min-height: 36px; } }
 
 /* ------------------------------------------------------------------ pictures of the spawn, edge to edge */
 .world { position: relative; overflow: clip; background: var(--shade); }
@@ -242,8 +242,8 @@
 .on-world { paint-order: stroke fill; -webkit-text-stroke: 0.16em var(--ink); text-shadow: 0 0.09em 0 var(--ink); }
 
 /* The numbers under it: one row of slots, as a hotbar. */
-.hotbar { display: grid; gap: 2px; background: var(--ink); border: 6px solid transparent; border-image: var(--frame-ink) 6 fill / 6px; }
-.hotbar > div { min-width: 0; padding: 0.625rem 0.75rem 0.75rem; background: var(--shade); }
+.hotbar { display: grid; gap: 2px; background: var(--shade) padding-box; border: 6px solid transparent; border-image: var(--frame-ink) 6 / 6px; }
+.hotbar > div { min-width: 0; padding: 0.625rem 0.75rem 0.75rem; outline: 2px solid var(--ink); }
 
 /* Buttons inside the confirm step, which is stone: an ink outline for Cancel, coral on ink for a step that takes
  * something away (still never a gold fill). */

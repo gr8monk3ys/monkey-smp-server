@@ -4,8 +4,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const TABS = ["status", "players", "console", "reports", "server", "settings", "mods", "modcfg", "files", "users"];
-const PAGES = [...TABS.map((t) => `/#${t}`), "/login", "/reset", "/verify"];
+// Each page and its headline, so a tab that didn't open (the shell falls back to Status) fails.
+const PAGES: Record<string, string> = {
+  "/#status": "Healthy", "/#players": "Players", "/#console": "Console", "/#reports": "Reports", "/#server": "Server",
+  "/#settings": "Settings", "/#mods": "Mods", "/#modcfg": "Mod settings", "/#files": "Files", "/#users": "Users",
+  "/login": "Log in", "/reset": "Choose a password", "/verify": "Confirm your email",
+};
 
 async function open(page: Page, path: string) {
   const stopped: string[] = [];
@@ -18,9 +22,10 @@ async function open(page: Page, path: string) {
   return stopped;
 }
 
-for (const path of PAGES) {
+for (const [path, headline] of Object.entries(PAGES)) {
   test(`${path} reads well`, async ({ page }) => {
     const stopped = await open(page, path);
+    await expect(page.locator("h1:visible")).toHaveText(headline);
 
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -32,7 +37,7 @@ for (const path of PAGES) {
         face: getComputedStyle(document.querySelector("h1")!).fontFamily.split(",")[0]?.replace(/"/g, ""),
         faces: [...document.fonts].filter((f) => f.status === "error").map((f) => f.family),
         broken: [...document.images].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src),
-        over: document.documentElement.scrollWidth - window.innerWidth,
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
     expect(look).toEqual({ face: "Bungee", faces: [], broken: [], over: expect.any(Number) });
@@ -57,4 +62,22 @@ test("a step that takes something away asks first", async ({ page }) => {
   await expect(ask).toBeVisible();
   await ask.getByRole("button", { name: "Cancel" }).click();
   await expect(ask).toHaveCount(0);
+});
+
+test("the open tab is on the screen, however short", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await open(page, "/#users");
+  await expect(page.getByRole("link", { name: "Users" }).locator("visible=true")).toBeInViewport({ ratio: 1 });
+});
+
+test("the smallest phone gets the whole status word", async ({ page }) => {
+  await page.route("**/staff.json*", async (route) => {
+    const r = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...r, online: false } });
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "/");
+  const word = page.getByRole("heading", { level: 1, name: "Not answering" });
+  await expect(word).toBeVisible();
+  expect(await word.evaluate((h) => h.scrollWidth - h.clientWidth)).toBeLessThanOrEqual(0);
 });

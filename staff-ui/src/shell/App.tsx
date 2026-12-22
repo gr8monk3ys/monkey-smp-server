@@ -204,16 +204,27 @@ function PhoneTabs({ tabs, current }: { tabs: typeof TABS; current: string }) {
 
 /** On a wide screen: the tabs in a rail on the left, grouped by job, down through the ground (app.css, "the rail"). */
 const LAYERS = [
-  { group: "Watching", look: "pb-14" },
-  { group: "Running", look: "layer layer-dirt pb-14 pt-5" },
+  { group: "Watching", look: "pb-14 short:pb-9" },
+  { group: "Running", look: "layer layer-dirt pb-14 pt-5 short:pb-9" },
   { group: "Owner", look: "layer layer-bedrock grow pt-5" },
 ] as const;
 
 function Rail({ tabs, current }: { tabs: typeof TABS; current: string }) {
+  const rail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a screen too short for the whole rail, keep the open tab in it. Only the rail moves, as with PhoneTabs.
+    const box = rail.current;
+    const link = box?.querySelector("[aria-current]");
+    if (!box || !link) return;
+    const a = link.getBoundingClientRect();
+    const r = box.getBoundingClientRect();
+    if (a.top < r.top) box.scrollTop -= r.top - a.top + 16;
+    else if (a.bottom > r.bottom) box.scrollTop += a.bottom - r.bottom + 16;
+  }, [current, tabs]);
   return (
-    <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-shade [scrollbar-width:none] lg:block">
+    <aside ref={rail} className="sticky top-0 hidden h-dvh overflow-y-auto bg-shade [scrollbar-width:thin] lg:block">
       <div className="flex min-h-full flex-col">
-        <Brand className="px-5 pb-5 pt-4" />
+        <Brand className="px-5 pb-5 pt-4 short:pb-3" />
         <nav aria-label="Sections" className="flex grow flex-col">
           {LAYERS.map(({ group, look }) => {
             const mine = tabs.filter((t) => t.group === group);
@@ -234,7 +245,7 @@ function Rail({ tabs, current }: { tabs: typeof TABS; current: string }) {
                   })}
                 </ul>
                 {group === "Owner" && (
-                  <div className="mt-auto flex items-end gap-2 pb-4 pl-3.5 pt-4">
+                  <div className="mt-auto flex items-end gap-2 pb-4 pl-3.5 pt-4 short:hidden">
                     <p className="text-xs text-sage">Every change here is logged with your name.</p>
                     <Thief className="rail-thief w-20 shrink-0" />
                   </div>

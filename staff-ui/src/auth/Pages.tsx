@@ -42,13 +42,13 @@ const useLinkToken = () => {
 
 function Gate({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="world gate flex min-h-dvh flex-col justify-end gap-6 px-4 pb-6 pt-[44svh] sm:px-6 md:justify-center md:px-[max(2.5rem,6vw)] md:py-10">
+    <main className="world gate flex min-h-dvh flex-col justify-end gap-6 px-4 pb-6 pt-[44svh] sm:px-6 md:justify-center md:px-[max(2.5rem,6vw)] md:pb-10 md:pt-20">
       <img src="/img/gate-1920.webp" srcSet="/img/gate-960.webp 960w, /img/gate-1920.webp 1920w" sizes="100vw" alt="" />
       <img src="/img/logo.png" alt="Monkey SMP" width={176} height={32} className="pixelated absolute! left-4! top-4! h-8! w-44! sm:left-6! md:left-[max(2.5rem,6vw)]! md:top-8!" />
       <section className="frame-dusk relative flex w-full max-w-[27rem] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="gate-title">
         <h1 id="gate-title">{title}</h1>
         {children}
-        <p className="fine border-t-2 border-[#3a2f52] pt-4">Staff only past this gate. Every change is logged with your name.</p>
+        <p className="fine border-t-2 border-[#3a2f52] pt-4">Staff only past this gate. Every change is logged with your name. Keep the address and your password to yourself.</p>
       </section>
     </main>
   );

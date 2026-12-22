@@ -58,7 +58,7 @@ function Card({ label, value, unit, small, kind, children }: { label: string; va
       <dd className="m-0 flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {kind && <Mark kind={kind} className="self-center" />}
-          <span className={cx("font-display text-2xl leading-tight wrap-anywhere", kind ? KIND_TEXT[kind] : "text-bone")}>{value}</span>
+          <span className={cx("font-display text-xl leading-tight xs:text-2xl wrap-anywhere", kind ? KIND_TEXT[kind] : "text-bone")}>{value}</span>
           {unit && <span className="text-sm text-sage">{unit}</span>}
         </div>
         {small && <small className="block text-sm text-sage">{small}</small>}

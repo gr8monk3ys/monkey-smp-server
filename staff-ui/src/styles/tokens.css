@@ -42,7 +42,6 @@
   /* The rail's layers, as the site's: grass on dirt, then bedrock. */
   --dirt: #2a1b13;
   --bedrock: #0f0f13;
-  --dusk: #1b1428;   /* the sign over the gate at dusk */
 
   /* Status: said in a word and a shape as well, never by colour alone. Coral is not the site's heart red. */
   --ok: var(--sage);

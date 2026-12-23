@@ -96,6 +96,9 @@ in gr8monk3ys/discord-server; its docs/HOSTING.md, "Moving off the VPS", has the
 cancelled. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
 and the launch, because the machine is shared and one heap is enough for it.
 
+The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what happens while the VPS doesn't
+answer (since 21 Dec) and the drive to Austin are in [home-box.md](home-box.md).
+
 What a home machine means for the relaunch:
 
 - **Capacity is unknown until the load test.** Launch night maxed the VPS at 12 players on the modded server. Paper

@@ -266,7 +266,7 @@ Run the commands from the server console or with `monkey.ps1 rcon "<command>"`:
 
 - **The short rules.** Players accept `codeofconduct/en_us.txt` (in the server folder) before they join,
   and again whenever it changes (`enable-code-of-conduct=true` in `server.properties`). It quotes the rule
-  numbers in this file, so change it when a rule changes. A file edit takes effect at the next restart.
+  numbers in `docs/relaunch/rules.md`, the Season 1 rulebook, so change it when a rule there changes. A file edit takes effect at the next restart.
 - **Rule 23, the launch hour.** At launch, run `function monkey:rules/launch`. PvP and the Nether close
   (the `pvp` and `allow_entering_nether_using_portals` gamerules), and after 3600 seconds of server time
   both open again by themselves. The timer is saved with the world, so a restart doesn't reset it.

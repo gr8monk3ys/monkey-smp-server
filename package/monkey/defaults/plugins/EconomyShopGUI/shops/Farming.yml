@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Farming'
+    title: '&2&lFarming'
     items:
       1:
         material: wheat

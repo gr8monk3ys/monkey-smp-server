@@ -6,6 +6,7 @@ from the frozen 2.0.0 release with the recorded Fabric meta and mods built in th
 """
 import copy
 import hashlib
+import urllib.error
 
 import pytest
 from conftest import paper_builds_url, serve_fabric_launcher
@@ -15,9 +16,18 @@ import entries
 import patches
 import pwsh_lock
 import validate
-from check_updates import LOADERS, NEEDS_PATCH
+from check_updates import LOADERS, NEEDS_PATCH, PROJECT_GONE
 from repo import REPO, Repo
-from upstream import ADOPTIUM, JAVA_PLATFORMS, MODRINTH, POWERSHELL_METADATA, POWERSHELL_RELEASES, Upstream, json_query
+from upstream import (
+    ADOPTIUM,
+    JAVA_PLATFORMS,
+    MODRINTH,
+    POWERSHELL_METADATA,
+    POWERSHELL_RELEASES,
+    LiveHttp,
+    Upstream,
+    json_query,
+)
 
 MC = "26.1.2"
 LUCKPERMS, INVENTORY, EFFECTS = "Vebnzrzj", "zJhgi9nK", "wBo7DRiB"
@@ -365,3 +375,40 @@ def test_main_counts_pin_problems(up, old, paper_repo, tmp_path, monkeypatch):
     check_updates.main(["--out", str(out)], repo=paper_repo, upstream=up)
     assert "- java windows-x64: Adoptium lists" in out.read_text()
     assert gh.read_text() == "count=5\n"  # four updates and one problem
+
+
+# --- GitHub's rate limit --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("url, token, sent", [
+    (POWERSHELL_RELEASES, "t0ken", "Bearer t0ken"),
+    (POWERSHELL_RELEASES, None, None),
+    (POWERSHELL_METADATA, "t0ken", None),
+    ("https://api.github.com.example.net/x", "t0ken", None),
+])
+def test_only_githubs_api_gets_the_token(monkeypatch, url, token, sent):
+    # Without a token, runners share 60 requests an hour and the weekly job fails with HTTP 403.
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    if token:
+        monkeypatch.setenv("GH_TOKEN", token)
+    seen = []
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout: seen.append(req))
+    LiveHttp()._open(url)
+    assert seen[0].get_header("Authorization") == sent
+    assert "Authorization" not in seen[0].headers  # headers follow a redirect to another host; unredirected ones don't
+
+
+def test_a_project_modrinth_removed_is_reported_beside_the_other_updates(up, old, monkeypatch):
+    real, gone = up.modrinth_versions, old["plugins"][0]
+
+    def versions(project_id, mc, loaders):
+        if project_id == gone["project_id"]:
+            raise urllib.error.HTTPError("https://api.modrinth.com", 404, "Not Found", None, None)
+        return real(project_id, mc, loaders)
+
+    monkeypatch.setattr(up, "modrinth_versions", versions)
+    updates = check_updates.find_updates(old, up)
+    assert set(by_slug(updates)) == {"paper", "luckperms", "silvers_inventory-library", "silvers_effects-library"}
+    row = by_slug(updates)["luckperms"]
+    assert (row.newest, row.entry, row.note) == ("none", None, PROJECT_GONE)
+    assert check_updates.apply(old, updates)["plugins"][0] == gone
+    assert "snapshot.py" not in check_updates.report(old, [row])

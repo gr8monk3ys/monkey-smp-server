@@ -20,6 +20,7 @@ import argparse
 import copy
 import os
 import re
+import urllib.error
 from dataclasses import dataclass
 
 import entries
@@ -29,6 +30,7 @@ from upstream import JAVA_PLATFORMS, LiveHttp, Upstream, fabric_server_jar_url, 
 
 LOADERS = {"plugin": ["paper", "spigot", "bukkit", "purpur", "folia"], "mod": ["fabric"], "datapack": ["datapack"]}
 NEEDS_PATCH = "patched - re-snapshot needed"
+PROJECT_GONE = "removed from Modrinth - the pinned file may stop downloading"
 
 
 @dataclass(frozen=True)
@@ -164,8 +166,14 @@ def find_updates(manifest: dict, upstream: Upstream, lock_text: str | None = Non
                 if found:
                     updates.append(found)
                 continue
-            v = newer_release(upstream.modrinth_versions(e["project_id"], mc, LOADERS[kind]), e,
-                              entries.channels(e["slug"]))
+            try:
+                versions = upstream.modrinth_versions(e["project_id"], mc, LOADERS[kind])
+            except urllib.error.HTTPError as err:
+                if err.code != 404:
+                    raise
+                updates.append(Update(kind, e["slug"], e["version"], "none", None, PROJECT_GONE))
+                continue
+            v = newer_release(versions, e, entries.channels(e["slug"]))
             if not v:
                 continue
             if "patch" in e:
@@ -185,7 +193,7 @@ def report(manifest: dict, updates: list[Update], problems: list[str] = ()) -> s
     lines += ["| Kind | Project | Pinned | Newest | Note |", "|---|---|---|---|---|"]
     lines += [f"| {u.kind} | {u.slug} | {u.pinned} | {u.newest} | {u.note} |" for u in updates]
     lines += ["", "To take them: `python tools/check_updates.py --apply`, run the smoke test, bump the version, tag."]
-    if any(u.entry is None for u in updates):
+    if any(u.note == NEEDS_PATCH for u in updates):
         lines += ["Patched mods and datapacks are not pinned by `--apply`: update the file on a server (the new "
                   "upstream file in mod-originals/ or datapack-originals/, the edited one in mods/ or the world's "
                   "datapacks/), and run `python tools/snapshot.py server <folder>` to re-make the patch (ADR-0004)."]
@@ -231,8 +239,9 @@ def main(argv=None, repo=REPO, upstream=None):
                 with open(repo.pwsh_lock, "w", encoding="ascii", newline="\n") as f:
                     f.write(u.entry["pwsh.lock"])
         print(f"\npinned {len(pinnable)} update(s) in manifest.json and pwsh.lock")
-    if a.apply and len(pinnable) < len(updates):
-        print(f"{len(updates) - len(pinnable)} patched mod(s)/datapack(s) left pinned; they need a fresh patch")
+    patched = sum(u.note == NEEDS_PATCH for u in updates)
+    if a.apply and patched:
+        print(f"{patched} patched mod(s)/datapack(s) left pinned; they need a fresh patch")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"count={len(updates) + len(problems)}\n")

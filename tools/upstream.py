@@ -32,6 +32,7 @@ The seam is the HTTP adapter (get_json, post_json, get_bytes):
 """
 import hashlib
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -189,6 +190,9 @@ class LiveHttp:
 
     def _open(self, url, data=None, headers=None, timeout=60):
         req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT, **(headers or {})})
+        token = os.environ.get("GH_TOKEN")
+        if token and url.startswith("https://api.github.com/"):
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         return urllib.request.urlopen(req, timeout=timeout)
 
     def get_json(self, url):

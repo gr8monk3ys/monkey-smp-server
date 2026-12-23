@@ -26,10 +26,14 @@ jobs:
         continue-on-error: true
         # An explicit bash adds pipefail (the default shell doesn't), so tee can't hide a failure.
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python tools/validate.py --online | tee verify.txt
 
       - name: Look for newer builds
         id: updates
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python tools/check_updates.py --out report.md
 
       - name: Open or update the tracking issue

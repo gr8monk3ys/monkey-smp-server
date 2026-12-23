@@ -57,8 +57,8 @@ listing limits that were never read. 2.0.1 fixed an item dupe when listing. The 
 default key for key.
 
 **Pinned from Modrinth**: 2.0.1, project `donut-auction` (`8XgyeSRH`), version `VrxxAobl`, release build for Paper
-26.3, hash-checked like every other plugin (platform thread, draft PR #214). The project is "Unlisted by staff" but
-its files are still served. Two things to know:
+26.3, hash-checked like every other plugin (platform thread, draft PR #214). The project was "Unlisted by staff"; by
+21 Dec 2026 Modrinth's API answered 404 for it, though the pinned jar still downloaded with the same hash. Two things to know:
 
 - **No updates there after 2.0.1.** Since 24 Nov 2026 the plugin's author publishes new versions to CurseForge only
   (github.com/MeherBenSalem/DonutAuction, which has no release files of its own). A later fix we need would mean a

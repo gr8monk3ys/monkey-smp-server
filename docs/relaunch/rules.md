@@ -11,7 +11,7 @@ means the same thing in game, on the site and in a ticket. How hearts, claims an
 - Claimed land can't be griefed or looted. Unclaimed land can. PvP is on everywhere except spawn and the market.
 - One account per person. No kill trading.
 - Be decent in chat. Keep it all-ages.
-- Never buy or sell anything from the server for real money.
+- No real-money trading. The official store is the only place real money goes.
 
 ## Play fair
 

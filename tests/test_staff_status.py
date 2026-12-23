@@ -686,9 +686,9 @@ def test_the_password_only_guards_a_page_that_loads_nothing_from_elsewhere():
     assert caddy.index("basic_auth") < caddy.index("handle /staff.json")
     assert "default-src 'none'" in caddy and "script-src 'self'" in caddy and "frame-ancestors 'none'" in caddy
     assert "X-Robots-Tag" in caddy and "no-store" in caddy
-    # Whatever is served from the checkout is only the page and the fonts, never the checkout.
+    # Whatever is served from the checkout is only the page and the site's fonts and pictures, never the checkout.
     roots = re.findall(r"root \* (\S+)", caddy)
-    assert roots == ["/srv/monkey/staff", "/srv/monkey/repo/site/public", "/srv/monkey/repo/deploy/staff"]
+    assert roots == ["/srv/monkey/staff", *["/srv/monkey/repo/site/public"] * 2, "/srv/monkey/repo/deploy/staff"]
 
 
 def test_the_main_caddyfile_only_imports_the_staff_site_if_it_is_there():

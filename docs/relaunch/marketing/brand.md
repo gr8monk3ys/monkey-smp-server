@@ -52,20 +52,20 @@ For different places:
 
 Keep what players already recognise and add one new colour for the new game.
 
-- **Keep the pixel jungle.** The canopy, the flat block colours with stepped corners, Pixelify Sans for headings and
+- **Keep the pixel jungle.** The canopy, the flat block colours with stepped corners, Bungee for headings and
   Atkinson Hyperlegible for reading (DESIGN.md has the full system). It already looks like our own thing and not a
   template.
 - **Gold means money and action.** Coins, the shop, every button. It was already the action colour, and on an economy
   server it now means money too.
 - **New: heart red, for lifesteal only.** `#f05a4f`, with ink `#1a1f23` text on it (4.98:1). Use it for hearts, kills
   and the PvP parts of a page or a thumbnail, and nowhere else, so red always means "you can lose a heart here".
-  Against the page green `#133f2b` it is 3.5:1, enough for icons and fills but not for small text.
+  Against the page green `#0f3324` it is 4.1:1, enough for icons and fills but not for small text.
 
 | Name | Hex | Use |
 | --- | --- | --- |
-| Ground | `#133f2b` | Page background |
-| Leaf | `#184e35` / `#1f6142` / `#2b7a4b` | Panels, the canopy |
-| Shade | `#0e3122` | Footer, counters |
+| Ground | `#0f3324` | Page background |
+| Leaf | `#1c5a3c` / `#2b7a4b` | Panels, the canopy |
+| Shade | `#0a2419` | Footer, counters |
 | Bone | `#f9f8f5` / `#e2dcce` | Text |
 | Gold | `#e8b23a` (hover `#f3cb6b`) | Money, buttons, the SMP in the logo |
 | **Heart** | **`#f05a4f`** | **Hearts and PvP only** |

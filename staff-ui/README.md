@@ -11,7 +11,12 @@ bun install --frozen-lockfile
 bun run build        # deploy/staff/: index.html, app.js, app.css, login.html, reset.html, verify.html, auth.js, auth.css
 bun run lint
 bun run typecheck
+bun run test:a11y    # every tab and login page of deploy/staff in Chrome, phone and desktop (e2e/)
 ```
+
+To look at it with no server, run `PYTHONPATH=. python3 tools/staff_preview.py --port 8140` from the repo's root: the
+real panel against a made-up server, with invented players, on this computer only (`--role moderator` for what a
+moderator sees). The browser checks use the same made-up server.
 
 Change something here, run `bun run build`, and commit `deploy/staff/` with it. `STAFF_UI_OUT=<folder>` builds
 somewhere else (the freshness check uses it). `deploy/staff/mod-settings.json` is not built: `tools/staff_modcfg.py`
@@ -45,6 +50,6 @@ each tab's source for what it must send and show.
 - `src/tabs/<tab>/`: one folder per tab. A tab stays mounted once opened and gets `active`; tabs talk through
   `src/lib/bus.ts` (open a file, run a command, the players or the files changed).
 - `src/ui/kit.tsx`: the building blocks (panels, buttons, fields, messages, the confirm box). Build from these.
-- `src/styles/`: the tokens (the site's colours, faces and pixel frames) and the components' classes.
+- `src/styles/`: the tokens (the site's colours, faces and pixel frames, copied: `tests/test_staff_ui.py` keeps them the same) and the components' classes.
 
-The fonts and the monkey come from the public site (`/fonts/`, `/img/`), which Caddy serves to the staff page too.
+The fonts and the pictures (the monkey, the logo, the spawn, the gate, the rail's layers and the thief) come from the public site (`/fonts/`, `/img/`), which Caddy serves to the staff page too.

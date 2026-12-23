@@ -806,7 +806,8 @@ address on privately. Uptime Kuma still does the alerting; the Status tab only a
 `/srv/monkey/staff/staff.json` (`tools/staff_status.py`) from `tick query` and `list` through the container's own
 `monkey rcon`, plus `/proc`, the disk, the backup folder and the server's log. It takes no deploy lock: during a
 deploy or the daily restart the page says offline, which is true. The file keeps 24 hours of readings. Caddy serves
-it, the page (`deploy/staff/`, from the checkout, so a deploy updates it) and the site's fonts, and nothing else.
+it, the page (`deploy/staff/`, from the checkout, so a deploy updates it) and the site's fonts and
+pictures, and nothing else.
 
 The page is a React app whose source is `staff-ui/` (Vite, Tailwind, `staff-ui/README.md`). The VPS has no Node, so the
 built page is committed in `deploy/staff/` (`app.js`/`app.css` for the staff page, `auth.js`/`auth.css` for the login,

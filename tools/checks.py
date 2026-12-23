@@ -8,7 +8,8 @@
     python tools/checks.py --boots       which of CI's boot jobs this run needs (ci.yml; see boots())
 
 The checks: ruff, pytest, validate.py, the generated packs (datapacks.py --check), `dash -n` on every POSIX sh
-script, Pester, the staff page (in staff-ui/, with bun: lint, typecheck, and deploy/staff must be its build) and the
+script, Pester, the staff page (in staff-ui/, with bun: lint, typecheck, deploy/staff must be its
+build, and its tabs in Chrome with axe-core against a made-up server) and the
 site (in site/, with bun: install from the lockfile, lint, typecheck, depcruise (.dependency-cruiser.cjs, both
 apps), unit tests and build, then
 tools/site_links.py --built checks the built pages against site/config.json, and the browser checks read every built
@@ -70,10 +71,12 @@ def site() -> list[list[str]]:
 
 def staff_ui() -> list[list[str]]:
     """The staff page's source (staff-ui/README.md): install, lint, typecheck, then tools/staff_ui_fresh.py builds it
-    again and fails when the committed build in deploy/staff isn't that build."""
+    again and fails when the committed build in deploy/staff isn't that build; last, that build in a browser against a
+    made-up server (staff-ui/e2e, tools/staff_preview.py)."""
     return [["bun", "install", "--frozen-lockfile"],
             *(["bun", "run", script] for script in ("lint", "typecheck")),
-            [sys.executable, "-X", "utf8", "../tools/staff_ui_fresh.py"]]
+            [sys.executable, "-X", "utf8", "../tools/staff_ui_fresh.py"],
+            ["bun", "run", "test:a11y"]]
 
 
 # What to say when a program a check runs isn't installed.
@@ -103,7 +106,7 @@ CHECKS = (
     Check("site", "bun", lambda root: site(),
           "the site: install, lint, typecheck, import boundaries, build, its built pages, and in a browser", "site"),
     Check("staff-ui", "bun", lambda root: staff_ui(),
-          "the staff page: install, lint, typecheck, and deploy/staff is its build", "staff-ui"),
+          "the staff page: install, lint, typecheck, deploy/staff is its build, and in a browser", "staff-ui"),
 )
 NAMES = [c.name for c in CHECKS]
 

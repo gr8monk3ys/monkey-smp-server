@@ -20,7 +20,7 @@ function Setting({ field, draft, set }: { field: any; draft: Record<string, stri
   const wide = field.type === "text";
   return (
     <Field
-      label={<span className="font-mono">{field.key}</span>}
+      label={<span className="font-mono wrap-anywhere">{field.key}</span>}
       help={about}
       className={cx("border-l-4 py-1 pl-3", changed ? "border-gold" : "border-transparent", wide && "md:col-span-2")}
     >

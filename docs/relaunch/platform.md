@@ -8,12 +8,12 @@ how to cut over. The plugin list is in [plugin-stack.md](plugin-stack.md), and t
 
 | Client | Address | Port |
 |---|---|---|
-| Java | `monkeysmp.lscaturchio.xyz` | none (the SRV record gives 25565) |
-| Bedrock | `play.monkeysmp.lscaturchio.xyz` | `19132` |
+| Java | `monkeysmp.lscaturchio.xyz` | none (the SRV record gives playit.gg's host and port) |
+| Bedrock | `BEDROCK-ADDRESS-TBD` (playit.gg's name for the Bedrock tunnel) | `19132` |
 
-Bedrock doesn't read SRV records, so Bedrock players type the A-record host and the port. Geyser listens on
+Bedrock doesn't read SRV records, so Bedrock players type the tunnel's own name and the port. Geyser listens on
 19132 by default. On Paper it finds Floodgate by itself and lets Bedrock players in with their Xbox accounts,
-so no Geyser config ships. Floodgate gives Bedrock names a `.` prefix, so a Bedrock player and a Java player
+so no Geyser config ships; the tunnel's settings go in by hand ("Players come in through playit.gg"). Floodgate gives Bedrock names a `.` prefix, so a Bedrock player and a Java player
 can't end up with the same name.
 
 ## From Fabric to Paper
@@ -82,58 +82,84 @@ one setting at a time.
 ## Hosting
 
 The game thread runs on one core, so single-core speed matters most. Chunk loading, Geyser and BlueMap use
-the other cores. The current Reizor VPS has the right CPU (Ryzen 9 9950X, Dallas) but only 2 threads, which is
-why launch night maxed out.
+the other cores. The Reizor VPS Season I started on had the right CPU (Ryzen 9 9950X, Dallas) but only 2 threads,
+which is why launch night maxed out.
 
 **Decided 9 Dec 2026: the hobby plan.** Lorenzo chose to run Monkey SMP as a self-funding hobby (the "Can Monkey
 SMP make money?" doc): one small host, month to month, upgraded only when players fill it. Two checkpoints decide
 what happens next: **1 Mar** (about 10 online on average and 6 or more paying players covers the host) and **31 Mar**
 (under about 5 online on average: pause after Season 1).
 
-**Decided 14 Dec 2026: stay on the Reizor VPS.** Lorenzo chose to keep the current server for now instead of
-ordering a new one (a Netcup RS 1000 was the plan from 9 Dec). Nothing is bought. Season 1 launches on the same
-machine Season I runs on, so the beta can't run beside Season I: the machine can't hold two heaps, and two servers
-would share its two CPU threads (the same reason the load test stops the live server, docs/LIVE.md). The beta moves
-to the days between Season I's end and the launch.
+**Decided 21 Dec 2026: Lorenzo's own Linux machine.** He is cancelling the VPS and chose to run Monkey SMP at home,
+beside the Discord bot. (On 14 Dec the plan was still to stay on the VPS.) The move itself is `deploy/home/move.sh`
+in gr8monk3ys/discord-server; its docs/HOSTING.md, "Moving off the VPS", has the steps and says when the VPS can be
+cancelled. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
+and the launch, because the machine is shared and one heap is enough for it.
 
-What two threads and 16 GB mean for the relaunch:
+The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what happens while the VPS doesn't
+answer (since 21 Dec) and the machine's own move are in [home-box.md](home-box.md).
 
-- **Capacity is unknown until the load test.** Launch night maxed this machine at 12 players on the modded
-  server; Paper without the content mods is far lighter, but the game thread, chunk loading, Geyser, BlueMap and
-  the garbage collector share two threads. The load test on 24 Jan aims at **30 players** with MSPT under about
+What a home machine means for the relaunch:
+
+- **Capacity is unknown until the load test.** Launch night maxed the VPS at 12 players on the modded server. Paper
+  without the content mods is far lighter, but this machine also runs the owner's Claude Code jobs, which can take
+  24 GB of memory and 8 threads: pause them on event nights. The load test on 24 Jan aims at **30 players** with MSPT under about
   40 and gives the real number. `max-players` stays 60; lower it to what the load test carries.
 - **Keep `MEMORY_GB=10`,** as Season I runs today.
-- **If players outgrow it,** the upgrade is a new host (Reizor's 4-thread plans or the Netcup RS 1000 from
+- **It will change networks once during Season 1,** so the server is down while it travels and until it is online
+  again. Give players the dates beforehand. No address changes. The steps are in discord-server's docs/HOSTING.md,
+  "Taking it on the road".
+- **If players outgrow it,** the upgrade is a rented host (Reizor's 4-thread plans or the Netcup RS 1000 from
   9 Dec), set up with docs/LIVE.md's steps. That is Lorenzo's call and purchase, after the 1 Mar checkpoint or
   sooner if the server lags with real players.
-- **No release tag before Season I ends.** The VPS deploys the newest `vX.Y.Z` tag (`TRACK=tags`), and `main`
+- **No release tag before Season I ends.** The live machine deploys the newest `vX.Y.Z` tag (`TRACK=tags`), and `main`
   has carried the Paper build since 11 Dec, so a tag before 23 Jan would put Season 1 onto Season I's world.
   Merging to `main` is fine; tagging waits for cutover step 1.
+
+### Players come in through playit.gg
+
+A tunnel hides the home address and keeps working on any network. Season 1 needs three things from it. All are from
+playit.gg's and GeyserMC's guides (read 22 Dec 2026) and none has been tried on our server, so do them on 24 Jan and
+let the beta prove them:
+
+1. **Java.** The "Minecraft Java" tunnel from the move stays, and so does the SRV record.
+2. **Bedrock.** Bedrock clients stopped connecting over RakNet with 26.60 (27 Oct 2026). Add a "Minecraft Bedrock
+   (NetherNet)" tunnel (playit 1.1.0 or newer; they call it experimental), open its "Configuration help", tab
+   "Geyser", and put those settings in `server/plugins/Geyser-Spigot/config.yml`, with `auth-type: floodgate`. They
+   include a private token: never commit it. The console says "Registered with the external signaling service".
+   Then put the tunnel's name in every place that says `BEDROCK-ADDRESS-TBD` or `play.monkeysmp`.
+3. **Players' own addresses.** Behind the tunnel all players share one address. LifeStealZ's `antiAlt` would then
+   refuse every heart ("same IP"), and one `ban-ip` would ban everyone. Set the Java tunnel's "Proxy Protocol" to
+   version 2 and `proxies.proxy-protocol: true` in `server/config/paper-global.yml` together: with only one of them,
+   nobody can join. Check that Geyser's own connection still works (`use-proxy-protocol` in its config), that
+   `/seen` or the log shows different addresses for two testers, and that a kill between them moves a heart. Leave
+   proxy protocol off on the NetherNet tunnel, as playit.gg says; so two Bedrock players may still count as one
+   address, and if they do, set `antiAlt.enabled: false` and watch for alts by hand.
 
 ### The week of the switch (Sat 23 Jan to Sat 30 Jan)
 
 | When | What |
 | --- | --- |
 | Sat 23 Jan, evening | Season I ends. Stop the server and archive its world (cutover step 2). |
-| Sun 24 Jan | Cutover steps 1 to 5: tag the release, open 19132, deploy with a new world, pre-generate with Chunky, then the load test and the restore drill. |
-| Mon 25 to Thu 28 Jan | Closed beta on `play.monkeysmp`: turn the whitelist on and add the testers who signed up. Film the trailer takes on 25 and 26 Jan. |
+| Sun 24 Jan | Cutover steps 1 to 5: tag the release, set up the tunnels, deploy with a new world, pre-generate with Chunky, then the load test and the restore drill. |
+| Mon 25 to Thu 28 Jan | Closed beta on the join addresses above: turn the whitelist on and add the testers who signed up. Film the trailer takes on 25 and 26 Jan. |
 | Fri 29 Jan | Wipe: deploy again with the launch seed, pre-generate again, and turn the whitelist off. |
 | Sat 30 Jan, 5 PM PT | Launch. |
 
-Chunky on two threads is slow, so pre-generate a border it can finish overnight, smaller than planned if need be,
-and widen it during the season. DNS doesn't change: `play.monkeysmp` already points at this machine.
+Chunky is slow on a shared machine, so pre-generate a border it can finish overnight, smaller than planned if need be,
+and widen it during the season. DNS doesn't change that week: the SRV records already lead to the tunnel.
 
 ## Cutover
 
 Season I runs on the Fabric server until it ends on 23 Jan 2027. No release is tagged and the live server isn't
-touched before then. Everything below happens on the Reizor VPS, in the week above.
+touched before then, apart from the move to the home machine. Everything below happens there, in the week above.
 
 1. After 23 Jan: merge the Fabric removal PR, then tag a release (the relaunch build is on `main` since 11 Dec).
 2. Back up the Season I world and keep it (the archive copy, not the live server).
    - Off-server backups keep running for the new world: `monkey-backup.timer` already sends the whole server folder (world, nether, end and every plugin's data, such as balances, claims, hearts, ranks and auction listings) to the R2 bucket every hour, without jars or BlueMap tiles (docs/LIVE.md, "Backups off the machine").
    - Before the beta, run the restore drill (`monkey-restore-drill.service`) and time it. Then check by hand that the restored copy still has a test player's balance, claim, hearts, rank and an auction listing, because the drill only checks the world and that the server boots. Run it again before the season finale.
 3. On the host (Lorenzo):
-   - Open 19132 UDP and TCP in the VPS firewall (ufw), and in Reizor's panel firewall if it has one.
+   - Set up the Bedrock tunnel and proxy protocol ("Players come in through playit.gg"). No port is opened anywhere.
    - Keep `BEDROCK_PORT` at 19132 and `MEMORY_GB=10` in `docker/.env`.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
 5. Build spawn (below), then pre-generate with Chunky and run the load test.
@@ -169,6 +195,6 @@ Lorenzo took every recommendation on 25 Nov 2026:
 
 Still Lorenzo's to do, because each changes or costs money on his host:
 
-- **Hosting:** none to buy. Decided on 14 Dec: Season 1 launches on the Reizor VPS, and the beta runs there
+- **Hosting:** none to buy. Decided on 21 Dec: Season 1 launches on his own Linux machine, and the beta runs there
   from 25 to 28 Jan, after Season I ends.
-- **Firewall:** open 19132 UDP and TCP on the Reizor VPS on 24 Jan (cutover step 3).
+- **Tunnels:** the Bedrock tunnel and proxy protocol on playit.gg on 24 Jan (cutover step 3).

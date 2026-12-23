@@ -2,19 +2,35 @@
 
 Something broken right now? Start with [RUNBOOK.md](RUNBOOK.md): one page, with the commands.
 
-How the paid, always-on copy of Monkey SMP runs: one Linux VPS running the Docker setup from the release,
-kept in step with this repo by `deploy/monkey-deploy.sh`, with a home PC on playit.gg as the fallback.
+How the always-on copy of Monkey SMP runs: one Linux machine running the Docker setup from the release, kept in
+step with this repo by `deploy/monkey-deploy.sh`. Since the move of December 2026 that is the owner's own machine,
+and players come in through playit.gg. It was a rented VPS before.
+
+**The move is still under way (23 December 2026):** the VPS is off, and the server doesn't run at home yet. This page
+describes how it runs once the move is done. Delete this paragraph then.
+
+**Where this page says "the VPS", read "the live machine".** The folders, the `monkey` user and the timers came over
+as they were. What is different at home:
+
+| | On the VPS | At home |
+|---|---|---|
+| Way in | port 25565 on the VPS's own address | a playit.gg tunnel; no open port, no address of ours in DNS |
+| Steps 2, 8 and 9 of "Set up" (firewall, DNS, Caddy) | needed | not needed; the SRV records lead to the tunnel |
+| Live map, staff page, `/status.json`, `/standings.json` | through Caddy | off: `monkey-staff*`, `monkey-panel` and `monkey-status` are not switched on, and nothing serves the map outside |
+| Reaching it by SSH | over the internet | only at home, or not at all from outside |
+| After a power cut | comes back by itself | waits for the disk password if the disk is encrypted |
+| Fallback | a home PC on playit.gg | none ready: restore the newest backup on any machine and start the playit.gg agent there with the same key |
+
+The move, the way back and life on a home machine are in gr8monk3ys/discord-server, docs/HOSTING.md. The tunnel's
+settings for Season 1 are in [relaunch/platform.md](relaunch/platform.md), "Players come in through playit.gg".
+
 The business side (prices, costs, referrals) is in the plan linked from the PR that added this file; the
 public site is `site/`.
 
 ```
-players --> monkeysmp.lscaturchio.xyz (SRV record) --> play.monkeysmp.lscaturchio.xyz (A) --> VPS :25565
-                                                     \-> failover: SRV target swapped to the playit.gg address
-browsers --> https://map.monkeysmp.lscaturchio.xyz (A) --> VPS: Caddy :443 --> BlueMap 127.0.0.1:8100
-                                                                      \-> /status.json: /srv/monkey/status (monkey-status.timer)
-                                                                      \-> /standings.json: /srv/monkey/status (monkey-standings timers)
-staff --> https://staff.monkeysmp.lscaturchio.xyz (A) --> VPS: Caddy :443, password --> the page: deploy/staff, /srv/monkey/staff (monkey-staff.timer)
-repo (tag vX.Y.Z) <-- git fetch every 5 min -- VPS: monkey-deploy.timer --> docker compose (the release's docker/)
+Java    --> monkeysmp.lscaturchio.xyz (SRV record) --> playit.gg <-- its agent on the live machine --> 127.0.0.1:25565
+Bedrock --> the Bedrock tunnel's own name, port 19132 --> playit.gg <-- the same agent --> Geyser (Season 1 on)
+repo (tag vX.Y.Z) <-- git fetch every 5 min -- the live machine: monkey-deploy.timer --> docker compose (the release's docker/)
 ```
 
 ## Why releases, not every push
@@ -44,7 +60,10 @@ One fast core matters more than anything else (docs/ADMIN.md, "How many players"
 desktop. Pick a VPS or dedicated server that names the CPU model, with 16 GB of RAM, NVMe and a US West or
 central location (the group plays evenings Pacific). Debian 12 or Ubuntu 24.04.
 
-Running now (since October 2026): a Reizor Hosting "Ryzen 9 9950X VPS 16GB" in Dallas (2 dedicated threads,
+Running now (since December 2026): the owner's own Linux machine (Arch), shared with the Discord bot and his Claude
+Code jobs. Minecraft keeps `MEMORY_GB=10`.
+
+Before (October to December 2026): a Reizor Hosting "Ryzen 9 9950X VPS 16GB" in Dallas (2 dedicated threads,
 16 GB, 200 GB NVMe, $45 a month), Debian 12, set up with the steps below.
 
 ## Set up (once)
@@ -166,12 +185,13 @@ All on the VPS over SSH, as `monkey` unless it says root.
 4. **Start it.** `docker compose up -d`, then `docker compose logs -f monkey` until `Done`. Then
    `docker compose exec monkey monkey rcon list`.
 5. **Up, but nobody can join.**
-   - DNS: `dig +short SRV _minecraft._tcp.monkeysmp.lscaturchio.xyz` names `play.monkeysmp.lscaturchio.xyz`,
-     and `dig +short play.monkeysmp.lscaturchio.xyz` is the VPS address.
-   - Firewall: `sudo ufw status` lists 25565/tcp.
-   - The provider: their status page. A network or host problem is theirs.
-6. **The machine itself is gone** (no SSH, the provider says hours): run the home PC ("Fallback: home PC on
-   playit.gg") from the newest backup. Only one copy may run the world at a time.
+   - DNS: `dig +short SRV _minecraft._tcp.monkeysmp.lscaturchio.xyz` names the Java tunnel's host and port, as
+     playit.gg shows them.
+   - The tunnel: `sudo docker logs --tail 20 playit`, and the agent reads online on playit.gg. If not,
+     `sudo docker restart playit`.
+   - The internet at home, and playit.gg's own status.
+6. **The machine itself is gone:** restore the newest backup on another one ("Restore") and start the playit.gg
+   agent there with the same key; no DNS changes. Only one copy may run the world at a time.
 7. **Tell players.** One line in Discord: what is down, since when, and when you will look again.
 8. **After.** Check that backups ran (`journalctl -u monkey-backup -n 20`, as root) and write one line in the
    staff channel on what happened.
@@ -625,6 +645,8 @@ read and the world loads, and it rehearses the playit.gg fallback below, which s
    failed, if anything; a failed drill is the cheap time to find out.
 
 ## Fallback: home PC on playit.gg
+
+From when the server ran on the VPS. At home, playit.gg is the normal way in, so only step 1 is left of this.
 
 When the VPS or its provider is down for longer than a restart:
 
@@ -1548,7 +1570,10 @@ that, change one thing at a time, in this order, and run the test again after ea
 
 ## DDoS protection
 
-Today players connect straight to the VPS address (the `play.monkeysmp` A record), and that address is in
+At home, players only ever see playit.gg's address, and playit.gg takes the attack first. The rest of this section is
+from when the server had a public address of its own.
+
+On the VPS, players connected straight to the VPS address (the `play.monkeysmp` A record), and that address is in
 public DNS history. Whether to do more depends on what Reizor filters, so the question below goes to Reizor
 support first. As of 2026-10-25 nothing has changed and DNS stays as it is.
 

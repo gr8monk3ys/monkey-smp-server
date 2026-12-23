@@ -36,7 +36,7 @@ To play yourself, just join with your normal Minecraft: no mods needed.
 ## Message for players
 
 Copy, fill in the addresses, and send. For Monkey SMP's own server they are `monkeysmp.lscaturchio.xyz` (Java)
-and `BEDROCK-ADDRESS-TBD`, port `19132` (Bedrock):
+and, from Season 1, the Bedrock address in [PLAYERS.md](PLAYERS.md), port `19132`:
 
 ```text
 Here's how to join Monkey SMP. No mods, no downloads: just Minecraft.

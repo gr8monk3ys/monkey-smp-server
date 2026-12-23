@@ -13,8 +13,11 @@ No port is needed: the address finds it by itself.
 
 ## Bedrock Edition (phones, tablets, consoles, Windows)
 
+Bedrock opens with Season 1. Its server address will be listed here before then.
+<!-- BEDROCK-ADDRESS-TBD: put the tunnel's name in step 2 and drop the line above (relaunch/platform.md). -->
+
 1. Open Minecraft, then **Play > Servers > Add Server**.
-2. Server address `BEDROCK-ADDRESS-TBD`, port `19132`. Save, then join.
+2. Server address (coming before Season 1), port `19132`. Save, then join.
 
 Bedrock players sign in with their Xbox (Microsoft) account as usual. On the server a Bedrock name starts with
 a `.`, so a Bedrock player and a Java player can never end up with the same name.

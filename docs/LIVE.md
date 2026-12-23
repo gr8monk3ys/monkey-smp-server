@@ -316,7 +316,7 @@ push shows nothing and two in a row show "not checked lately". Once, as root:
 1. Make the public repo `monkey-smp-status` on GitHub, empty.
 2. `install -d -m 750 -o root -g monkey /etc/monkey-status && ssh-keygen -t ed25519 -N '' -C monkey-status -f /etc/monkey-status/id_ed25519 && chgrp monkey /etc/monkey-status/id_ed25519 && chmod 640 /etc/monkey-status/id_ed25519`
 3. Add `/etc/monkey-status/id_ed25519.pub` to that repo as a deploy key, with write access.
-4. In `/etc/monkey-deploy.env`, uncomment the three `STATUS_PUSH_*` lines from `deploy/monkey-deploy.env.example`.
+4. In `/etc/monkey-deploy.env`, set the two `STATUS_PUSH_*` lines from `deploy/monkey-deploy.env.example`: uncomment them, or add them if your file is older than they are.
 5. `sh /srv/monkey/repo/deploy/monkey-status.sh --install` (the move from the VPS leaves the status timer off), then
    `journalctl -u monkey-status -n 20` after two minutes: no "couldn't push".
 

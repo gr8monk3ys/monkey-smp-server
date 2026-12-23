@@ -39,7 +39,7 @@ Ground rules:
 | Sat 30 Jan, 4 PM PT | Everywhere | "One hour." | sting |
 | **Sat 30 Jan, 5 PM PT** | Everywhere | **Launch post (launch-posts #3)**; optional Twitch stream of the first hour | end card |
 | Sun 31 Jan to Mon 1 Feb | Verticals | First-night clips: "first heart stolen on Monkey SMP Season 1" | launch footage |
-| Sun 31 Jan | Discord, site | The server moves house with Lorenzo: offline for the drive to Austin, dates in `home-box.md` | |
+| Sun 31 Jan | Discord, site | The server moves house: offline for a few days, dates in `home-box.md` | |
 
 The December explainers aren't made yet. Each is about an hour from the teaser's code, so I can render them in
 one batch once the handles and domain are settled.

@@ -97,7 +97,7 @@ cancelled. Season 1 launches on the machine Season I moves to, and the beta stay
 and the launch, because the machine is shared and one heap is enough for it.
 
 The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what happens while the VPS doesn't
-answer (since 21 Dec) and the drive to Austin are in [home-box.md](home-box.md).
+answer (since 21 Dec) and the machine's own move are in [home-box.md](home-box.md).
 
 What a home machine means for the relaunch:
 

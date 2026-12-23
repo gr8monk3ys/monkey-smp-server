@@ -1,7 +1,7 @@
 # Season 1 on the Linux box: dates, checks and the drive
 
-On 21 Dec 2026 Lorenzo chose to cancel the VPS and run Monkey SMP on his own Linux machine. That machine goes
-with him to Austin, where his new job starts Mon 15 Feb 2027, so it is on the road during week 2 of Season 1.
+On 21 Dec 2026 Lorenzo chose to cancel the VPS and run Monkey SMP on his own Linux machine. That machine changes
+places once during Season 1, so it is offline for a few days in week 2.
 
 Three other places already cover parts of this:
 
@@ -122,12 +122,11 @@ What `move.sh`, PR 249 and the Season 1 build don't yet cover together. 1 to 3 g
    `monkey-staff-helper` off, so until a web tunnel exists staff work in game and over RCON
    (`docker compose exec -T monkey monkey rcon "..."` in `/srv/monkey/MonkeySMP-Server/docker`).
 
-## The drive to Austin
+## The machine's move
 
-The box is off for the whole drive. That's about 20 hours of driving from Los Angeles, two or three days on the
-road. Add a day to set up in Austin and however long the internet there takes: up to four days in all. The
-drive's dates aren't set yet. The best gap in Season 1 is **after King of the Hill I (Sat 6 Feb) and before the
-border opens (Sat 13 Feb)**: leave Sun 7 Feb, be back online by Thu 11 Feb.
+The box is off for the whole drive. With a day to set up and
+however long the new internet takes, plan for up to four days in all. The dates aren't set yet. The best gap in Season 1 is **after King of the Hill I (Sat 6 Feb) and before the
+border opens (Sat 13 Feb)**: off from Sun 7 Feb, back online by Thu 11 Feb.
 
 - **Before leaving:** follow docs/HOSTING.md, "Taking it on the road". It takes one more backup to R2, stops
   Minecraft so the world is saved, copies the settings to an encrypted USB disk, and shuts the machine down.
@@ -135,13 +134,13 @@ border opens (Sat 13 Feb)**: leave Sun 7 Feb, be back online by Thu 11 Feb.
   release published on the road goes live in the next deploy window, before anyone has looked at the box.
   The daily and weekly timers with `Persistent=true` (backup, border, day, logs, report, standings, updates
   and week) also catch up on a missed run at the first boot, several at once.
-- **In Austin:** on any connection with internet, start the containers and run `move.sh check`. No address or
+- **On arrival:** on any connection with internet, start the containers and run `move.sh check`. No address or
   DNS record changes. If the disk is encrypted, nothing starts until someone types its password, after a
   power cut too.
-- **Internet:** book the Austin installation for the arrival day. A phone hotspot works with playit.gg, but
+- **Internet:** book the new installation for the arrival day. A phone hotspot works with playit.gg, but
   only for a handful of players, within its data allowance.
 - **The game:** nothing needs pausing. No one can play while the server is off, so hearts, claims and balances
-  stay as they were. Saturday events stay at 6 PM Pacific in Austin: the event scripts work out Pacific time
+  stay as they were. Saturday events stay at 6 PM Pacific: the event scripts work out Pacific time
   themselves (`tools/season_calendar.py`), and the daily and weekly timers name their own time zone.
 - **What players are told,** a week ahead (Sun 31 Jan, in announcements and on the site's Season 1 strip):
   "Monkey SMP is moving house with its owner. The server is offline from Sun 7 Feb and back by Thu 11 Feb.
@@ -150,7 +149,7 @@ border opens (Sat 13 Feb)**: leave Sun 7 Feb, be back online by Thu 11 Feb.
 
 **If a rented host stands in during the drive** (only if Lorenzo has one by then, from the no-go above or the
 VPS coming back): restore the newest backup there, start the playit.gg agent there with the same key
-(LIVE.md's "Fallback" row), and do the same in reverse in Austin. Every address stays the same, and the
+(LIVE.md's "Fallback" row), and do the same in reverse on arrival. Every address stays the same, and the
 outages are two of about an hour instead of up to four days.
 
 ## What this does to the hobby plan's numbers

@@ -53,7 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
-/** A group of toggles (time range, console view): the pressed one is gold. */
+/** A group of toggles (time range, console view): the pressed one is stone. */
 export function Toggles<T extends string>({ label, value, options, onChange }: {
   label: string;
   value: T;
@@ -163,7 +163,7 @@ export const FormRow = ({ children, className }: { children: ReactNode; classNam
 /** A tab's heading and what it is for. */
 export function PageHead({ title, children, aside }: { title: string; children?: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
         <h1>{title}</h1>
         {children && <div className="fine mt-2 max-w-[60em] [&>p+p]:mt-2">{children}</div>}
@@ -173,7 +173,7 @@ export function PageHead({ title, children, aside }: { title: string; children?:
   );
 }
 
-/** A framed block (shade fill, pixel corners). `wide` spans both columns of a <Panels> grid. */
+/** A section under a line, with its heading (app.css, `.panel`). `wide` spans both columns of a <Panels> grid. */
 export function Panel({ title, meta, aside, children, wide, className, id, labelledBy }: {
   title?: ReactNode;
   meta?: ReactNode;
@@ -204,7 +204,7 @@ export function Panel({ title, meta, aside, children, wide, className, id, label
 
 /** Panels in two columns on a wide screen, one on a phone. */
 export const Panels = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cx("grid grid-cols-1 gap-4 lg:grid-cols-2", className)}>{children}</div>
+  <div className={cx("grid grid-cols-1 gap-x-12 gap-y-2 lg:grid-cols-2", className)}>{children}</div>
 );
 
 export const Fine = ({ children, className, ...rest }: { children: ReactNode; className?: string; id?: string; role?: string }) => (
@@ -361,11 +361,11 @@ export const Rows = ({ children, className, label }: { children: ReactNode; clas
   </ul>
 );
 
-/** One row: a title, what it is under it, and its buttons on the right (under it on a phone). */
+/** One row: a title, what it is under it, and its buttons on the right (under it where they don't fit). */
 export function Row({ title, about, actions, children, className }: { title?: ReactNode; about?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <li className={cx("flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between", className)}>
-      <div className="min-w-0 flex-1">
+    <li className={cx("flex flex-wrap items-start justify-between gap-x-4 gap-y-2", className)}>
+      <div className="min-w-0 grow basis-40">
         {title !== undefined && <div className="row-title">{title}</div>}
         {about !== undefined && about !== "" && <div className="row-about">{about}</div>}
         {children}

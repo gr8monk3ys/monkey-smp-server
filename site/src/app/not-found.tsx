@@ -15,16 +15,16 @@ export default function NotFound() {
 
       <main id="main">
         <section className="hero lost">
-          <h1>Nothing here.</h1>
-          <p className="lede">This page doesn&apos;t exist, or it has moved. How to join on Java and Bedrock is
-            on the front page, how things work is in the guide, and for anything else you can
-            <ConfigLink to="CONTACT_URL">contact us</ConfigLink>.</p>
-          <div className="ways">
+          <div>
+            <h1>Somebody stole this page.</h1>
+            <p className="lede">Or it moved. If you followed a link from us,{" "}
+              <ConfigLink to="CONTACT_URL">tell us which one</ConfigLink>.</p>
             <div className="cta">
               <a className="button" href="/">Go to the front page</a>
               <a className="button ghost" href="/guide">Read the guide</a>
             </div>
           </div>
+          <img className="thief" src="/img/thief-shrug.webp" alt="" width={480} height={515} />
         </section>
       </main>
 

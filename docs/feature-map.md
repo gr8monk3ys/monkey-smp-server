@@ -10,13 +10,15 @@ rechecked with `curl` against `bun dev` on 2026-12-21; clicks and browser behavi
 
 | Feature | Where | How to reach it | How to check it works |
 |---|---|---|---|
-| Front page: "Survive. Trade. Steal hearts." | `/` | open the site | `GET /` is 200; sections How it plays, How to join, Seasons, The store, Rules, Questions, Spread the word |
+| Front page: "Survive. Trade. Steal hearts." | `/` | open the site | `GET /` is 200; sections, top to bottom: Get rich in the market, Then walk out through its mouth, In game, 10 weeks then the world ends, How to join, What gets you banned, The store can't help you win, Questions, Logo and banners |
 | Countdown to Season 1 | `/` (top) | open the site | the launch label reads "Saturday 30 January 2027, 5 PM Pacific (8 PM Eastern)" (`LAUNCH_AT` in `site/config.json`) |
-| Copy the server address | `/` (top and How to join) | press **Copy** beside `monkeysmp.lscaturchio.xyz` | the button reads "Copied" and the clipboard holds `monkeysmp.lscaturchio.xyz` |
-| Server status | `/` under Server status | open the site | before the launch it reads "Pre-season" and "Season 1 opens" |
-| How it plays, The store, Rules summary | `/` (`#world`, `#store`, `#rules`) | the header links Store, Rules | each anchor exists |
+| Copy the server address | `/` (top, and the bar that follows you down) | press **Copy** beside `monkeysmp.lscaturchio.xyz` | the button reads "Copied" and the clipboard holds `monkeysmp.lscaturchio.xyz` |
+| Server status | `/` (top) | open the site during a season | "Online" with the number playing; before the launch the countdown stands alone |
+| Shop prices, the store, rules summary | `/` (`#world`, `#store`, `#rules`) | the header links Store, Rules | each anchor exists; the prices match `tools/economy.py` (`tests/test_site_links.py`) |
+| Hearts to try | `/` (`#hearts`) | press **Win a fight**, **Lose a fight**, **Fall in lava** | the row of hearts and the line under it change; at 0 the button reads "Come back tomorrow" |
+| Season map | `/` (`#season`) | hover or press a week | the border on the map moves and the week's text opens; 10 weeks |
 | Questions (FAQ) | `/` (`#faq`) | press a question | the `details` opens; there are 8 questions |
-| How to join: a plain client, no downloads | `/` (`#join`) | Copy the Java address | the section says "No mods needed" |
+| How to join: a plain client, no downloads | `/` (`#join`) | Copy the Java address | the section says "No whitelist, no mods, nothing to pay" |
 | What changes at the Season 1 cutover | `/season-1` | the "What's changing" strip | 200, h1 "Season 1 opens Saturday 30 January." |
 | Logo and banners (press kit) | `/` (`#kit`) | links Wide, Stacked, Monkey only, server-list banner, Discord banner | the five files are in `site/public/kit/`, served at `/kit/...` |
 | The player guide: Your first hour | `/guide` | header "Guide" | 200, h1 "Your first hour" |

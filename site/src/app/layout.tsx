@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   // The display face and the body face, before the stylesheet asks for them (style.css's @font-face). The mono
   // face is preloaded only by the pages that show code (preloadMono).
-  preloadFont("pixelify-sans-monkey-bold");
+  preloadFont("bungee-latin");
   preloadFont("atkinson-next-latin");
   return (
     <html lang="en">

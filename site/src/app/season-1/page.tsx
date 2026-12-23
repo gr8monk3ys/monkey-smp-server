@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Canopy, Footer } from "@/components/chrome";
 import { ConfigLink } from "@/components/links";
+import { Scene } from "@/components/scene";
 import { pageMetadata } from "@/lib/seo";
 
 // Until the cutover, the one page on this site about Season 1: people who find the new marketing land here, and
@@ -19,7 +20,6 @@ export default function SeasonOne() {
 
       <main id="main">
         <section className="hero">
-          <img className="monkey" src="/img/monkey.svg" alt="" width={224} height={224} />
           <h1>Season 1 opens Saturday 30 January.</h1>
           <p className="lede">5 PM Pacific, 8 PM Eastern. Monkey SMP starts over as a free survival economy server
             with lifesteal PvP: a fresh world, Java and Bedrock, and no mods to install. Everyone starts broke.</p>
@@ -28,9 +28,14 @@ export default function SeasonOne() {
           </div>
         </section>
 
+        <section className="banner">
+          <Scene name="spawn" widths={[960, 1600, 2400]} size={[2400, 1350]} sizes="(max-width: 1216px) 100vw, 1216px"
+            alt="The Season 1 spawn: a stone monkey's head over a jungle plaza, with a red heart in front of its mouth" />
+        </section>
+
         <section id="changes">
           <h2>What&apos;s changing</h2>
-          <ul className="season-list">
+          <ul className="prose-list">
             <li><strong>Free to play.</strong> No pass to join. The store sells cosmetics only, never anything that
               wins fights or makes money in game.</li>
             <li><strong>No modpack.</strong> Join from plain Minecraft Java, or from Bedrock on a phone, console or

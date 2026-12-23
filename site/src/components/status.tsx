@@ -48,7 +48,7 @@ function phaseAt(now: number, launch: number): Phase {
 }
 
 type Cell = { main: string; sub: string; href?: string };
-type Shown = { state: "online" | "offline" | "quiet"; server: Cell; next: Cell; border: Cell };
+type Shown = { phase: Phase; state: "online" | "offline" | "quiet"; server: Cell; next: Cell; border: Cell };
 
 /** The three cells for a moment: from a fresh report, a stale one, or none (the quiet fallback). */
 function show(report: Report | null, now: number, launch: number, mapUrl: string): Shown {
@@ -96,7 +96,7 @@ function show(report: Report | null, now: number, launch: number, mapUrl: string
       href: b.growing_to || grow ? undefined : mapUrl,
     };
   }
-  return { state, server, next, border };
+  return { phase, state, server, next, border };
 }
 
 function Value({ cell }: { cell: Cell }) {
@@ -147,6 +147,9 @@ export function ServerStatus({ url, mapUrl, launchAt, builtPhase, line = false }
   const shown = view
     ? show(view.report, view.now, launch, mapUrl)
     : show(null, builtPhase === "preseason" ? launch - 1 : launch, launch, mapUrl);
+
+  // Until the season opens the countdown says all of this, and a report still speaks for the season before it.
+  if (!line && (shown.phase === "preseason" || (view && view.now < launch))) return null;
 
   if (line) {
     return (

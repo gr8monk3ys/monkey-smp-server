@@ -59,3 +59,28 @@ def test_every_call_carries_the_staff_header():
     callers = [p.relative_to(SRC).as_posix() for p in SRC.rglob("*") if p.suffix in (".ts", ".tsx")
                and re.search(r"(?<![\w.])fetch\(", code(p.read_text(encoding="utf-8")))]
     assert sorted(callers) == ["lib/api.ts", "lib/auth.ts", "lib/status.tsx"]
+
+
+def test_the_staff_page_has_the_sites_colours_and_frames():
+    """staff-ui/ and site/ ship apart and share nothing by import, so the tokens are copied: a change to one here that
+    the site didn't get (or the other way round) is a page that no longer matches."""
+    def tokens(path):
+        return dict(re.findall(r"^\s*--([\w-]+):\s*([^;]+);", path.read_text(encoding="utf-8"), re.M))
+    site = tokens(REPO.root / "site" / "src" / "app" / "style.css")
+    staff = tokens(SRC / "styles" / "tokens.css")
+    names = ["shade", "ground", "leaf-2", "leaf-3", "bone", "bone-2", "sage", "gold", "gold-hi", "ink", "ink-2",
+             "stone", "display", "body", "mono", "frame-gold", "frame-gold-hover", "frame-gold-down", "frame-bone",
+             "frame-bone-hover", "frame-stone", "frame-leaf", "frame-shade", "frame-ink", "frame-line"]
+    assert {n: staff.get(n) for n in names} == {n: site[n] for n in names}
+
+
+def test_every_picture_and_face_the_page_asks_for_is_one_caddy_serves():
+    """Both Caddyfiles serve /fonts and /img from the site's public folder, and nothing else of it."""
+    asked = {a for p in SRC.rglob("*") if p.suffix in (".css", ".tsx")
+             for a in re.findall(r"[\"'(](/(?:fonts|img)/[\w.-]+)", p.read_text(encoding="utf-8"))}
+    assert asked
+    missing = [a for a in sorted(asked) if not (REPO.root / "site" / "public" / a.lstrip("/")).is_file()]
+    assert not missing
+    for name in ("Caddyfile.staff", "Caddyfile.staff-login"):
+        caddy = (REPO.root / "deploy" / name).read_text(encoding="utf-8")
+        assert "handle /fonts/* {" in caddy and "handle /img/* {" in caddy, name

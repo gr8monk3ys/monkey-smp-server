@@ -2,11 +2,30 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of
+  what you'd ask, instead of 46 pages of plugin names), the server-list line, the shop's menus and the host's READ ME
+  described the old factions server or came as the plugins ship them.
+
 ### Added
+
+- **A spawn for Season 1** (`tools/spawn.py`, the `monkey-spawn` data pack): a jungle plateau with the market, the
+  auction house and the Heart Tree, and a stone monkey's head whose open mouth is the way out. Staff build it once on
+  the new world with `/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn").
 
 - **`tools/funnel.py --summary-json` prints the pass funnel as counts only** (buyers, players holding a pass,
   month-2 renewal rate, D7, paid pass payments in the last 4 weeks), never a name, for the orchestrator's weekly
   product verdict to read over SSH.
+- **`tools/staff_preview.py` opens the staff page against a made-up server**: the real panel with invented players, on
+  this computer only, to look at the page with no server. `bun run test:a11y` in `staff-ui/` (in `tools/checks.py`)
+  opens every tab and login page there in Chrome, at phone and desktop width, with axe-core.
+
+### Changed
+
+- **The staff page has the new site's look**: Bungee, the deeper greens, the spawn behind the status word, a rail that
+  goes down through dirt to bedrock, and the gate at dusk on the login pages. What it does is unchanged. Both staff
+  Caddyfiles now serve the site's `/img/`; run `sudo sh monkey-staff.sh --install` once to put the new one in place.
 
 ## [3.6.1] - 2026-12-13
 

@@ -8,10 +8,10 @@ export const SITE_NAME = "Monkey SMP";
 /** A page's full address from its path on the site: "/" is the front page, "/guide" the guide. */
 export const siteUrl = (path: string) => `${SITE_URL}${path}`;
 
-/** The link-preview image: the logo over a Nether castle, 1200 x 630. */
+/** The link-preview image: the logo over spawn, 1200 x 630. */
 export const OG_IMAGE = {
   url: "/img/og.jpg", width: 1200, height: 630,
-  alt: "The Monkey SMP logo over a Nether castle: Claim land. Make allies. Keep what you can hold.",
+  alt: "The Monkey SMP logo over spawn, a stone monkey with a glowing mouth: Survive. Trade. Steal hearts.",
 };
 
 /** A page's metadata: `title` is the whole title (the layout adds nothing to it), `path` its address on the site

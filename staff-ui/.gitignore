@@ -2,3 +2,6 @@
 package-lock.json
 /node_modules
 *.tsbuildinfo
+# Playwright's output (bun run test:a11y)
+/test-results/
+/playwright-report/

@@ -14,7 +14,7 @@ store date once they're settled.
 > ❤️ **Lifesteal.** Outside safe zones, a kill steals a heart.
 > 📱 **Java and Bedrock, no mods.** Your friends on phones and consoles can finally play.
 > 🆓 **Free to join.** No pass, no whitelist, no modpack. The store is cosmetic only.
-> ⏳ **Seasons of 8 to 10 weeks**, each ending in a border-shrink finale.
+> ⏳ **A 10-week season** that ends in a border-shrink finale.
 >
 > **What this means for you:**
 > - Pass renewals stop when Season I ends, so nobody pays for a server that's closing.

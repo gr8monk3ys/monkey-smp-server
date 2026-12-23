@@ -69,7 +69,7 @@ lighter, but a public server needs headroom for 40 to 60 players. These are the 
   - `spigot.yml` stops villagers outside the 16-block activation range from ticking at all (`tick-inactive-villagers: false`). A trading hall or farm next to a player works as normal; an abandoned one costs nothing.
   - `paper-world-defaults.yml` runs villagers' job-site and bed searches less often. Villagers notice a new workstation a few seconds later; trading and breeding are unchanged.
   - **ChunkSpawnerLimiter** caps animals and villagers per chunk, so a breeding farm can't grow without end. It ships with its own defaults; set the caps after the load test. VillagerOptimizer and AntiVillagerLag have no 26.3 release.
-- **bukkit.yml:** per-player spawn caps a little under vanilla (monsters 50, animals 10), monster spawn attempts every 2 ticks.
+- **bukkit.yml:** per-player spawn caps a little under vanilla (monsters 50, animals 10), monster spawn attempts every 2 ticks, and the connection throttle off: behind a tunnel, or one household's router, several players share an address, and the throttle would refuse every join after the first for 4 seconds.
 - **paper-global.yml:** chunk sending limits sized for a pre-generated world, and at most 3 joins per tick so a rush at launch doesn't stall the server.
 - **Pre-generate before launch.** Run `chunky radius <border>` on the new world after the boot test, so players never wait for chunk generation.
 
@@ -136,8 +136,25 @@ touched before then. Everything below happens on the Reizor VPS, in the week abo
    - Open 19132 UDP and TCP in the VPS firewall (ufw), and in Reizor's panel firewall if it has one.
    - Keep `BEDROCK_PORT` at 19132 and `MEMORY_GB=10` in `docker/.env`.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
-5. Pre-generate with Chunky and run the load test.
+5. Build spawn (below), then pre-generate with Chunky and run the load test.
 6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
+
+## Building spawn
+
+The Season 1 spawn is a data pack, `monkey-spawn`, made by `tools/spawn.py`: a jungle plateau about 120 blocks
+across with the market and the Heart Tree in the middle, and a stone monkey's head whose open mouth is the way out.
+It is placed once, on a new world, before anyone joins.
+
+1. Pick the middle: fairly flat ground in or near a jungle, and close to 0, 0 so the border stays centred on it.
+2. As an admin in creative, stand where the middle of the plaza should be, and run
+   `/function monkey:spawn/build`. The plaza floor goes in at your feet, one above the ground you stand on, and
+   everything over it is cleared first.
+3. Wait about ten seconds for "Spawn is up." It also sets the world spawn to the plaza, facing the gate. Stairs run
+   down from both roads to the land outside, up to 18 blocks: walk both once, and join up any gap by hand.
+4. Protect it: the WorldGuard region in [lifesteal.md](lifesteal.md) ("Safe zones"), 116 blocks across, so the
+   safe zone ends a few steps outside the mouth. The market is inside the same region.
+
+Running it again puts a fresh copy over the old one, so do it before staff add NPCs, chests or signs.
 
 ## Decisions
 

@@ -114,13 +114,20 @@ export default function StatusTab({ active }: { active: boolean }) {
 
   const kind: VerdictKind = v ? v.kind : "unknown";
   const checked = d ? new Date(d.checked) : null;
+  const dark = v !== null && (kind === "off" || (kind === "unknown" && !(fresh && d.online)));
 
   return (
     <>
-      <section className="panel mb-4 flex flex-col gap-4" aria-live="polite" aria-label="How the server is">
-        <div className="flex items-center gap-4 sm:gap-6">
-          <Mark kind={kind as MarkKind} className="h-14! w-14! sm:h-20! sm:w-20!" />
-          <h1 className={cx("min-w-0 text-5xl! leading-none sm:text-7xl!", WORD_COLOUR[kind])}>{v ? v.word : "Checking"}</h1>
+      <section className="mb-8 flex flex-col gap-3" aria-live="polite" aria-label="How the server is">
+        {/* The spawn, edge to edge under the leaves; the gate at dusk when the server is off or can't be read. */}
+        <div className="world -mt-11 mb-2 flex h-60 items-end mx-[calc(50%-50cqw)] px-[calc(50cqw-50%)] pb-5 sm:h-72 lg:-mt-14 lg:h-80">
+          {dark
+            ? <img src="/img/gate-1920.webp" srcSet="/img/gate-960.webp 960w, /img/gate-1920.webp 1920w" sizes="100vw" alt="" className="object-[50%_30%]" />
+            : <img src="/img/spawn-1600.webp" srcSet="/img/spawn-960.webp 960w, /img/spawn-1600.webp 1600w, /img/spawn-2400.webp 2400w" sizes="100vw" alt="" className="object-[50%_78%]" />}
+          <div className="relative flex min-w-0 items-center gap-3 sm:gap-5">
+            <span className="flex bg-ink p-2 sm:p-3"><Mark kind={kind as MarkKind} className="size-7! sm:size-11!" /></span>
+            <h1 className={cx("on-world min-w-0 text-[2.05rem]! leading-none xs:text-[2.6rem]! sm:text-7xl!", WORD_COLOUR[kind])}>{v ? v.word : "Checking"}</h1>
+          </div>
         </div>
         <p className="max-w-[40em] text-xl leading-snug text-bone">{v ? v.text : "Asking the server how it is doing."}</p>
         {checked && (

@@ -316,7 +316,7 @@ play as the beta measures them.
 ## Test on the beta
 
 - Every shop section opens on Java and on a Bedrock phone, and buying and selling work in both.
-- `/sellall` and the sell GUI pay the table's prices.
+- `/sellall inventory` (on its own, `/sellall` only lists its options) and the sell GUI pay the table's prices.
 - `/ah sell`, `/ah search`, buying, bidding and `/ah collect` work on Bedrock.
 - Tax and listing fee are taken: list a $1,000 item, check $10 is gone, sell it, check the sale pays $950 ($940 after the fee).
 - `/eco reset ** 0` reaches offline players.

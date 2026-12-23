@@ -1,4 +1,4 @@
-import { config, type LinkKey, target } from "@/lib/config";
+import { config, type LinkKey, storeOpen, target } from "@/lib/config";
 import { newestWrapped } from "@/lib/wrapped";
 import { ConfigLink } from "./links";
 import { Dock, Plaque } from "./plaque";
@@ -15,10 +15,18 @@ function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
 }
 
-/** The strip above the canopy until the cutover: Season I is still running here, and Season 1 (free, no mods, Java
- * and Bedrock) is what people arriving from the new marketing are looking for. Remove it when the relaunch site
- * replaces this one. */
+/** The strip above the nav until the cutover: Season I is still running here, and Season 1 is what people arriving
+ * from the new marketing are looking for. The front page has the opening date in full, so there it says the other half:
+ * what the address leads to today. Remove it once Season 1 is on. */
 function NextSeason({ here }: { here: Here }) {
+  if (here === "home") {
+    return (
+      <p className="next-season">
+        <strong>Until 23 Jan the server is still Season I,</strong> with the old
+        modpack. <a href="/season-1">What&apos;s changing</a>
+      </p>
+    );
+  }
   return (
     <p className="next-season">
       <strong>Season 1 opens Sat 30 Jan, 5 PM PT:</strong> a fresh world, free to play, Java and Bedrock, no
@@ -27,9 +35,9 @@ function NextSeason({ here }: { here: Here }) {
   );
 }
 
-/** The canopy: the logo and the site's nav, in a band of leaves that hang over the top of the page. Every page
- * has the same six links, so nobody has to learn a second menu; on the front page the first three scroll to
- * their sections, and everywhere else Rules opens the full rulebook. */
+/** The top of every page: the logo and the site's nav under a fringe of leaves. Every page has the same six links, so
+ * nobody has to learn a second menu; on the front page the first three scroll to their sections, and everywhere else
+ * Rules opens the full rulebook. */
 export function Canopy({ here = "elsewhere" }: { here?: Here }) {
   const front = here === "home" ? "" : "/";
   const items: (NavItem & { at?: Here })[] = [
@@ -93,7 +101,8 @@ export function Footer({ here = "elsewhere" }: { here?: Here }) {
   ];
   return (
     <>
-      <footer className="crown">
+      <footer>
+        <img className="thief" src="/img/thief-sit.webp" alt="" width={480} height={628} loading="lazy" />
         <div className="foot">
           <div className="foot-home">
             <a className="brand" href={here === "home" ? "#" : "/"}>
@@ -115,7 +124,9 @@ export function Footer({ here = "elsewhere" }: { here?: Here }) {
           by or associated with Mojang or Microsoft.
         </p>
       </footer>
-      <Dock address={config.ADDRESS} store={target("STORE_URL")} />
+      <Dock address={config.ADDRESS}
+        link={storeOpen ? { label: "Store", to: "STORE_URL", ...target("STORE_URL") }
+          : { label: "Discord", to: "DISCORD_INVITE", ...target("DISCORD_INVITE") }} />
     </>
   );
 }

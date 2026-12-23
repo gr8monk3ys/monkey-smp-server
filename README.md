@@ -135,7 +135,7 @@ tests/                      <- pytest + Pester unit tests, smoke tests (Windows,
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | every push and PR | ruff + pytest + manifest validation; PSScriptAnalyzer + Pester; on **Windows**: build the release zip, unzip, export a hosting bundle, install, boot the server, check every mod loads, stop; on **Linux**: the same boot natively with `start.sh` (PowerShell bootstrap included), the release folder with `docker compose`, and the hosting bundle with `docker compose`, each checked to start and shut down cleanly |
 | [CI](.github/workflows/ci.yml) on **macOS** | releases and manual runs | boots the release natively on macOS (left out of pushes and PRs: macOS runners are slow and scarce) |
-| [Release](.github/workflows/release.yml) | tag `v*.*.*` | runs CI (including macOS), then publishes the server zip and `SHA256SUMS.txt` as a GitHub release (Actions doesn't start in this private repo right now: [docs/MAINTAINING.md](docs/MAINTAINING.md#releasing-without-actions) does it by hand) |
+| [Release](.github/workflows/release.yml) | tag `v*.*.*` | runs CI (including macOS), then publishes the server zip and `SHA256SUMS.txt` as a GitHub release (if Actions can't run, [docs/MAINTAINING.md](docs/MAINTAINING.md#releasing-without-actions) does it by hand) |
 | [Check for updates](.github/workflows/updates.yml) | weekly | re-verifies every pinned download (and that each patch still fits) and opens/updates an issue listing newer Fabric/mod builds |
 
 ## Maintaining

@@ -1,6 +1,6 @@
 #!/bin/sh
-# The weekly update check on the live VPS (monkey-updates.timer). GitHub Actions doesn't start in this
-# private repo (billing), so this is what notices new builds, security fixes among them, while it can't.
+# The weekly update check on the live VPS (monkey-updates.timer). It notices new builds, security
+# fixes among them, whether or not GitHub Actions is running.
 # It runs tools/check_updates.py from the deployed checkout, so it compares what is live with what
 # upstream has, and posts a line to Discord with the full report attached. It posts every week, so a
 # silent Monday means the timer is broken. Read-only: taking an update is still `check_updates.py --apply`

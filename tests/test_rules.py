@@ -131,6 +131,13 @@ def test_code_of_conduct_is_on_and_quotes_real_rules():
     assert cited and cited <= rules_in_book, cited - rules_in_book
 
 
+def test_the_join_rules_leave_room_for_the_store():
+    """The store sells ranks, cosmetics and the Monkey Pass (docs/relaunch/store.md); rule 27 is about trades."""
+    line, = [x for x in (REPO.defaults / "codeofconduct" / "en_us.txt").read_text(encoding="utf-8").splitlines()
+             if x.endswith("(27)")]
+    assert "buy or sell" in line and "official store" in line and len(line) <= 110
+
+
 @pytest.mark.parametrize("path", ["codeofconduct/en_us.txt", "../../READ ME FIRST.txt"])
 def test_what_ships_to_players_and_hosts_has_no_modded_season_leftovers(path):
     text = (REPO.defaults / path).read_text(encoding="utf-8").lower()

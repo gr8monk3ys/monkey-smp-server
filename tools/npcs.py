@@ -94,7 +94,7 @@ RULES_TEXT = "\n".join((
     "- PvP is on everywhere except spawn and the market.",
     "- One account per person. No kill trading.",
     "- Be decent in chat. Keep it all-ages.",
-    "- Never buy or sell anything from the server for real money.",
+    "- No real-money trading. The official store is the only place real money goes.",
     "",
     f"The full rulebook is on the website: {rules.SITE.removeprefix('https://')}/guide/rules",
 ))

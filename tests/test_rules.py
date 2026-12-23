@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+import npcs
 import rules
 from repo import REPO
 
@@ -136,6 +137,14 @@ def test_the_join_rules_leave_room_for_the_store():
     line, = [x for x in (REPO.defaults / "codeofconduct" / "en_us.txt").read_text(encoding="utf-8").splitlines()
              if x.endswith("(27)")]
     assert "buy or sell" in line and "official store" in line and len(line) <= 110
+
+
+def test_the_short_rules_leave_room_for_the_store_everywhere_they_are_said():
+    """The rulebook, its copy on the site and the Guide at spawn say one line, and it names the store."""
+    line = "- No real-money trading. The official store is the only place real money goes."
+    for path in ("docs/relaunch/rules.md", "site/src/content/guide/rulebook.mdx"):
+        assert line in (REPO.root / path).read_text(encoding="utf-8").splitlines(), path
+    assert line in npcs.RULES_TEXT.splitlines()
 
 
 @pytest.mark.parametrize("path", ["codeofconduct/en_us.txt", "../../READ ME FIRST.txt"])

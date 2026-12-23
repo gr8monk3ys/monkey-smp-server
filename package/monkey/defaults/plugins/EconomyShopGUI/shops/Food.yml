@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Food'
+    title: '&2&lFood'
     items:
       1:
         material: bread

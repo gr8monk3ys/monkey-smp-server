@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Utility'
+    title: '&2&lUtility'
     items:
       1:
         material: torch

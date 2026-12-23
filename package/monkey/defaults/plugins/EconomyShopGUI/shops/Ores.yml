@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Ores'
+    title: '&2&lOres'
     items:
       1:
         material: coal

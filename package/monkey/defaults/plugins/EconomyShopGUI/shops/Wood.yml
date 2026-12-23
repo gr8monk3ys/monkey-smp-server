@@ -2,7 +2,7 @@
 pages:
   page1:
     gui-rows: 6
-    title: '&8Wood'
+    title: '&2&lWood'
     items:
       1:
         material: oak_log

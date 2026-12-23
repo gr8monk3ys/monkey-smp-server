@@ -1,6 +1,8 @@
 import json
 import re
 
+import pytest
+
 import rules
 from repo import REPO
 
@@ -118,19 +120,29 @@ def test_code_of_conduct_is_on_and_quotes_real_rules():
     assert "\nenable-code-of-conduct=true\n" in props
     conduct = (REPO.defaults / "codeofconduct" / "en_us.txt").read_bytes()
     assert conduct.isascii() and b"\r" not in conduct
-    book = (REPO.root / "docs" / "RULES.md").read_text(encoding="utf-8")
-    rules_in_book = {m for m in re.findall(r"(?m)^(\d+)\. ", book)}
-    bans_in_book = {f"B{m}" for m in re.findall(r"\*\*B(\d+)\.\*\*", book)}
+    # The relaunch's rulebook, the one the site shows; docs/RULES.md is the modded Season I's.
+    book = (REPO.root / "docs" / "relaunch" / "rules.md").read_text(encoding="utf-8")
+    rules_in_book = {int(m) for m in re.findall(r"(?m)^(\d+)\. ", book)}
     cited = set()
-    for group in re.findall(r"\(([B\d][B\d, -]*)\)", conduct.decode()):
+    for group in re.findall(r"\((\d[\d, -]*)\)", conduct.decode()):
         for part in group.split(","):
             first, _, last = part.strip().partition("-")
-            if last:
-                prefix = "B" if first.startswith("B") else ""
-                cited |= {f"{prefix}{n}" for n in range(int(first.lstrip("B")), int(last.lstrip("B")) + 1)}
-            else:
-                cited.add(first)
-    assert cited and cited <= rules_in_book | bans_in_book, cited - rules_in_book - bans_in_book
+            cited |= set(range(int(first), int(last or first) + 1))
+    assert cited and cited <= rules_in_book, cited - rules_in_book
+
+
+def test_the_join_rules_leave_room_for_the_store():
+    """The store sells ranks, cosmetics and the Monkey Pass (docs/relaunch/store.md); rule 27 is about trades."""
+    line, = [x for x in (REPO.defaults / "codeofconduct" / "en_us.txt").read_text(encoding="utf-8").splitlines()
+             if x.endswith("(27)")]
+    assert "buy or sell" in line and "official store" in line and len(line) <= 110
+
+
+@pytest.mark.parametrize("path", ["codeofconduct/en_us.txt", "../../READ ME FIRST.txt"])
+def test_what_ships_to_players_and_hosts_has_no_modded_season_leftovers(path):
+    text = (REPO.defaults / path).read_text(encoding="utf-8").lower()
+    for gone in ("faction", "openpac", "server pass", "happy ghast", "strength", "48 hours", "modpack", "press m"):
+        assert gone not in text, f"{path} still says {gone!r}, from the modded Season I"
 
 
 def test_welcome_explains_lifesteal_the_team_size_and_where_the_rulebook_is():
@@ -154,3 +166,13 @@ def test_every_discord_link_goes_through_the_sites_own_redirect():
     vercel = json.loads((REPO.root / "site" / "vercel.json").read_text(encoding="utf-8"))
     (hop,) = [r for r in vercel["redirects"] if r["source"] == "/discord"]
     assert hop["destination"].startswith("https://discord.gg/") and hop["permanent"] is False
+
+
+def test_the_in_game_help_only_lists_commands_the_guide_has():
+    """/help is EssentialsX's own help.txt; without one it lists every plugin on the server."""
+    help_ = (REPO.monkey / "defaults" / "plugins" / "Essentials" / "help.txt").read_text(encoding="utf-8")
+    guide = (REPO.root / "site" / "src" / "content" / "guide" / "commands.tsx").read_text(encoding="utf-8")
+    known = {c.split()[0] for c in re.findall(r"/[a-z]+", guide)} | {"/help"}
+    assert {c for c in re.findall(r"(?<=&e)/[a-z]+", help_)} <= known
+    chapters = re.findall(r"^#(\w+)$", help_, re.MULTILINE)
+    assert re.findall(r"/help (\w+)", help_) == chapters

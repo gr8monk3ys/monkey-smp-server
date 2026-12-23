@@ -18,6 +18,7 @@
     "monkey-outposts": "off",
     "monkey-rules": "on",
     "monkey-sieges": "off",
+    "monkey-spawn": "off",
     "monkey-standings": "off",
     "monkey-wardrobe": "off"
   }

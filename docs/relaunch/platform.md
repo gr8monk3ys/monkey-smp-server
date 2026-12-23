@@ -136,8 +136,25 @@ touched before then. Everything below happens on the Reizor VPS, in the week abo
    - Open 19132 UDP and TCP in the VPS firewall (ufw), and in Reizor's panel firewall if it has one.
    - Keep `BEDROCK_PORT` at 19132 and `MEMORY_GB=10` in `docker/.env`.
 4. Deploy the release with a new world (new seed, `{{SEED}}` in server.properties), boot it, and run the test checklist.
-5. Pre-generate with Chunky and run the load test.
+5. Build spawn (below), then pre-generate with Chunky and run the load test.
 6. Open the doors on Saturday 30 Jan at 5 PM Pacific (moved up from 6 Feb on 30 Nov 2026).
+
+## Building spawn
+
+The Season 1 spawn is a data pack, `monkey-spawn`, made by `tools/spawn.py`: a jungle plateau about 120 blocks
+across with the market and the Heart Tree in the middle, and a stone monkey's head whose open mouth is the way out.
+It is placed once, on a new world, before anyone joins.
+
+1. Pick the middle: fairly flat ground in or near a jungle, and close to 0, 0 so the border stays centred on it.
+2. As an admin in creative, stand where the middle of the plaza should be, and run
+   `/function monkey:spawn/build`. The plaza floor goes in at your feet, one above the ground you stand on, and
+   everything over it is cleared first.
+3. Wait about ten seconds for "Spawn is up." It also sets the world spawn to the plaza, facing the gate. Stairs run
+   down from both roads to the land outside, up to 18 blocks: walk both once, and join up any gap by hand.
+4. Protect it: the WorldGuard region in [lifesteal.md](lifesteal.md) ("Safe zones"), 116 blocks across, so the
+   safe zone ends a few steps outside the mouth. The market is inside the same region.
+
+Running it again puts a fresh copy over the old one, so do it before staff add NPCs, chests or signs.
 
 ## Decisions
 

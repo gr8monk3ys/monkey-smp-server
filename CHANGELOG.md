@@ -4,6 +4,9 @@
 
 ### Added
 
+- **A spawn for Season 1** (`tools/spawn.py`, the `monkey-spawn` data pack): a jungle plateau with the market, the
+  auction house and the Heart Tree, and a stone monkey's head whose open mouth is the way out. Staff build it once on
+  the new world with `/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn").
 - **The staff page shows Season 1's plugins**: on a Paper server the Mods tab lists `plugins/` (turn off, remove, upload,
   Modrinth), and Plugin settings opens every plugin's `.yml`, `bukkit.yml`, `spigot.yml` and Paper's own files as forms.
   Same roles, same history. A save changes the one value and nothing else in the file (`tools/staff_yaml.py`).

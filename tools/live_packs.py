@@ -50,6 +50,7 @@ PHRASES: dict[str, tuple[str, ...]] = {
     "monkey-outposts": (r"\boutposts?\b",),
     "monkey-rules": (r"\bgrace\b", r"end_grace", r"safe for 48 hours", r"48 hours of safety", r"welcome screen"),
     "monkey-sieges": (r"\bsieges?\b",),
+    "monkey-spawn": (),   # a place, built once for the new world
     "monkey-standings": (r"\bstandings\b", r"\bbount(?:y|ies)\b", r"wanted board", r"/trigger diplomacy",
                          r"\bpacts?\b", r"declares? war"),
     "monkey-wardrobe": (r"\bwardrobe\b", r"\b(?:sword|helmet|helm) skins?\b", r"\bskins for swords",

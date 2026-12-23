@@ -119,6 +119,11 @@ On Windows, start with section 1. On a Mac or Linux, start with section 2.
 
 7. ADMIN CHEAT SHEET (type in the server window, or in game with / in front)
 -----------------------------------------------------------------------------
+  On a new world, before anyone else joins, put up spawn: stand where its middle should be
+  and type  /function monkey:spawn/build  . Then make it a safe zone: until someone sets
+  the WorldGuard region (docs/relaunch/lifesteal.md, "Safe zones"), players can fight and
+  break things there.
+
   whitelist add NAME            let someone join
   whitelist remove NAME         stop someone joining
   op NAME                       make someone a full admin

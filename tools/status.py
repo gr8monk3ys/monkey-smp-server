@@ -4,10 +4,11 @@
     python3 tools/status.py show WORLD [--at TIME] [--docker DIR]    prints the status (changes nothing)
     python3 tools/status.py write WORLD --docker DIR --out FILE      writes it (deploy/monkey-status.sh, every 2 min)
 
-The front page and the guide read it from https://map.monkeysmp.lscaturchio.xyz/status.json (site/config.json's
-STATUS_URL): Caddy serves the file next to the live map, with an allow-origin header for the site, so no new
-port opens (deploy/Caddyfile, docs/upgrades/HISTORY.md, "The website's status"). The file is public, so it holds
-counts and the published schedule only: never a player's name, an address or anything from the settings.
+The front page and the guide read it from the copy deploy/monkey-status-push.sh publishes to GitHub
+(site/config.json's STATUS_URL; docs/LIVE.md, "The website's status at home"), so no port opens. On a VPS Caddy can
+also serve it next to the live map (deploy/Caddyfile, docs/upgrades/HISTORY.md, "The website's status").
+The file is public, so it holds counts and the published schedule only: never a player's name, an address or
+anything from the settings.
 
     {"version": 1, "checked": "2026-11-15T02:00:00Z", "season": 1, "phase": "live", "opens": "2026-11-08T01:00:00Z",
      "online": true, "players": 3,

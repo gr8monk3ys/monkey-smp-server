@@ -1,7 +1,8 @@
 #!/bin/sh
 # Writes the server's public status for the website (tools/status.py): online or not, how many are playing (a
-# count, never names), the season's next event and the border. Caddy serves the file next to the live map as
-# https://map.monkeysmp.lscaturchio.xyz/status.json (deploy/Caddyfile), so no new port opens.
+# count, never names), the season's next event and the border. monkey-status-push.sh then pushes it to the repo the
+# website reads it from (STATUS_PUSH_REPO), so no port opens and it works at home too. On a VPS Caddy can also serve
+# it next to the live map (deploy/Caddyfile).
 # monkey-status.timer runs it every 2 minutes as the monkey user.
 #
 #   sh monkey-status.sh                  writes STATUS_DIR/status.json (a server that isn't running is written
@@ -15,7 +16,7 @@
 # It only reads: the saved world's border and `list` over RCON (the container's own `monkey rcon`, so no secret
 # is read here). No deploy lock: during a deploy or the daily restart the status simply says offline.
 # Reads only REPO_DIR, LIVE_DIR and STATUS_DIR (default /srv/monkey/status) from /etc/monkey-deploy.env (or
-# MONKEY_DEPLOY_ENV). Needs python3 3.10 or newer.
+# MONKEY_DEPLOY_ENV); monkey-status-push.sh reads its own STATUS_PUSH_* settings. Needs python3 3.10 or newer.
 #
 # Plain POSIX sh, LF line endings, plain ASCII.
 set -eu
@@ -65,3 +66,5 @@ fi
 [ "$(id -u)" != 0 ] || { echo "run it as monkey: sudo -u monkey sh $0" >&2; exit 1; }
 [ -d "$STATUS_DIR" ] || die "no $STATUS_DIR: run sudo sh $0 --install"
 python3 -B "$TOOL" write "$WORLD" --docker "$LIVE_DIR/docker" --out "$STATUS_DIR/status.json"
+# Then publish it where the website reads it (an empty STATUS_PUSH_REPO: nothing).
+sh "$(dirname -- "$0")/monkey-status-push.sh" "$STATUS_DIR/status.json"

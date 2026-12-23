@@ -13,57 +13,41 @@ export const GAME = "Minecraft Java 26.2";
 export const BEDROCK_ADDRESS = "play.monkeysmp.lscaturchio.xyz";
 export const BEDROCK_PORT = 19132;
 
-/** How long a season runs, in weeks. */
-export const SEASON_WEEKS = "8 to 10";
+/** How long Season 1 runs, in weeks (docs/relaunch/season-1.md). */
+export const SEASON_WEEKS = 10;
 
-/** How it plays (#world): what you get; where a feature has a hard number, the number leads it. */
-export const features: { item: ItemName; fig?: string; title: string; text: ReactNode }[] = [
+/** The rest of how it plays (#world), after the market and the gate. */
+export const features: { item: ItemName; title: string; text: ReactNode }[] = [
   {
-    item: "coin",
-    fig: "$0",
-    title: "Start broke, get rich",
-    text: <>Everyone starts Season 1 with nothing, on the same day. Mine, farm and grind, sell at the server shop,
-      and undercut your rivals in the auction house.</>,
-  },
-  {
-    item: "heart",
-    fig: "1 kill, 1 heart",
-    title: "Steal hearts",
-    text: <>Outside the safe zones PvP is on, and a kill steals a heart. Lose them all and you sit out until the
-      mid-season revival. Extra hearts are crafted or bought with in-game money, never real money.</>,
+    item: "clock",
+    title: "3 hours to settle in",
+    text: "Your first 3 hours of play time are protected: nobody can hurt you, and you can't hurt them. The clock "
+      + "stops when you log off.",
   },
   {
     item: "banner",
-    fig: "3 h",
-    title: "Safe zones and new-player protection",
-    text: <>Spawn and your claimed base are safe. New players get 3 hours of protection, counted in play time, to find
-      their feet before anyone can take a heart.</>,
-  },
-  {
-    item: "clock",
-    fig: `${SEASON_WEEKS} wks`,
-    title: "Seasons with an ending",
-    text: <>The border shrinks, a boss rises and the season ends in a finale. Then the world resets and everyone
-      starts fresh. Titles and cosmetics carry over; items and money don&apos;t.</>,
-  },
-  {
-    item: "sword",
-    title: "Weekly events",
-    text: <>Something new to fight over every week, each event built to end in a fight worth clipping. The Season 1
-      line-up is announced before launch.</>,
+    title: "Claims stop thieves, not fights",
+    text: <>Mark two corners with a golden shovel and nobody can break in or open a chest. PvP stays on inside, so
+      keep a sword by the door. <a href="/guide/claims">How claims work</a>.</>,
   },
   {
     item: "map",
     title: "Phone, console or PC",
-    text: <>Java and Bedrock players share one world, and a live 3D map shows it in your browser
-      (<ConfigLink to="MAP_URL">take a look</ConfigLink>). No mods, no modpack, no beefy PC: if Minecraft runs, you
-      can play.</>,
+    text: <>Java and Bedrock play in the same world. Nothing to install, and
+      the <ConfigLink to="MAP_URL">live map</ConfigLink> opens in your browser.</>,
   },
 ];
 
-/** The gallery (#gallery): img/<name>-800.webp and -1600.webp. The first is the big one, and loads first. */
-export const shots: { name: string; where: string; alt: string; caption: ReactNode }[] = [
-  // Empty until Season 1's beta world has been shot (the old shots showed the modded world).
+/** The gallery (#gallery): stills from the game, img/<name>-800.webp and -1600.webp (marketing/film). */
+export const shots: { name: string; alt: string; caption: string }[] = [
+  { name: "in-game-plaza", caption: "The plaza at spawn. No PvP here.",
+    alt: "The spawn plaza in Minecraft: market stalls, a pool with a red heart over it and a stone monkey's head behind" },
+  { name: "in-game-tree", caption: "The Heart Tree. You can climb it.",
+    alt: "A huge jungle tree with two wooden decks and a staircase round its trunk, lanterns in its leaves" },
+  { name: "in-game-shop", caption: "The server shop. Hover to see what it pays best for.",
+    alt: "The server shop's menu open in Minecraft, with Ores picked out: pays best for netherite scrap, $600" },
+  { name: "in-game-gate", caption: "The way out, just after sunset.",
+    alt: "The monkey gate at dusk: a stone monkey's head with lit eyes, and a red road through its open mouth" },
 ];
 
 /** What the cosmetic store sells (#store). Prices come with the store itself, which isn't open yet. */
@@ -77,8 +61,8 @@ export const cosmetics: { name: string; text: string }[] = [
 export const faq: { q: string; a: ReactNode }[] = [
   {
     q: "Is it really free?",
-    a: "Yes. Joining and playing cost nothing. The store only sells cosmetics, and that's a promise: nothing in it "
-      + "helps you fight, earn, build or survive, and you can't buy in-game money, hearts or gear.",
+    a: "Yes. The store only sells cosmetics. You can't buy money, hearts or gear, and nothing in it helps you fight, "
+      + "earn or build.",
   },
   {
     q: "Can I play on Bedrock, console or phone?",
@@ -93,8 +77,9 @@ export const faq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "What happens when I lose all my hearts?",
-    a: "You become a spectator until the revival event in the middle of the season, then you're back in. Your "
-      + "base and claim stay yours.",
+    a: <>You&apos;re out for 24 hours, then you&apos;re back with 3. A friend can bring you back sooner with a Revive
+      Beacon, and on two Saturdays staff bring everyone back. Your base stays yours the whole
+      time. <a href="/guide/hearts">More on hearts</a>.</>,
   },
   {
     q: "What carries over between seasons?",

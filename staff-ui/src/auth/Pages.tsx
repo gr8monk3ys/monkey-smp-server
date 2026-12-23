@@ -42,25 +42,15 @@ const useLinkToken = () => {
 
 function Gate({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="gate-world flex min-h-dvh flex-col">
-      <header className="bg-leaf-2">
-        <div className="flex items-center gap-2.5 px-4 py-3 sm:px-6">
-          <img src="/img/monkey.svg" alt="" width={28} height={28} className="pixelated size-7" />
-          <p className="m-0 font-display text-xl leading-none text-bone">
-            Monkey <span className="text-gold">SMP</span> <span className="text-sage">staff</span>
-          </p>
-        </div>
-        <div className="canopy" aria-hidden="true" />
-      </header>
-      <main className="flex flex-1 flex-col items-center px-4 pb-16 pt-10 sm:pt-16">
-        <img src="/img/monkey.svg" alt="" width={88} height={88} className="pixelated mb-6 size-[88px]" />
-        <section className="panel step-in flex w-full max-w-[26rem] flex-col gap-4 px-5 py-6 sm:px-7" aria-labelledby="gate-title">
-          <h1 id="gate-title">{title}</h1>
-          {children}
-        </section>
-        <p className="fine mt-8 max-w-[26rem] text-center">Staff only. Every change made here is logged with your name.</p>
-      </main>
-    </div>
+    <main className="world gate flex min-h-dvh flex-col justify-end gap-6 px-4 pb-6 pt-[44svh] sm:px-6 md:justify-center md:px-[max(2.5rem,6vw)] md:pb-10 md:pt-20">
+      <img src="/img/gate-1920.webp" srcSet="/img/gate-960.webp 960w, /img/gate-1920.webp 1920w" sizes="100vw" alt="" />
+      <img src="/img/logo.png" alt="Monkey SMP" width={176} height={32} className="pixelated absolute! left-4! top-4! h-8! w-44! sm:left-6! md:left-[max(2.5rem,6vw)]! md:top-8!" />
+      <section className="frame-dusk relative flex w-full max-w-[27rem] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="gate-title">
+        <h1 id="gate-title">{title}</h1>
+        {children}
+        <p className="fine border-t-2 border-[#3a2f52] pt-4">Staff only past this gate. Every change is logged with your name. Keep the address and your password to yourself.</p>
+      </section>
+    </main>
   );
 }
 

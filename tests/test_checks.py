@@ -35,6 +35,13 @@ def test_the_site_check_builds_the_site_then_checks_its_pages():
     assert commands[-1] == ["bun", "run", "test:a11y"]
 
 
+def test_the_staff_page_check_opens_the_committed_build():
+    staff = next(c for c in checks.CHECKS if c.name == "staff-ui")
+    commands = staff.command(REPO.root)
+    # The browser checks read deploy/staff, so they come after the check that it is this source's build.
+    assert commands[-2][-1] == "../tools/staff_ui_fresh.py" and commands[-1] == ["bun", "run", "test:a11y"]
+
+
 def test_a_check_runs_in_its_own_folder(monkeypatch, tmp_path):
     (tmp_path / "sub").mkdir()
     here = checks.Check("here", "", lambda root: [[sys.executable, "-c", "import os; print(os.getcwd())"]], "cwd",

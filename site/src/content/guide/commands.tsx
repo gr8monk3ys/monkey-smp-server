@@ -61,7 +61,7 @@ export const roles: Role[] = [
           { code: "/bal", does: <>Your balance. <code>/baltop</code> shows the richest players.</> },
           { code: "/pay <player> <amount>", does: "Sends money, $1 or more, with no fee." },
           { code: "/shop", does: "The server shop: buy blocks, farm goods, redstone and tools, or sell to it." },
-          { code: "/sellall", does: "Sells everything in your inventory the shop buys." },
+          { code: "/sellall inventory", does: "Sells everything in your inventory the shop buys." },
           { code: "/sellgui", does: "A menu to drop items into and sell." },
           { code: "/ah", does: "Browses the auction house." },
           { code: "/ah sell <price>", does: "Lists what's in your hand. 1% to list, 5% when it sells; five listings each." },

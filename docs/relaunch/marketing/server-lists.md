@@ -39,7 +39,7 @@ Shorter, for lists that cut titles: **Monkey SMP: Economy Lifesteal SMP (Java + 
 
 > Survive, trade, steal hearts. Monkey SMP is a free survival economy server for Java and Bedrock, with no mods
 > needed. Start broke, sell at the shop, flip items in the auction house, and take hearts from anyone outside the
-> safe zones. New players get 48 hours of PvP grace. Every season runs 8 to 10 weeks and ends in a border-shrink
+> safe zones. New players get 3 hours of PvP protection. Season 1 runs 10 weeks and ends in a border-shrink
 > finale, then the world resets. Season 1 opens Saturday 30 January 2027.
 
 ## Long
@@ -52,12 +52,12 @@ Shorter, for lists that cut titles: **Monkey SMP: Economy Lifesteal SMP (Java + 
 > **Get rich.** Everyone starts Season 1 with nothing, on the same day. Mine, farm and grind, sell at the server
 > shop, and undercut your rivals in the auction house.
 >
-> **Steal hearts.** Spawn and your claimed base are safe. Everywhere else, a kill steals a heart. Run out and you
-> spectate until the mid-season revival. Extra hearts are crafted or bought with in-game money, never real money.
+> **Steal hearts.** Spawn and the market are safe. Everywhere else, your own base too, a kill steals a
+> heart. Run out and you're out for 24 hours, then back with 3. No heart is ever sold for real money.
 >
-> **Fair start.** New players get 48 hours of PvP grace to find their feet.
+> **Fair start.** Your first 3 hours of play are protected from PvP.
 >
-> **Seasons with an ending.** 8 to 10 weeks, weekly events built for clips, then the border shrinks, a boss rises and
+> **Seasons with an ending.** 10 weeks, weekly events built for clips, then the border shrinks, a boss rises and
 > the season ends in a finale. Titles and cosmetics carry over. Everything else resets, so nobody is ever too far
 > ahead to catch.
 >

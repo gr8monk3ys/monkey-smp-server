@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef, useState } from "react";
+import type { LinkKey } from "@/lib/config";
 
 /** Copying the server address: `copy` puts it on the clipboard; where the browser won't allow that, it selects
  * the address (the element in `code`) so the visitor can copy it themselves. `said` is the word the button shows. */
@@ -47,10 +48,12 @@ export function Plaque({ address, first = true, label = "Server address" }:
   );
 }
 
-/** The dock: the address and the store, in reach at the bottom of the screen once the page's own plaque has
- * scrolled away (on a page without one, from the start), and gone again while the footer's is in view. The page
+/** The dock: the address and one link (the store once it is open, the Discord until then), in reach at the bottom of the screen once the page's own plaque has
+ * scrolled away (on a page without one, from the start), and gone again while the footer's is in view. The front
+ * page's picture (.sky) keeps it away too. The page
  * is built without it, so nothing depends on it. */
-export function Dock({ address, store }: { address: string; store: { href: string; title?: string } }) {
+export function Dock({ address, link }:
+  { address: string; link: { label: string; to: LinkKey; href: string; title?: string } }) {
   const code = useRef<HTMLElement>(null);
   const { said, copy } = useCopy(address, code);
   const [shown, setShown] = useState(false);
@@ -61,7 +64,7 @@ export function Dock({ address, store }: { address: string; store: { href: strin
       entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting));
       setShown(![...seen.values()].some(Boolean));
     });
-    document.querySelectorAll(".plaque, footer").forEach((plaque) => {
+    document.querySelectorAll(".sky, .plaque, footer").forEach((plaque) => {
       seen.set(plaque, true);
       watcher.observe(plaque);
     });
@@ -73,7 +76,7 @@ export function Dock({ address, store }: { address: string; store: { href: strin
         <code ref={code}>{address}</code>
         <span aria-live="polite">{said}</span>
       </button>
-      <a className="button" data-link="STORE_URL" href={store.href} title={store.title}>Store</a>
+      <a className="button" data-link={link.to} href={link.href} title={link.title}>{link.label}</a>
     </aside>
   );
 }

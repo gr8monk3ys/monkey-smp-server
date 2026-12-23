@@ -53,12 +53,12 @@ function Spark({ values, top, label }: { values: (number | null)[]; top?: number
 
 function Card({ label, value, unit, small, kind, children }: { label: string; value: ReactNode; unit?: string; small?: ReactNode; kind?: MarkKind; children?: ReactNode }) {
   return (
-    <div className="panel flex min-w-0 flex-col p-3!">
+    <div className="flex flex-col">
       <dt className="text-sm text-sage">{label}</dt>
       <dd className="m-0 flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {kind && <Mark kind={kind} className="self-center" />}
-          <span className={cx("text-2xl leading-tight font-bold wrap-anywhere", kind ? KIND_TEXT[kind] : "text-bone")}>{value}</span>
+          <span className={cx("font-display text-xl leading-tight xs:text-2xl wrap-anywhere", kind ? KIND_TEXT[kind] : "text-bone")}>{value}</span>
           {unit && <span className="text-sm text-sage">{unit}</span>}
         </div>
         {small && <small className="block text-sm text-sage">{small}</small>}
@@ -103,8 +103,7 @@ export function Cards({ d, now }: { d: any; now: number }) {
     const free = disk.free / disk.total;
     const kind: MarkKind = free < 0.05 ? "slow" : free < LOW_DISK ? "busy" : "good";
     cards.push(
-      <Card key="disk" label="Disk free" value={String(Math.round(disk.free / 1073741824))} unit={`of ${Math.round(disk.total / 1073741824)} GB`} kind={kind}
-        small="The history keeps no disk readings, so there is no line.">
+      <Card key="disk" label="Disk free" value={String(Math.round(disk.free / 1073741824))} unit={`of ${Math.round(disk.total / 1073741824)} GB`} kind={kind}>
         <svg className="mt-2 block h-1.5 w-full" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" shapeRendering="crispEdges">
           <rect className="fill-leaf-2" width={100} height={6} />
           <rect className={kind === "slow" ? "fill-bad" : kind === "busy" ? "fill-warn" : "fill-sage"} width={Math.min(100, (1 - free) * 100)} height={6} />
@@ -125,7 +124,7 @@ export function Cards({ d, now }: { d: any; now: number }) {
       kind={box ? (box.state === "running" ? "good" : "off") : "unknown"} small={d.release ? `Release ${d.release}` : undefined} />,
   );
 
-  return <dl className="m-0 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="The server at a glance">{cards}</dl>;
+  return <dl className="hotbar m-0 mb-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-6" aria-label="The server at a glance">{cards}</dl>;
 }
 
 const DAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });

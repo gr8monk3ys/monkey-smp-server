@@ -178,7 +178,7 @@ function Chart({ spec, title, caption, shared, marks = [] }: { spec: Spec; title
   const { rows, start, end, hours, hover, keyed, point } = shared;
   const shownMarks = marks.filter((m) => m.t >= start && m.t <= end);
   // The same sides on every chart, so their times line up under the crosshair; room on top for the marks' words.
-  const pad = { left: 30, right: 34, top: shownMarks.some((m) => m.kind !== "peak") ? 20 : 8, bottom: 22 };
+  const pad = { left: 30, right: 34, top: shownMarks.some((m) => m.kind !== "peak") ? 20 : 16, bottom: 22 };
   const height = spec.height + pad.top - 8;
   const top = spec.yTop(rows);
   const x = (t: number) => pad.left + (t - start) / (end - start) * (width - pad.left - pad.right);

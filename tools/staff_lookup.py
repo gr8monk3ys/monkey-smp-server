@@ -349,7 +349,8 @@ class Updates:
         import staff_apex
         import staff_host
         version = staff_host.host(self.p).game_version()
-        folder = self.p.root / "mods"
+        kind = staff_apex.kind(self.p)
+        folder = self.p.root / kind.folder
         jars = {}
         with contextlib.suppress(FileNotFoundError), os.scandir(folder) as it:
             for e in it:
@@ -360,7 +361,7 @@ class Updates:
         if not jars:
             return {"updates": [], "checked": 0, "unknown": 0, "game": version, "at": sp.stamp()}
         answer = self.post(f"{MODRINTH}/version_files/update",
-                           {"hashes": sorted(jars), "algorithm": "sha512", "loaders": ["fabric"],
+                           {"hashes": sorted(jars), "algorithm": "sha512", "loaders": list(kind.loaders),
                             "game_versions": [version]})
         if not isinstance(answer, dict):
             raise sp.Refused(502, "Modrinth's answer was not what this page expects.")
@@ -387,7 +388,7 @@ class Updates:
         for row in found:
             slug = slugs.get(row["project"])
             row["slug"] = slug
-            row["url"] = f"https://modrinth.com/mod/{slug or row['project']}/changelog"
+            row["url"] = f"https://modrinth.com/{kind.word}/{slug or row['project']}/changelog"
         found.sort(key=lambda r: r["jar"].lower())
         return {"updates": found, "checked": len(jars), "unknown": len(jars) - sum(1 for d in jars if d in answer),
                 "game": version, "at": sp.stamp()}

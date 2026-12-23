@@ -47,8 +47,8 @@ The safety rules, all here rather than in the page:
   read-only. A save checks the file wasn't saved by someone else since it was read, and writes a whole new file.
   Nothing is ever deleted: a file that is replaced, deleted or restored over goes to STAFF_DIR/history first, the newest
   200 kept. A value whose key says password, secret or token is shown as ******** and saved back as it was.
-  Only an owner saves, uploads, restores or renames a jar, or anything in mods/ or .fabric/ (asked or reached through
-  a link; a rename is checked under its old name and its new one):
+  Only an owner saves, uploads, restores or renames a jar, or anything in mods/ or .fabric/, or beside the jars in
+  plugins/ (asked or reached through a link; a rename is checked under its old name and its new one):
   a jar runs as the server, so with it an admin could do anything the server's user can.
 - Commands: one line, no `seed` (the seed is secret) and no `stop` (the container would start again at once: the
   power controls stop it). Player commands need a real player name. Log lines and answers are masked as the status
@@ -88,6 +88,7 @@ import staff_events
 import staff_lookup
 import staff_modcfg
 import staff_report
+import staff_secrets
 import staff_spark
 import staff_status
 import staff_trends
@@ -128,17 +129,27 @@ READ_ONLY = {"logs", "crash-reports"}
 # Files that run as the server: only the owner writes them from the file manager (save, upload, restore), like the
 # Mods tab's own upload. Deleting stays admin, like removing a mod.
 CODE_TOPS = {"mods", ".fabric"}
-CODE_ONLY_OWNER = "Only the owner can add or change jars, or files in mods/ (they run as the server)."
+# plugins/ (Paper) holds each plugin's settings beside its jar: a file inside a plugin's own folder is a setting, and
+# everything else there is code. So are scripts, wherever they are in it (WorldEdit runs craftscripts/*.js).
+PLUGINS = "plugins"
+PLUGIN_CODE = {"update", "craftscripts"}
+PLUGIN_SCRIPTS = (".js", ".sk")
+SHELL_SCRIPTS = (".sh", ".bash", ".bat", ".cmd", ".ps1")      # code wherever they are
+_JAR = re.compile(r"\.jar(?:\.|$)", re.I)      # x.jar.disabled too: turning it on is the owner's, so its bytes are too
+CODE_ONLY_OWNER = "Only the owner can add or change jars, scripts, or files in mods/ (they run as the server)."
 # The file the Settings form keeps some keys of (staff_apex.LOCKED: online-mode, RCON, the ports) for the owner.
 PROPERTIES = "server.properties"
 PROPERTIES_ONLY_OWNER = ("Only the owner can write server.properties here: change the game's settings on the Settings "
                          "page.")
+# spigot.yml names the script that /restart runs.
+SPIGOT = "spigot.yml"
+SPIGOT_ONLY_OWNER = ("Only the owner can write spigot.yml here (it names a script the server runs): change its other "
+                     "settings on the Plugin settings page.")
+_LINE_BREAKS = re.compile(rb"[\n\r\x0b\x0c\x1c-\x1e]|\xc2\x85|\xe2\x80[\xa8\xa9]")     # what splitlines() splits at
 _DATABASE = re.compile(r"\.db(-\w+)?$", re.I)
-# level-seed too: the seed is as secret here as in the console.
-_SECRET_KEY = re.compile(r"password|secret|token|seed", re.I)
-_KEY_LINE = re.compile(r"^(?P<pre>\s*[\"']?)(?P<key>[^\s\"'=:#;\[\]{}]+)(?P<sep>[\"']?\s*[=:]\s*)(?P<rest>.*)$")
+_KEY_FILE = re.compile(r"\.(?:pem|key|p12|pfx|jks|keystore)$", re.I)     # floodgate's key.pem and the like
 # The first word of a command that must not run here, alone or after `execute ... run`.
-_REFUSED_COMMAND = re.compile(r"(?:^|\brun\s+)(?:minecraft:)?(seed|stop)\b", re.I)
+_REFUSED_COMMAND = re.compile(r"(?:^|\brun\s+)(?:[\w.-]+:)?(seed|stop|restart)\b", re.I)
 # A log line's time, thread and level, kept as they are: "[10:00:00]" is no address.
 _LOG_HEAD = re.compile(r"^\[\d\d:\d\d:\d\d\] \[[^\]\n]*\](?: \[[^\]\n]*\])?: ")
 # The two lines the game logs each time a scheduled job (or this page) connects over RCON from inside the container:
@@ -209,67 +220,19 @@ def settings_file(path: Path) -> dict[str, str]:
 # ---------------------------------------------------------------- secrets in config files
 
 
-def _split_value(rest: str) -> tuple[str, str]:
-    """(value, what follows it) of a key's line: a quoted value ends at its quote (a JSON line's comma follows)."""
-    if rest[:1] in ("'", '"'):
-        end = rest.find(rest[0], 1)
-        if end > 0:
-            return rest[:end + 1], rest[end + 1:]
-    value = rest.rstrip()
-    return value, rest[len(value):]
+def mask_secrets(text: str, name: str = "") -> tuple[str, int]:
+    """The text with every secret value shown as ********, and how many lines had one. `name` is the file's."""
+    spans = staff_secrets.find(text, name)
+    return staff_secrets.mask(text, spans), len(spans)
 
 
-def _secret_line(line: str):
-    """(prefix, key, value, tail) of a line whose key says password, secret or token and that has a value, else None."""
-    if line.lstrip().startswith(("#", ";", "//", "!")):
-        return None
-    m = _KEY_LINE.match(line)
-    if not m or not _SECRET_KEY.search(m["key"]):
-        return None
-    value, tail = _split_value(m["rest"])
-    if value in ("", '""', "''", "{", "[") or value.endswith(("{", "[")):
-        return None
-    return m["pre"] + m["key"] + m["sep"], m["key"], value, tail
-
-
-def _is_mask(value: str) -> bool:
-    return value in (MASK, f'"{MASK}"', f"'{MASK}'")
-
-
-def mask_secrets(text: str) -> tuple[str, int]:
-    """The text with every secret value shown as ********, and how many there were."""
-    out, count = [], 0
-    for line in text.splitlines(keepends=True):
-        body = line.rstrip("\r\n")
-        found = _secret_line(body)
-        if found:
-            head, _, value, tail = found
-            shown = value[0] + MASK + value[0] if value[0] in "\"'" and len(value) > 1 else MASK
-            line = head + shown + tail + line[len(body):]
-            count += 1
-        out.append(line)
-    return "".join(out), count
-
-
-def unmask_secrets(new: str, old: str) -> str:
-    """The new text with each ******** put back as the value the file on disk has for that key (the first ********
-    of a key gets its first value). A ******** with nothing to put back is refused rather than saved."""
-    kept: dict[str, list[str]] = {}
-    for line in old.splitlines():
-        found = _secret_line(line)
-        if found:
-            kept.setdefault(found[1], []).append(found[2])
-    out = []
-    for line in new.splitlines(keepends=True):
-        body = line.rstrip("\r\n")
-        found = _secret_line(body)
-        if found and _is_mask(found[2]):
-            head, key, _, tail = found
-            if not kept.get(key):
-                raise Refused(400, f"{key} says {MASK} but the file had no value to keep: type the real value.")
-            line = head + kept[key].pop(0) + tail + line[len(body):]
-        out.append(line)
-    return "".join(out)
+def unmask_secrets(new: str, old: str, name: str = "") -> str:
+    """The new text with each ******** put back as what the file on disk has there. One that can't be told, or that
+    would show once saved, is refused."""
+    try:
+        return staff_secrets.unmask(new, old, name)
+    except staff_secrets.Lost as e:
+        raise Refused(400, str(e)) from None
 
 
 # ---------------------------------------------------------------- the deploy lock
@@ -555,7 +518,8 @@ class Panel:
         if not parts:
             return "writable"
         top = parts[0].lower()
-        if top.startswith("world") or top in TOP_REFUSED or any(_DATABASE.search(p) for p in parts):
+        if top.startswith("world") or top in TOP_REFUSED \
+                or any(_DATABASE.search(p) or _KEY_FILE.search(p) for p in parts):
             return "refused"
         if top in READ_ONLY:
             return "read-only"
@@ -564,7 +528,13 @@ class Panel:
     @staticmethod
     def holds_code(parts: tuple[str, ...]) -> bool:
         """Whether a path (its parts from the server folder) is a jar, or in a folder the game loads code from."""
-        return bool(parts) and (parts[0].lower() in CODE_TOPS or parts[-1].lower().endswith(".jar"))
+        low = [p.lower() for p in parts]
+        if not low:
+            return False
+        if low[0] in CODE_TOPS or _JAR.search(low[-1]) or low[-1].endswith(SHELL_SCRIPTS):
+            return True
+        return low[0] == PLUGINS and (len(low) < 3 or low[1].startswith(".") or bool(PLUGIN_CODE & set(low))
+                                      or low[-1].endswith(PLUGIN_SCRIPTS))
 
     def code_guard(self, rel) -> None:
         """Refused unless `rel` (as asked, and the file a link leads to) holds no code and is not server.properties,
@@ -578,6 +548,8 @@ class Panel:
             raise Refused(403, CODE_ONLY_OWNER)
         if any(tuple(p.lower() for p in parts) == (PROPERTIES,) for parts in (asked, real_parts)):
             raise Refused(403, PROPERTIES_ONLY_OWNER)
+        if any(tuple(p.lower() for p in parts) == (SPIGOT,) for parts in (asked, real_parts)):
+            raise Refused(403, SPIGOT_ONLY_OWNER)
 
     def resolve(self, rel, want: str = "read") -> tuple[Path, tuple[str, ...]]:
         """(real path, its parts from the server folder) for `rel`, or Refused. `want` is read or write."""
@@ -603,7 +575,7 @@ class Panel:
         rules = {self.file_rule(parts), self.file_rule(real_parts)}
         if "refused" in rules:
             raise Refused(403, "That file or folder is not open to the staff page (the worlds, the game's own files, "
-                               "the map's files and databases).")
+                               "the map's files, databases and key files).")
         if want == "write" and "read-only" in rules and parts:
             raise Refused(403, "That folder is read-only here.")
         # The real path's parts, so every later rule (read-only, masking) is about the file itself, not a link to it.
@@ -670,10 +642,14 @@ class Panel:
     def _shown(self, text: str, parts: tuple[str, ...]) -> tuple[str, int]:
         """The text as staff see it: secret values masked and, in logs/ and crash-reports/, every line masked as the
         console's are (a crash report can hold the seed and players' addresses)."""
-        shown, secrets = mask_secrets(text)
-        if self.file_rule(parts) == "read-only":
-            shown = "\n".join(masked_lines(shown)) + ("\n" if shown.endswith("\n") else "")
-        return shown, secrets
+        if self.file_rule(parts) != "read-only":
+            return mask_secrets(text, "/".join(parts))
+        rows, secrets = [], 0
+        for line in lines_of(text):             # each on its own: a log's half-open quote hides nothing after it
+            shown, found = mask_secrets(line)
+            rows.append(masked(shown))
+            secrets += found
+        return "\n".join(rows) + ("\n" if text.endswith("\n") else ""), secrets
 
     def read_file(self, rel: str) -> dict:
         path, parts = self.resolve(rel)
@@ -703,7 +679,7 @@ class Panel:
                                        "masked first.") from None
                 if b"\x00" not in data:                     # text in another encoding: masked, byte for byte
                     text = data.decode("utf-8", "surrogateescape")
-                    shown = mask_secrets(text)[0].encode("utf-8", "surrogateescape")
+                    shown = mask_secrets(text, "/".join(parts))[0].encode("utf-8", "surrogateescape")
                 elif self._has_secret(path):
                     raise Refused(415, "That file has a secret in it and isn't plain text: it can't be masked, so "
                                        "it can't be downloaded here.") from None
@@ -719,19 +695,21 @@ class Panel:
 
     @staticmethod
     def _has_secret(path: Path) -> bool:
-        """Whether any line of the file would be masked, read 1 MB at a time (a longer line is checked in pieces)."""
-        rest = b""
+        """Whether any line of the file would be masked, read 1 MB at a time. Lines end where the editor's do (\\r and
+        the other breaks too); a longer line is checked in pieces that overlap."""
+        rest, secrets = b"", staff_secrets.Scanner()
         with open(path, "rb") as f:
             while True:
                 chunk = f.read(1024 * 1024)
-                data = rest + chunk
-                cut = data.rfind(b"\n") + 1 if chunk else len(data)
-                if chunk and not cut and len(data) >= 1024 * 1024:
-                    cut = len(data)
-                for line in data[:cut].split(b"\n"):
-                    if _secret_line(line.rstrip(b"\r").decode("utf-8", "surrogateescape")):
+                pieces = _LINE_BREAKS.split(rest + chunk)
+                rest = pieces.pop() if chunk else b""
+                for line in pieces:
+                    if secrets.line(line.decode("utf-8", "surrogateescape")):
                         return True
-                rest = data[cut:]
+                if len(rest) >= 1024 * 1024:
+                    if secrets.line(rest.decode("utf-8", "surrogateescape")):
+                        return True
+                    rest = rest[-4096:]
                 if not chunk:
                     return False
 
@@ -823,13 +801,17 @@ class Panel:
             raise
         return path.stat()
 
-    def save(self, user: str, body: dict) -> dict:
+    def save(self, user: str, body: dict, real: bool = False) -> dict:
+        """Saves a file's text. `real` is a settings form's: its text has the real secrets in it, none to put back."""
         text, mtime = body.get("text"), body.get("mtime")
         if not isinstance(text, str):
             raise Refused(400, "text must be text.")
         if mtime is not None and not isinstance(mtime, int | float):
             raise Refused(400, "mtime must be the number the file was read with.")
-        data_len = len(text.encode("utf-8"))
+        try:
+            data_len = len(text.encode("utf-8"))
+        except UnicodeEncodeError:
+            raise Refused(400, "That text has half a character in it, which can't be saved.") from None
         if data_len > TEXT_MAX:
             raise Refused(413, "A file saved here can be at most 2 MB.")
         path, parts = self.resolve(body.get("path"), "write")
@@ -850,9 +832,13 @@ class Panel:
                 if mtime is None or st.st_mtime != mtime:
                     raise Refused(409, "Someone else saved this file since you opened it: open it again.")
                 old, _ = self.read_text(path)
-                new = unmask_secrets(text, old)
+                new = text if real else unmask_secrets(text, old, "/".join(parts))
+            data = new.encode("utf-8")
+            if len(data) > TEXT_MAX:            # its hidden values are longer than ********
+                raise Refused(413, "A file saved here can be at most 2 MB.")
+            if st is not None:
                 self._keep(path, parts, user)
-            done = self.write_file(path, new.encode("utf-8"), st)
+            done = self.write_file(path, data, st)
         self.record(user, "save", "/".join(parts))
         return {"path": "/".join(parts), "mtime": done.st_mtime, "size": done.st_size}
 
@@ -934,6 +920,10 @@ class Panel:
                 raise Refused(400, "Only a file can be renamed here, not a folder or a link.")
             if not target.parent.is_dir():
                 raise Refused(404, "There is no such folder to move it to.")
+            if path.stat().st_size <= TEXT_MAX and staff_secrets.uncovered(
+                    path.read_bytes().decode("utf-8", "surrogateescape"), "/".join(parts), "/".join(to_parts)):
+                raise Refused(400, "That file has hidden values in it that would show under that name: keep its ending "
+                                   f"({path.suffix or 'none'}), and keep it out of a language folder.")
             # A link to the new name then the old name taken away: link() fails on a name already taken, even one
             # the game made a moment ago, where a rename would quietly replace it.
             try:
@@ -1248,7 +1238,7 @@ class Handler(BaseHTTPRequestHandler):
             if code_write and url.path == "/api/upload":
                 panel.code_guard("/".join(p for p in (query.get("path") or "", query.get("name") or "") if p))
             if url.path == "/api/me":
-                result = {"user": user, "role": role}
+                result = {"user": user, "role": role, "server_type": staff_apex.kind(panel).type}
             elif url.path == "/api/upload":
                 ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
                 if ctype != "application/octet-stream":

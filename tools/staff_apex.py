@@ -12,7 +12,7 @@ with the same login, role and change checks as its own; docs/LIVE.md, "The staff
     POST /api/world-restore {"snapshot", "confirm"}  asks the helper to put a snapshot's world back  owner
     GET  /api/schedules               the page's own schedules; POST adds, PUT changes one          admin
     POST /api/schedule-delete {"id"}                                                              admin
-    GET  /api/mods                    the mods folder's jars (on, off, pinned)                    moderator
+    GET  /api/mods                    the mods folder's jars, or Paper's plugins (on, off, pinned)  moderator
     POST /api/world-download          a one-time link; GET /api/world-download?token=T streams a zip   owner
     GET  /api/ip-bans                 banned-ips.json                        admin
     POST /api/ip-ban {"target", "reason"}, POST /api/ip-pardon {"ip"}         admin
@@ -55,9 +55,12 @@ import threading
 import time
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 import helper_queue as hq
 import staff_host
+import staff_secrets
+import staff_yaml
 
 sp = None   # tools/staff_panel.py, the module that serves these (register)
 
@@ -233,7 +236,7 @@ def why_locked(key: str) -> str | None:
     for prefix, why in LOCKED_PREFIXES.items():
         if key.startswith(prefix):
             return why
-    if sp is not None and sp._SECRET_KEY.search(key):
+    if staff_secrets.leaf(key):
         return "A secret: shown as ********, never changed here."
     return None
 
@@ -451,6 +454,87 @@ def timezone_name() -> str:
 
 # ---------------------------------------------------------------- mods
 
+class Kind(NamedTuple):
+    """What a server of one type loads: `word` is what staff call one, `folder` where its jars are (and the name of its
+    list in the release's manifest and the install state), `loaders` Modrinth's names for what runs on it."""
+    type: str
+    name: str
+    word: str
+    folder: str
+    loaders: tuple[str, ...]
+    jar: str
+
+    @property
+    def paper(self) -> bool:
+        return self.type == "paper"
+
+    @property
+    def removed(self) -> str:
+        """The server folder's place for the jars taken out of `folder`."""
+        return f"{self.folder}-removed"
+
+
+FABRIC = Kind("fabric", "Fabric", "mod", "mods", ("fabric",), "fabric-server-launch.jar")
+PAPER = Kind("paper", "Paper", "plugin", "plugins", ("paper", "spigot", "bukkit"), "paper.jar")
+KINDS = {k.type: k for k in (FABRIC, PAPER)}
+
+
+def _json_file(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def kind(panel) -> Kind:
+    """The type of the server in the panel's folder, told as the start script tells it (Monkey.psm1,
+    Get-InstalledServerType): the install state's server_type, Paper for a state with only a version (every 1.x
+    release), else the server's jar. Before the first start, the release's manifest; Fabric when nothing says."""
+    state = _json_file(panel.root / ".monkey-state.json")
+    said = KINDS.get(str(state.get("server_type") or "").lower())
+    if said or state.get("version"):
+        return said or PAPER
+    for one in KINDS.values():
+        if (panel.root / one.jar).is_file():
+            return one
+    for base in (panel.live / "monkey", panel.repo / "package" / "monkey"):
+        meant = _json_file(base / "manifest.json").get("server")
+        if isinstance(meant, dict) and str(meant.get("type")).lower() in KINDS:
+            return KINDS[str(meant["type"]).lower()]
+    return FABRIC
+
+
+def _said(value, most: int = 120) -> str:
+    if not isinstance(value, str):
+        return ""
+    value = "".join(c if c.isprintable() else " " for c in value).strip()
+    return value if len(value) <= most else value[:most - 3] + "..."
+
+
+def plugin_info(path: Path) -> dict:
+    """What a jar's paper-plugin.yml or plugin.yml says about it, in mod_info()'s words. A plugin's name is its ID:
+    Paper loads one plugin of a name, and its settings folder has that name. Players never need one."""
+    row = {"file": path.name}
+    try:
+        with zipfile.ZipFile(path) as jar:
+            names = set(jar.namelist())
+            found = next((n for n in ("paper-plugin.yml", "plugin.yml") if n in names), None)     # Paper's order
+            if not found:
+                return {**row, "error": "no plugin.yml: not a Paper plugin"}
+            info = jar.getinfo(found)
+            if info.file_size > JAR_JSON_MAX:
+                return {**row, "error": f"its {found} is too big to read"}
+            meta = staff_yaml.top(jar.read(info).decode("utf-8-sig", "replace"))
+    except (OSError, zipfile.BadZipFile, ValueError, RuntimeError):
+        return {**row, "error": "not a jar this page can read"}
+    name = _said(meta.get("name"), 64)
+    if not name:
+        return {**row, "error": f"its {found} names no plugin"}
+    return {**row, "id": name, "name": name, "version": _said(meta.get("version"), 64),
+            "description": _said(meta.get("description"), 300), "environment": "server"}
+
+
 def mod_info(path: Path) -> dict:
     """What a jar's fabric.mod.json says about it: id, name, version, description and environment."""
     row = {"file": path.name}
@@ -468,11 +552,7 @@ def mod_info(path: Path) -> dict:
         return {**row, "error": "its fabric.mod.json is not an object"}
 
     def text(key, most=120):
-        value = meta.get(key)
-        if not isinstance(value, str):
-            return ""
-        value = "".join(c if c.isprintable() else " " for c in value).strip()
-        return value if len(value) <= most else value[:most - 3] + "..."
+        return _said(meta.get(key), most)
 
     env = meta.get("environment")
     return {**row, "id": text("id", 64), "name": text("name") or text("id", 64), "version": text("version", 64),
@@ -540,7 +620,7 @@ class Extras:
             if key in PROPERTIES:
                 continue
             locked = why_locked(key)
-            secret = sp._SECRET_KEY.search(key) and raw.strip()
+            secret = staff_secrets.leaf(key) and raw.strip()
             unknown.append({"key": key, "value": sp.MASK if secret else unescape(raw),
                             "locked": locked or "Not a setting this form knows: change it in Files."})
         return {"path": "server.properties", "mtime": st.st_mtime, "groups": list(GROUPS), "fields": fields,
@@ -578,10 +658,9 @@ class Extras:
             changed.append(key)
         if not changed:
             return {"changed": [], "mtime": st.st_mtime}
-        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history, puts
-        # each ******** back as the value on disk and logs "save server.properties".
-        shown, _ = sp.mask_secrets("".join(lines))
-        done = self.p.save(user, {"path": "server.properties", "text": shown, "mtime": mtime})
+        # Staff_panel's own save: it checks the time again under its lock, keeps the old file in the history and
+        # logs "save server.properties".
+        done = self.p.save(user, {"path": "server.properties", "text": "".join(lines), "mtime": mtime}, real=True)
         self.p.record(user, "settings", ", ".join(changed))
         return {"changed": changed, "mtime": done["mtime"]}
 
@@ -941,8 +1020,13 @@ class Extras:
 
     # ------------------------------------------------ mods
 
+    def jar_info(self, path: Path) -> dict:
+        return (plugin_info if kind(self.p).paper else mod_info)(path)
+
     def mods(self) -> dict:
-        folder = self.p.root / "mods"
+        """The jars in mods/, or in plugins/ on a Paper server."""
+        this = kind(self.p)
+        folder = self.p.root / this.folder
         rows = []
         try:
             entries = sorted((e for e in os.scandir(folder) if e.name.lower().endswith((".jar", ".jar.disabled"))),
@@ -956,10 +1040,10 @@ class Extras:
                 if e.is_symlink() or not e.is_file(follow_symlinks=False):
                     continue
                 st = e.stat(follow_symlinks=False)
-                key = (st.st_mtime, st.st_size)
+                key = (this.type, st.st_mtime, st.st_size)
                 cached = self._mods.get(e.name)
                 if not cached or cached[0] != key:
-                    cached = (key, mod_info(Path(e.path)))
+                    cached = (key, self.jar_info(Path(e.path)))
                     self._mods[e.name] = cached
                 enabled = e.name.lower().endswith(".jar")
                 base = e.name if enabled else e.name[:-len(".disabled")]
@@ -968,15 +1052,13 @@ class Extras:
             for name in set(self._mods) - seen:
                 del self._mods[name]
         # Held mods and whether players need each one (staff_host, registered by now: register()).
-        return staff_host.host(self.p).mod_notes({"mods": rows, "count": len(rows)})
+        return staff_host.host(self.p).mod_notes(
+            {"mods": rows, "count": len(rows), "server_type": this.type})
 
     def pinned(self) -> set[str]:
-        """The jar names the release's install put in mods/ (server/.monkey-state.json); it puts them back at starts."""
-        try:
-            data = json.loads((self.p.root / ".monkey-state.json").read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError):
-            return set()
-        names = data.get("mods") if isinstance(data, dict) else None
+        """The jar names the release's install put in mods/ or plugins/ (server/.monkey-state.json): each start puts
+        them back."""
+        names = _json_file(self.p.root / ".monkey-state.json").get(kind(self.p).folder)
         return {n for n in names if isinstance(n, str)} if isinstance(names, list) else set()
 
     # ------------------------------------------------ the world download

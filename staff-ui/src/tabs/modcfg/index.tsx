@@ -2,6 +2,7 @@
 // GET /api/mod-configs, which reads deploy/staff/mod-settings.json on the server side for titles and first keys.
 import { useState } from "react";
 import type { TabProps } from "../../shell/tabs";
+import { useAddons } from "../../lib/addons";
 import { get } from "../../lib/api";
 import { useMessages, useOnShow } from "../../lib/hooks";
 import { useSession } from "../../lib/session";
@@ -36,8 +37,39 @@ function Card({ title, where, children }: { title: string; where: string; childr
   );
 }
 
+function OneFile({ file }: { file: any }) {
+  if (file.format !== "raw") return <FileForm file={file} />;
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Fine>Not a format this page reads as a form.</Fine>
+      <Button onClick={() => openInFiles(file.path, true)}>Open in Files</Button>
+    </div>
+  );
+}
+
+/** One file of a mod with many, folded and read when it is opened: a shop has a file per shelf. */
+function FoldedFile({ file, start }: { file: any; start: boolean }) {
+  const [open, setOpen] = useState(start);
+  const [opened, setOpened] = useState(start);
+  return (
+    <Fold
+      open={open}
+      onToggle={(v) => {
+        setOpen(v);
+        if (v) setOpened(true);
+      }}
+      title={<span className="font-mono wrap-anywhere">{file.path}</span>}
+    >
+      {opened && <OneFile file={file} />}
+    </Fold>
+  );
+}
+
+const MANY = 3;
+
 export default function ModcfgTab({ active }: TabProps) {
   const { can, me } = useSession();
+  const words = useAddons();
   const m = useMessages();
   const [mods, setMods] = useState<any[] | null>(null);
   const [cut, setCut] = useState(false);
@@ -48,7 +80,7 @@ export default function ModcfgTab({ active }: TabProps) {
   const load = async () => {
     m.clear();
     if (!can("admin")) {
-      m.setError("Mod settings need an admin login.");
+      m.setError(`${words.settings} need an admin login.`);
       return;
     }
     try {
@@ -64,16 +96,16 @@ export default function ModcfgTab({ active }: TabProps) {
     if (!loaded) load();
   }, active && me !== null);
 
-  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = (find: string) => words.every((w) => find.includes(w));
+  const sought = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (find: string) => sought.every((w) => find.includes(w));
   const shown = (mods ?? []).filter((mod) => matches(`${mod.title} ${mod.name} ${mod.files.map((f: any) => f.path).join(" ")}`.toLowerCase()));
 
   return (
     <>
-      <PageHead title="Mod settings">
+      <PageHead title={words.settings}>
         <p>
-          Each mod's config file as a form, with the file's own comments as help. A save changes only the values you changed: every comment and line order
-          stays. Most changes take effect when the server restarts (Server tab). Every save keeps the old file in Files, history, and goes in the record of
+          Each {words.one}'s config file as a form, with the file's own comments as help. A save changes only the values you changed: every comment and line order
+          stays. Passwords, tokens and webhook addresses are hidden. Most changes take effect when the server restarts (Server tab). Every save keeps the old file in Files, history, and goes in the record of
           changes.
         </p>
       </PageHead>
@@ -83,8 +115,8 @@ export default function ModcfgTab({ active }: TabProps) {
           <Input
             type="search"
             maxLength={80}
-            placeholder="Find a mod or file"
-            aria-label="Find a mod or file"
+            placeholder={`Find a ${words.one} or file`}
+            aria-label={`Find a ${words.one} or file`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -100,7 +132,7 @@ export default function ModcfgTab({ active }: TabProps) {
         </FormRow>
       </div>
       <div className="flex flex-col gap-3">
-        {can("admin") && matches(STRENGTH_FIND) && (
+        {can("admin") && !words.paper && matches(STRENGTH_FIND) && (
           <Card key={`strength-${rev}`} title="Strength SMP" where="in-game settings, over RCON">
             {() => <Strength />}
           </Card>
@@ -110,19 +142,16 @@ export default function ModcfgTab({ active }: TabProps) {
             {() => (
               <div className="flex flex-col gap-4">
                 {mod.about && <Fine>{mod.about}</Fine>}
-                {mod.files.map((file: any) => (
-                  <section key={file.path} className="flex flex-col gap-3">
-                    {mod.files.length > 1 && <h4 className="font-mono wrap-anywhere">{file.path}</h4>}
-                    {file.format === "raw" ? (
-                      <div className="flex flex-col items-start gap-3">
-                        <Fine>Not a format this page reads as a form.</Fine>
-                        <Button onClick={() => openInFiles(file.path, true)}>Open in Files</Button>
-                      </div>
-                    ) : (
-                      <FileForm file={file} />
-                    )}
-                  </section>
-                ))}
+                {mod.files.map((file: any, n: number) =>
+                  mod.files.length > MANY ? (
+                    <FoldedFile key={file.path} file={file} start={n === 0} />
+                  ) : (
+                    <section key={file.path} className="flex flex-col gap-3">
+                      {mod.files.length > 1 && <h4 className="font-mono wrap-anywhere">{file.path}</h4>}
+                      <OneFile file={file} />
+                    </section>
+                  ),
+                )}
               </div>
             )}
           </Card>

@@ -13,7 +13,9 @@
 - **A spawn for Season 1** (`tools/spawn.py`, the `monkey-spawn` data pack): a jungle plateau with the market, the
   auction house and the Heart Tree, and a stone monkey's head whose open mouth is the way out. Staff build it once on
   the new world with `/function monkey:spawn/build` (docs/relaunch/platform.md, "Building spawn").
-
+- **The staff page shows Season 1's plugins**: on a Paper server the Mods tab lists `plugins/` (turn off, remove, upload,
+  Modrinth), and Plugin settings opens every plugin's `.yml`, `bukkit.yml`, `spigot.yml` and Paper's own files as forms.
+  Same roles, same history. A save changes the one value and nothing else in the file (`tools/staff_yaml.py`).
 - **`tools/funnel.py --summary-json` prints the pass funnel as counts only** (buyers, players holding a pass,
   month-2 renewal rate, D7, paid pass payments in the last 4 weeks), never a name, for the orchestrator's weekly
   product verdict to read over SSH.
@@ -26,6 +28,15 @@
 - **The staff page has the new site's look**: Bungee, the deeper greens, the spawn behind the status word, a rail that
   goes down through dirt to bedrock, and the gate at dusk on the login pages. What it does is unchanged. Both staff
   Caddyfiles now serve the site's `/img/`; run `sudo sh monkey-staff.sh --install` once to put the new one in place.
+
+### Security
+
+- **The staff page hides more secrets**, in Files, downloads, search and settings forms (`tools/staff_secrets.py`):
+  in nested settings, lists, one-line maps, text over several lines, names like `dbPass` or `server-key`, webhook
+  addresses and addresses with a password in them. A save can no longer bring a hidden value out by renaming what hides
+  it, or put one password where another was. Key files (`.pem`, `.key`), like floodgate's, are not open to it at all.
+- **Only the owner writes scripts and `spigot.yml` there**, as well as jars turned off (`.jar.disabled`) and what lies
+  beside the jars in `plugins/`: Spigot's `/restart` runs a script `spigot.yml` names. The console refuses `restart`.
 
 ## [3.6.1] - 2026-12-13
 

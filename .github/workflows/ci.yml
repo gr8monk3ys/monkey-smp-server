@@ -51,7 +51,7 @@ jobs:
           python-version: |
             3.11
             3.12
-      - run: python -m pip install pytest ruff && python3.11 -m pip install pytest
+      - run: python -m pip install pytest ruff pyyaml && python3.11 -m pip install pytest
       - name: Install Pester
         shell: pwsh
         run: Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser -Force -SkipPublisherCheck

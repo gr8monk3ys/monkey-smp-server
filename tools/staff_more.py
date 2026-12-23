@@ -756,6 +756,8 @@ class More:
             raise sp.Refused(400, "A modpack is a .mrpack file with a plain name.")
         if (query.get("confirm") or "") != name:
             raise sp.Refused(400, f"Type the pack's file name, {name}, to confirm.")
+        if self.h.kind.paper:
+            raise sp.Refused(409, "A modpack is for a Fabric server, and this one runs Paper: add plugins one by one.")
         self.h._folder()
         tmp = self._incoming()
         fetched: list[Path] = []

@@ -311,7 +311,7 @@ def test_a_save_changes_only_the_edited_lines_through_the_panels_save(mods):
     ({"path": "config/sample.toml", "values": {"rules[1].api_token": "x"}}, 403),
     ({"path": "config/sample.toml", "values": {"count": "lots"}}, 400),
     ({"path": "server.properties", "values": {"motd": "x"}}, 403),
-    ({"path": "config/plain.yml", "values": {"a": 2}}, 415),
+    ({"path": "config/luckperms/luckperms.conf", "values": {"a": 2}}, 415),
     ({"path": "config/../server.properties", "values": {"motd": "x"}}, 400),
     ({"path": "world/level.dat", "values": {"a": 1}}, 403),
     ({"path": "config/sample.toml", "values": {}}, 400),

@@ -7,7 +7,7 @@ import { expect, type Page, test } from "@playwright/test";
 // Each page and its headline, so a tab that didn't open (the shell falls back to Status) fails.
 const PAGES: Record<string, string> = {
   "/#status": "Healthy", "/#players": "Players", "/#console": "Console", "/#reports": "Reports", "/#server": "Server",
-  "/#settings": "Settings", "/#mods": "Mods", "/#modcfg": "Mod settings", "/#files": "Files", "/#users": "Users",
+  "/#settings": "Settings", "/#mods": "Plugins", "/#modcfg": "Plugin settings", "/#files": "Files", "/#users": "Users",
   "/login": "Log in", "/reset": "Choose a password", "/verify": "Confirm your email",
 };
 
@@ -62,6 +62,20 @@ test("a step that takes something away asks first", async ({ page }) => {
   await expect(ask).toBeVisible();
   await ask.getByRole("button", { name: "Cancel" }).click();
   await expect(ask).toHaveCount(0);
+});
+
+test("a plugin's settings are a form, and its secrets are not in it", async ({ page }) => {
+  await open(page, "/#modcfg");
+  await page.locator("summary", { hasText: "LifeStealZ" }).click();
+  const hearts = page.getByRole("spinbutton", { name: "startHearts" });
+  await expect(hearts).toHaveValue("10");
+  await hearts.fill("12");
+  await expect(page.getByText("1 unsaved change.")).toBeVisible();
+  await page.locator("summary", { hasText: "Tebex" }).click();
+  await expect(page.getByText("A secret: change it in Files.")).toBeVisible();
+  await expect(page.getByText("made-up-for-the-preview")).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });
 
 test("the open tab is on the screen, however short", async ({ page }) => {

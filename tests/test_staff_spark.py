@@ -70,7 +70,7 @@ def test_one_run_at_a_time_and_spark_must_be_there(sp):
     (sp.root / "mods" / "spark-1.10.187-fabric.jar").rename(sp.root / "mods" / "spark-1.10.187-fabric.jar.disabled")
     sp.clock[0] += 61
     code, data = sp.call("POST", "/api/spark", {"mode": "cpu", "seconds": 60})
-    assert code == 409 and "spark isn't" in data["error"]
+    assert code == 409 and "no spark" in data["error"]
     assert sp.call("GET", "/api/spark")[1]["installed"] is False
 
 

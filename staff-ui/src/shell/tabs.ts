@@ -1,5 +1,6 @@
 // The tabs, ordered by job (DESIGN.md, "Staff page"): watching, running, then the owner's.
 import type { ComponentType } from "react";
+import { addonsOf } from "../lib/addons";
 import type { Role } from "../lib/session";
 import StatusTab from "../tabs/status";
 import PlayersTab from "../tabs/players";
@@ -26,6 +27,11 @@ export interface TabSpec {
   component: ComponentType<TabProps>;
 }
 
+/** The tab's name on this server: a Paper server has plugins, not mods. */
+export function tabName(tab: TabSpec, serverType: unknown): string {
+  const words = addonsOf(serverType);
+  return tab.id === "mods" ? words.title : tab.id === "modcfg" ? words.settings : tab.label;
+}
 
 export const TABS: TabSpec[] = [
   { id: "status", label: "Status", group: "Watching", component: StatusTab },

@@ -32,6 +32,8 @@ import threading
 import time
 from pathlib import Path
 
+import staff_apex
+
 sp = None   # tools/staff_panel.py (register)
 
 MODES = {"cpu": (), "lag": ("--only-ticks-over", "100"), "memory": ("--alloc",)}
@@ -97,7 +99,9 @@ class Spark:
         os.replace(tmp, self.state_file)
 
     def installed(self) -> bool:
-        """Whether an enabled spark jar is in mods/ (its name starts with spark)."""
+        """Whether the server has spark: Paper comes with it; elsewhere an enabled jar in mods/ (spark...jar)."""
+        if staff_apex.kind(self.p).paper:
+            return True
         try:
             return any(e.name.lower().startswith("spark") and e.name.lower().endswith(".jar")
                        for e in os.scandir(self.p.root / "mods"))
@@ -133,7 +137,7 @@ class Spark:
         if not isinstance(seconds, int) or isinstance(seconds, bool) or not low <= seconds <= high:
             raise sp.Refused(400, f"A run lasts {low} to {high} seconds.")
         if not self.installed():
-            raise sp.Refused(409, "spark isn't in the server's mods: ask the owner (it is one of the release's mods).")
+            raise sp.Refused(409, "The server has no spark: ask the owner (it is one of the release's mods).")
         now = self.clock()
         with self._lock:
             if self._running(self._load(), now):

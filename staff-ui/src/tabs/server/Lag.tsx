@@ -46,7 +46,7 @@ export default function Lag({ active }: { active: boolean }) {
   const link: string | null = run && typeof run.link === "string" && SPARK_LINK.test(run.link) ? run.link : null;
   let words = "";
   if (data) {
-    words = data.installed ? "No run yet." : "spark isn't in the server's mods, so this can't run.";
+    words = data.installed ? "No run yet." : "The server has no spark, so this can't run.";
     if (run) {
       const what = `${SPARK_MODES[run.mode] || run.mode}, started by ${run.by} ${when(run.at)}`;
       if (data.running) words = `Running (${what}). It ends at ${when(run.ends)}; the report link shows here then.`;

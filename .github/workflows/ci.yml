@@ -63,6 +63,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: 1.4.3
+      # tests/test_staff_home.py runs the staff page behind a real Caddy.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q caddy
       - name: tools/checks.py (ruff, pytest, validate, datapacks, sh, pester, site, staff-ui)
         run: python tools/checks.py --strict
       - name: Unit tests on Python 3.11

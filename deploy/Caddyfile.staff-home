@@ -1,0 +1,104 @@
+# The staff page on a machine at home, reached over Tailscale (docs/STAFF-HOME.md). monkey-staff-web.service runs a
+# Caddy of its own with this file, on 127.0.0.1 only: `tailscale serve` hands it the visits from the owner's private
+# network, with the certificate. Nothing here can be reached from the house's network or the internet.
+#
+# The login, the headers and the rules are deploy/Caddyfile.staff-login's (tests/test_staff_home.py keeps them the
+# same). `sudo sh monkey-staff-home.sh --install` copies this to /etc/monkey-staff-web.caddyfile.
+{
+	admin off
+	auto_https off
+}
+
+# The controls and the login (tools/staff_panel.py), told which device a visit came from. Tailscale sets
+# X-Forwarded-For itself, over whatever the visitor sent, and Caddy would put its own neighbour's (127.0.0.1) there:
+# every login attempt would count against the one address.
+(controls) {
+	reverse_proxy 127.0.0.1:8130 {
+		header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+	}
+}
+
+http://:8131 {
+	bind 127.0.0.1
+	encode zstd gzip
+
+	# Nothing loads from elsewhere, nothing is kept by a browser or a search engine, and no other site can frame it.
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Cache-Control "no-store"
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+
+	# Only by its Tailscale name (or by the installer, from this machine): a web page that points a name of its own at
+	# 127.0.0.1 gets nothing, even in a browser on this machine.
+	@elsewhere not host *.*.ts.net 127.0.0.1
+
+	# What a visitor with no session may have: the login, reset and email pages, what they load, and the login's own
+	# requests. Everything else asks the session check first.
+	@locked not path /login /login.html /reset /reset.html /verify /verify.html /auth.js /auth.css /staff.css /fonts/* /img/* /auth/*
+
+	# In this order, which `route` keeps (Caddy would otherwise run forward_auth before request_header):
+	route {
+		respond @elsewhere 403
+
+		# Who a request is comes only from the session check below: whatever the browser sent is taken off first,
+		# underscore spellings too.
+		request_header -X-Staff-*
+		request_header -X_Staff_*
+
+		# The session check (tools/staff_auth.py, GET /auth/check): 200 with the login's name and role, which go onto
+		# the request; otherwise its answer goes back as it is, a redirect to /login for a page, 401 for the rest.
+		forward_auth @locked 127.0.0.1:8130 {
+			uri /auth/check
+			copy_headers X-Staff-User X-Staff-Role
+		}
+
+		# The login itself: no name to trust yet, so none is sent.
+		handle /auth/* {
+			request_body {
+				max_size 64KB
+			}
+			import controls
+		}
+
+		# A world upload (tools/staff_host.py) is the one bigger body; the panel checks the size and the disk again.
+		handle /api/world-upload {
+			request_body {
+				max_size 8GB
+			}
+			import controls
+		}
+
+		# The controls (tools/staff_panel.py), with the name and role from the check. 64MiB: the panel's UPLOAD_MAX.
+		handle /api/* {
+			request_body {
+				max_size 64MiB
+			}
+			import controls
+		}
+
+		handle /staff.json {
+			root * /srv/monkey/staff
+			file_server
+		}
+
+		handle /fonts/* {
+			root * /srv/monkey/repo/site/public
+			file_server
+		}
+
+		# The website's pictures, for the page's own: public already.
+		handle /img/* {
+			root * /srv/monkey/repo/site/public
+			file_server
+		}
+
+		handle {
+			root * /srv/monkey/repo/deploy/staff
+			try_files {path} {path}.html
+			file_server
+		}
+	}
+}

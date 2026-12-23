@@ -23,6 +23,10 @@
   this computer only, to look at the page with no server. `bun run test:a11y` in `staff-ui/` (in `tools/checks.py`)
   opens every tab and login page there in Chrome, at phone and desktop width, with axe-core.
 
+- **The staff page can run on the machine at home** (`deploy/monkey-staff-home.sh`, docs/STAFF-HOME.md): on the owner's
+  private Tailscale network, with its own logins, no open port and no public address. A web server of its own listens on
+  that machine only; `--check` says PROBLEM if a visit with no login gets in or Tailscale shows it to the internet.
+
 ### Changed
 
 - **The staff page has the new site's look**: Bungee, the deeper greens, the spawn behind the status word, a rail that

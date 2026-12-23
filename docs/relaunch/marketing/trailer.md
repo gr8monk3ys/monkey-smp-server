@@ -1,7 +1,7 @@
 # Season 1 trailer brief
 
 Draft for Lorenzo. A 45-second trailer (cut-downs at 30 s and 15 s), for YouTube, the site, and TikTok and Shorts
-as 9:16 crops. The old trailer (`marketing/trailer.py`) is built from modded footage, so this needs new footage from
+as 9:16 crops. The old trailer was built from modded footage, so this needs new footage from
 the closed beta (late January).
 
 ## The job
@@ -30,7 +30,7 @@ screen does the talking; no voice-over needed. Music: an upbeat track with a har
 | 9 | 0:28-0:31 | Split screen: a phone (Bedrock UI) and a PC (Java UI) in the same fight. | JAVA + BEDROCK. NO MODS. |
 | 10 | 0:31-0:36 | Weekly event: a supply drop lands, players race to it from every side. | NEW EVENTS EVERY WEEK |
 | 11 | 0:36-0:40 | The border wall closing in, the boss rising, a final crowd fight. | EVERY SEASON ENDS |
-| 12 | 0:40-0:45 | End card: logo, monkey holding the heart. | FREE TO PLAY · SEASON 1 · SAT 6 FEB · monkeysmp.lscaturchio.xyz |
+| 12 | 0:40-0:45 | End card: logo, monkey holding the heart. | FREE TO PLAY · SEASON 1 · SAT 30 JAN · monkeysmp.lscaturchio.xyz |
 
 Cut-downs: 30 s drops shots 3, 6 and 10. 15 s is shots 1, 2, 8, 9 and 12.
 

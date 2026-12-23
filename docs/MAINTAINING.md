@@ -453,7 +453,7 @@ attaches `MonkeySMP-Server-X.Y.Z.zip` and `SHA256SUMS.txt` (it stops if that lis
 
 ### Releasing without Actions
 
-GitHub Actions doesn't start in this private repo right now (billing), so the tag push in step 3 publishes
+When GitHub Actions can't run (an outage, or an account's billing limit), the tag push in step 3 publishes
 nothing. Do the workflow's job by hand, after step 3, in a fresh worktree of the tag so nothing uncommitted
 gets in:
 

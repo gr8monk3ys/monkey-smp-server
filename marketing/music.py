@@ -2,7 +2,7 @@
 
     python marketing/music.py [out.wav]
 
-100 BPM in A minor (Am F C G), 25 bars = 60 s, laid out to match trailer.py's two-bar sections:
+100 BPM in A minor (Am F C G), 25 bars = 60 s, laid out in two-bar sections:
 bars 0-1 pad and arp alone, drums in from bar 2, 16th hats from bar 12 (where the event footage
 starts), a snare roll and riser in the bar before the call to action, an impact on it (bar 22), then
 the pad rings out.

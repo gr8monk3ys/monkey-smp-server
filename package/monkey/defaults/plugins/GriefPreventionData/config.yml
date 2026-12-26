@@ -33,5 +33,9 @@ GriefPrevention:
   BlockLandClaimExplosions: true       # TNT and creepers can't break a claim...
   BlockSurfaceCreeperExplosions: false # ...but outside claims explosions work as in vanilla
   BlockSurfaceOtherExplosions: false
+  # Off (default 3: a new player is kicked when 3 other new players from their address are online). On launch
+  # night everyone is new; through the tunnel without proxy protocol every player shares one address, and so do
+  # households and schools. tests/test_paper_defaults.py has the reasons.
+  MaxPlayersPerIpAddress: 0
   Spam:
     BanOffenders: false                # staff decide bans (docs/relaunch/rules.md), not the spam filter

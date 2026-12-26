@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **More than three new players can join from one address.** GriefPrevention kicked a new player when three other
+  new players from the same address were online: on launch night, everyone behind the tunnel without proxy protocol,
+  and any household or school group of four. Its `MaxPlayersPerIpAddress` is now off (it is copied only into a server
+  folder without GriefPrevention's config, as on the new world).
+- **The load test works on the Paper build** (`tools/loadtest.py --bots`): real clients (mineflayer) join in place of
+  Carpet's fake players, which only run on Fabric. `deploy/monkey-loadtest.sh` runs them under a checked Node download
+  and also takes Tebex out of `plugins/`, where it would have stopped on Paper. CI runs 10 bots on request.
+
 ### Changed
 
 - **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of

@@ -421,8 +421,17 @@ python tests/fixtures/record.py
 
 Before claiming a player count, or after adding a mod that runs every tick, measure it. `tools/loadtest.py`
 starts an installed copy of the package (the one the smoke test above leaves in `$env:TEMP\monkey-test`),
-spawns fake players with [Carpet](https://modrinth.com/mod/carpet) over RCON and records tick times plus a
-CPU profile of the main thread:
+brings in players and records tick times plus a CPU profile of the main thread. On the Paper build (Season 1 on)
+the players are bots, `--bots`: real clients ([mineflayer](https://github.com/PrismarineJS/mineflayer), needs Node 22
+or newer and npm) that join over the network through ViaBackwards and stand or walk. For the run it turns the copy's
+online mode, whitelist and proxy protocol off, and puts them back after. CI runs 10 bots for 2 minutes on request
+(**Actions > CI > Run workflow**, tick "load test").
+
+```sh
+python3 tools/loadtest.py /tmp/monkey-test/MonkeySMP-Server --bots --players 25
+```
+
+The Fabric builds before Season 1 used fake players from [Carpet](https://modrinth.com/mod/carpet) over RCON:
 
 ```powershell
 python tools/loadtest.py $env:TEMP\monkey-test\MonkeySMP-Server --carpet C:\Downloads\fabric-carpet-26.2.jar --players 25
@@ -434,8 +443,8 @@ Results go to `<copy>\loadtest\<name>\`: `summary.json` (mean and typical tick t
 limit was hit), `samples.jsonl`, `profile.txt` (which mod and which methods the main thread spent its time
 in) and `perf.txt` (Minecraft's own 10-second profile from halfway through: the tick by section, entity type
 and datapack function). `--scenario walk` or `explore` measures world generation instead of the steady cost. Run on an idle
-machine and compare runs made on the same copy: fake players stand in for real ones but don't send network
-traffic, and walk/explore change the world for every later run. The numbers in docs/ADMIN.md ("How many
+machine and compare runs made on the same copy: Carpet's fake players send no network traffic (bots do, from the
+same machine), and walk/explore change the world for every later run. The numbers in docs/ADMIN.md ("How many
 players") came from this harness on an i7-8700K.
 
 ## Releasing

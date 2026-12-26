@@ -4,7 +4,8 @@
   python tools/loadtest.py /tmp/monkey-test/MonkeySMP-Server --bots
       --bots is for the Paper build, which has no Carpet: it installs mineflayer with npm into the results folder and
       joins real clients (tools/loadtest_bots.mjs) that log in, stand or walk, and stay. For the run it sets the copy's
-      server.properties to offline mode with the whitelist off (the bots have no accounts) and puts it back after.
+      server.properties to offline mode with the whitelist off (the bots have no accounts), and proxy protocol off in
+      config/paper-global.yml (they connect straight, not through the tunnel); it puts both back after.
       Starts the server in that folder (an unzipped release installed once, e.g. by tests/smoke.ps1, so it
       has its own ports and a world), spawns --players fake players with Carpet over RCON, waits --warmup
       seconds, then samples `tick query` every 10 s for --minutes while Java Flight Recorder records CPU
@@ -118,6 +119,16 @@ def offline_properties(text: str) -> str:
             lines.append(line)
     lines += [f"{k}={v}" for k, v in OFFLINE.items() if k not in seen]
     return "\n".join(lines) + "\n"
+
+
+# Behind the playit.gg tunnel Paper expects a PROXY header first (docs/relaunch/home-box.md); the bots connect
+# straight to the copy, so --bots turns it off there for the run.
+PROXY_PROTOCOL = re.compile(r"^(\s+proxy-protocol:\s*)true\s*$", re.M)
+
+
+def without_proxy_protocol(text: str) -> str:
+    """paper-global.yml with proxies.proxy-protocol off, everything else as it was."""
+    return PROXY_PROTOCOL.sub(r"\1false", text)
 
 
 BOTS_SCRIPT = Path(__file__).with_name("loadtest_bots.mjs")
@@ -449,8 +460,9 @@ def main(argv=None):
     repository.mkdir(exist_ok=True)
 
     added_carpet, carpet, bots_proc = False, None, None
-    properties = server / "server.properties"
+    properties, paper_global = server / "server.properties", server / "config" / "paper-global.yml"
     original_properties = properties.read_text(encoding="utf-8")
+    original_paper = paper_global.read_text(encoding="utf-8") if paper_global.exists() else None
     if args.carpet:
         carpet = server / "mods" / args.carpet.name
         added_carpet = not carpet.exists()
@@ -459,6 +471,8 @@ def main(argv=None):
     else:
         bots_script = install_bots(args.npm, out / "bots")
         properties.write_text(offline_properties(original_properties), encoding="utf-8")
+        if original_paper is not None:
+            paper_global.write_text(without_proxy_protocol(original_paper), encoding="utf-8")
     moves = planned_parking(root, args.without, root / "loadtest" / "parked")
     proc = None
     try:
@@ -535,6 +549,8 @@ def main(argv=None):
         if added_carpet:
             carpet.unlink(missing_ok=True)
         properties.write_text(original_properties, encoding="utf-8")
+        if original_paper is not None:
+            paper_global.write_text(original_paper, encoding="utf-8")
         for src, dst in moves:
             if dst.exists():
                 shutil.move(dst, src)

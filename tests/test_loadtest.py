@@ -215,3 +215,20 @@ def test_a_bot_that_never_joins_is_skipped(monkeypatch):
     rcon = FakeRcon()
     loadtest.spawn_players(rcon, ["Load00"], "still", 500, kit=False, bots=True)
     assert not any(c.startswith("tp ") or c.startswith("effect ") for c in rcon.sent)
+
+
+PAPER_GLOBAL = """proxies:
+  bungee-cord:
+    online-mode: true
+  proxy-protocol: true
+  velocity:
+    enabled: false
+"""
+
+
+def test_the_bots_connect_straight_so_proxy_protocol_is_off():
+    out = loadtest.without_proxy_protocol(PAPER_GLOBAL)
+    assert "  proxy-protocol: false\n" in out
+    assert out.replace("proxy-protocol: false", "proxy-protocol: true") == PAPER_GLOBAL
+    already_off = "proxies:\n  proxy-protocol: false\n"
+    assert loadtest.without_proxy_protocol(already_off) == already_off

@@ -1433,7 +1433,8 @@ world it takes about 15 seconds. Log: `journalctl -u monkey-report -n 50`.
 
 The player table in docs/ADMIN.md was measured on an i7-8700K with nothing else running. The VPS core is
 faster, but it has only two threads, shared by the game thread, BlueMap's renderer and the garbage collector, so its number has to be measured on the VPS.
-`deploy/monkey-loadtest.sh` runs `tools/loadtest.py` there: 30 Carpet fake players with a survival inventory (`--kit`),
+`deploy/monkey-loadtest.sh` runs `tools/loadtest.py` there: 30 bots (`--bots`, real clients under Node, which the
+script downloads and checks; Carpet's fake players on the Fabric builds before Season 1) with a survival inventory (`--kit`),
 standing spread out in generated terrain, 5 minutes measured, with a spark profile of every thread. 30 is the owners'
 worst case for launch night.
 

@@ -1,6 +1,7 @@
 #!/bin/sh
-# Measures what the live VPS can carry (docs/LIVE.md, "Load test"): tools/loadtest.py with Carpet fake players
-# and a spark profile of every thread, on a throwaway copy of the live server, on the live machine itself.
+# Measures what the live machine can carry (docs/LIVE.md, "Load test"): tools/loadtest.py with bots (real clients,
+# mineflayer under Node, since the Paper build has no Carpet) and a spark profile of every thread, on a throwaway copy
+# of the live server, on the live machine itself.
 # Run it as root at a quiet time: the server is offline for about 15 minutes per scenario. Started with
 # systemd-run it carries on if the SSH connection drops:
 #
@@ -10,8 +11,9 @@
 # Environment (systemd-run --setenv=NAME=value):
 #   SCENARIOS    "still" (default, standing players); "still walk" adds a
 #                run with players walking through loaded terrain
-#   PLAYERS      fake players (default 30)     MINUTES   minutes measured per scenario (default 5)
-#   LOADTEST_PY  the loadtest.py to run (default: the deployed checkout's); it needs --spark and --kit
+#   PLAYERS      bots (default 30)             MINUTES   minutes measured per scenario (default 5)
+#   LOADTEST_PY  the loadtest.py to run (default: the deployed checkout's); it needs --spark, --kit and --bots,
+#                and loadtest_bots.mjs beside it
 #   FORCE=1      run although Chunky is still pre-generating (the numbers then include it)
 # Settings and webhooks come from /etc/monkey-deploy.env (or MONKEY_DEPLOY_ENV).
 #
@@ -20,6 +22,8 @@
 #   - the copy is made with rsync while the server runs, then again (only what changed) once the server has
 #     stopped and saved; the live folder is only read
 #   - Tebex is taken out of the copy: it would otherwise claim real purchases and run their commands there
+#   - the bots have no accounts, so loadtest.py turns the copy's online mode, whitelist and proxy protocol off for
+#     the run; that is safe because of the next point
 #   - the copy runs in a one-off container that publishes no ports, so nobody can join it and its ports
 #     (25565, RCON, BlueMap's 8100) can't clash with the live ones
 #   - the live server is stopped meanwhile (the machine can't hold both heaps, and they would share the two
@@ -51,9 +55,10 @@ FORCE=${FORCE:-}
 COPY_DIR=${COPY_DIR:-/srv/monkey-loadtest/MonkeySMP-Server}
 RESULTS=${RESULTS:-/root/loadtest-results/$(date +%Y%m%d-%H%M)}
 IMAGE=monkey-loadtest
-# Carpet makes the fake players; it is not part of the pack. The Fabric build for Minecraft 26.2, from Modrinth.
-CARPET_URL=https://cdn.modrinth.com/data/TQTTVgYE/versions/bGrLxJ8v/fabric-carpet-26.2%2Bv260616.jar
-CARPET_SHA512=8b8fac6979bd3153f5cfb4faa6bab52e1357eab814492a6658f3c0e1ac2856ad37a626c0a03a0839c39abb7bf56661f77b09d05d10ac01173bcdd373a33c6265
+# The bots run under Node 22 (mineflayer needs 22 or newer; the image's Debian has 18), from nodejs.org, checked.
+NODE_VERSION=v22.23.5
+NODE_SHA256_X64=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
+NODE_SHA256_ARM64=2babb9eb5264860d540849f4b064a6fbdebcdc323657d9d382ce23d313fd5e09
 whole_number WARN_MINUTES "$WARN_MINUTES" minutes
 whole_number BOOT_TIMEOUT "$BOOT_TIMEOUT" seconds
 
@@ -63,7 +68,7 @@ field() { sed -n "s/.*\"$1\": \"*\([^\",]*\).*/\1/p" "$2" | head -n 1; }
 # ---------------------------------------------------------------- checks (the server is still up)
 
 [ "$(id -u)" = 0 ] || die 'run as root (it stops and starts the server and runs a container)'
-for tool in docker rsync curl sha512sum flock runuser; do
+for tool in docker rsync curl sha256sum flock runuser; do
     command -v "$tool" >/dev/null || die "$tool is missing"
 done
 cd /
@@ -73,7 +78,8 @@ case "$COPY_DIR" in /?*/?*) ;; *) die "COPY_DIR=$COPY_DIR is not an absolute pat
 case "$COPY_DIR/" in "$LIVE_DIR"/*) die "COPY_DIR=$COPY_DIR is inside the live folder" ;; esac
 case "$LIVE_DIR/" in "$COPY_DIR"/*) die "COPY_DIR=$COPY_DIR holds the live folder" ;; esac
 [ -f "$LOADTEST_PY" ] || die "no $LOADTEST_PY"
-for flag in --spark --kit; do
+[ -f "${LOADTEST_PY%/*}/loadtest_bots.mjs" ] || die "no loadtest_bots.mjs beside $LOADTEST_PY"
+for flag in --spark --kit --bots; do
     grep -q -- "$flag" "$LOADTEST_PY" ||
         die "$LOADTEST_PY predates $flag: copy tools/loadtest.py from a newer checkout here and set LOADTEST_PY"
 done
@@ -141,11 +147,19 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 
 work=$(mktemp -d)
-log 'downloading Carpet'
-curl -fsSL -m 120 -o "$work/carpet.jar" "$CARPET_URL"
-printf '%s  %s\n' "$CARPET_SHA512" "$work/carpet.jar" | sha512sum -c --quiet - ||
-    die 'the Carpet download does not match its hash'
+case $(uname -m) in
+    x86_64) node_arch=x64 node_sha=$NODE_SHA256_X64 ;;
+    aarch64) node_arch=arm64 node_sha=$NODE_SHA256_ARM64 ;;
+    *) die "no Node download for $(uname -m)" ;;
+esac
+log "downloading Node $NODE_VERSION for the bots"
+curl -fsSL -m 300 -o "$work/node.tar.xz" \
+    "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-$node_arch.tar.xz"
+printf '%s  %s\n' "$node_sha" "$work/node.tar.xz" | sha256sum -c --quiet - ||
+    die 'the Node download does not match its hash'
+mkdir "$work/node" && tar -xJf "$work/node.tar.xz" -C "$work/node" --strip-components=1 && rm "$work/node.tar.xz"
 cp "$LOADTEST_PY" "$work/loadtest.py"
+cp "${LOADTEST_PY%/*}/loadtest_bots.mjs" "$work/loadtest_bots.mjs"
 
 copy() {
     nice -n 10 rsync -a --delete "$@" --exclude /backups/ --exclude /exports/ --exclude /loadtest/ \
@@ -174,10 +188,12 @@ free_gb=$(awk '/^MemAvailable:/ { print int($2 / 1048576) }' /proc/meminfo)
 log 'copying what changed since (the world, now saved)'
 copy --checksum
 
-# Tebex would claim real purchases and run their commands on the copy. Its jar and its folder (mods/tebex
-# holds its config and secret key) both go.
-find "$COPY_DIR/server/mods" "$COPY_DIR/server/config" -maxdepth 1 -iname '*tebex*' -exec rm -rf {} +
-if find "$COPY_DIR/server/mods" "$COPY_DIR/server/config" -iname '*tebex*' | grep -q .; then
+# Tebex would claim real purchases and run their commands on the copy. Its jar and its folder (plugins/Tebex on
+# Paper, mods/tebex on the old Fabric build: its config and secret key) both go.
+tebex_dirs=''
+for d in plugins mods config; do [ ! -d "$COPY_DIR/server/$d" ] || tebex_dirs="$tebex_dirs $COPY_DIR/server/$d"; done
+[ -z "$tebex_dirs" ] || find $tebex_dirs -maxdepth 1 -iname '*tebex*' -exec rm -rf {} +
+if [ -n "$tebex_dirs" ] && find $tebex_dirs -iname '*tebex*' | grep -q .; then
     die 'could not take Tebex out of the copy'
 fi
 # A pre-generation task would resume in the copy and take the CPU the test measures.
@@ -193,8 +209,9 @@ docker run --rm --name monkey-loadtest -v "$COPY_DIR:/monkey" -v "$work:/lt:ro" 
         set -e
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends python3 >/dev/null
+        export PATH="/lt/node/bin:$PATH"
         for s in $SCENARIOS; do
-            python3 -B /lt/loadtest.py /monkey --carpet /lt/carpet.jar --players "$PLAYERS" --scenario "$s" --kit \
+            python3 -B /lt/loadtest.py /monkey --bots --players "$PLAYERS" --scenario "$s" --kit \
                 --minutes "$MINUTES" --memory-gb "$MEMORY_GB" --spark --name "$s-$PLAYERS"
         done'
 
@@ -208,4 +225,4 @@ for s in $SCENARIOS; do
     report="$report $line."
 done
 log "result:${report:- none}"
-discord "Load test on the live VPS:${report:- no results, see journalctl -u monkey-loadtest.} Decision rule: docs/LIVE.md, Load test." "$STAFF_WEBHOOK_URL"
+discord "Load test on the live machine:${report:- no results, see journalctl -u monkey-loadtest.} Decision rule: docs/LIVE.md, Load test." "$STAFF_WEBHOOK_URL"

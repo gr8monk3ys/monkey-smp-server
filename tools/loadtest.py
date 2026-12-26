@@ -1,6 +1,10 @@
-"""Load-test an installed server package with Carpet fake players, and profile it.
+"""Load-test an installed server package with fake players, and profile it.
 
   python tools/loadtest.py C:/temp/monkey-test/MonkeySMP-Server --carpet C:/Downloads/fabric-carpet-26.2.jar
+  python tools/loadtest.py /tmp/monkey-test/MonkeySMP-Server --bots
+      --bots is for the Paper build, which has no Carpet: it installs mineflayer with npm into the results folder and
+      joins real clients (tools/loadtest_bots.mjs) that log in, stand or walk, and stay. For the run it sets the copy's
+      server.properties to offline mode with the whitelist off (the bots have no accounts) and puts it back after.
       Starts the server in that folder (an unzipped release installed once, e.g. by tests/smoke.ps1, so it
       has its own ports and a world), spawns --players fake players with Carpet over RCON, waits --warmup
       seconds, then samples `tick query` every 10 s for --minutes while Java Flight Recorder records CPU
@@ -83,13 +87,58 @@ class Rcon:
         return FORMATTING.sub("", self._recv()[1])
 
 
-def read_properties(path: Path) -> dict[str, str]:
+def read_properties_text(text: str) -> dict[str, str]:
     props = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             props[key] = value
     return props
+
+
+def read_properties(path: Path) -> dict[str, str]:
+    return read_properties_text(path.read_text(encoding="utf-8"))
+
+
+# What --bots changes in the copy's server.properties, and puts back afterwards: the bots have no Mojang accounts
+# and aren't on the whitelist.
+OFFLINE = {"online-mode": "false", "white-list": "false", "enforce-whitelist": "false",
+           "enforce-secure-profile": "false"}
+
+
+def offline_properties(text: str) -> str:
+    """server.properties with OFFLINE's settings, everything else as it was."""
+    lines, seen = [], set()
+    for line in text.splitlines():
+        key = line.split("=", 1)[0] if "=" in line and not line.startswith("#") else None
+        if key in OFFLINE:
+            lines.append(f"{key}={OFFLINE[key]}")
+            seen.add(key)
+        else:
+            lines.append(line)
+    lines += [f"{k}={v}" for k, v in OFFLINE.items() if k not in seen]
+    return "\n".join(lines) + "\n"
+
+
+BOTS_SCRIPT = Path(__file__).with_name("loadtest_bots.mjs")
+# mineflayer speaks 26.1; ViaBackwards in the pack lets it onto the 26.2 server, as it does older real clients.
+MINEFLAYER = "mineflayer@4.39.1"
+
+
+def bots_command(node: str, script: Path, port: int, names: list[str], scenario: str) -> list[str]:
+    """The command that joins the bots: real clients that log in, move and stay, on Paper where Carpet doesn't run."""
+    return [node, str(script), "--port", str(port), "--scenario", scenario, *names]
+
+
+def install_bots(npm: str, folder: Path) -> Path:
+    """Copies the bot script into folder and installs mineflayer beside it, so its import finds it."""
+    folder.mkdir(parents=True, exist_ok=True)
+    script = folder / BOTS_SCRIPT.name
+    shutil.copy2(BOTS_SCRIPT, script)
+    (folder / "package.json").write_text('{"private": true, "type": "module"}\n', encoding="utf-8")
+    subprocess.run([npm, "install", "--no-save", "--no-audit", "--no-fund", "--loglevel=error", MINEFLAYER],
+                   cwd=folder, check=True)
+    return script
 
 
 def parse_tick_query(text: str) -> dict:
@@ -262,7 +311,8 @@ def give_kit(rcon: Rcon, name: str, torch: bool) -> int:
     return refused
 
 
-def spawn_players(rcon: Rcon, names: list[str], scenario: str, radius: int, kit: bool = False) -> int:
+def spawn_players(rcon: Rcon, names: list[str], scenario: str, radius: int, kit: bool = False,
+                  bots: bool = False) -> int:
     """Carpet removes a fake player that dies, so each must be protected before it can fall: its chunk loaded first
     (a player over a chunk still generating falls into the void) and its effects given once it has really joined
     (`player spawn` returns before that, and the commands after it then find nobody). A player that can't get in is
@@ -277,19 +327,24 @@ def spawn_players(rcon: Rcon, names: list[str], scenario: str, radius: int, kit:
             print(f"WARNING: the chunk for {name} at {x:.0f} {z:.0f} did not load; skipping them", flush=True)
             rcon.cmd(f"forceload remove {x:.0f} {z:.0f}")
             continue
-        rcon.cmd(f"player {name} spawn at {x:.0f} 200 {z:.0f} facing {math.degrees(angle):.0f} 0 "
-                 "in minecraft:overworld in survival")
+        if not bots:
+            rcon.cmd(f"player {name} spawn at {x:.0f} 200 {z:.0f} facing {math.degrees(angle):.0f} 0 "
+                     "in minecraft:overworld in survival")
+        # A bot joins by itself (bots_command), at spawn: wait for it, then move it like a fake player.
         if not wait_for(lambda name=name: name.lower() in online_names(rcon.cmd("list"))):
             print(f"WARNING: {name} did not join; skipping them", flush=True)
             rcon.cmd(f"forceload remove {x:.0f} {z:.0f}")
             continue
         rcon.cmd(f"effect give {name} minecraft:resistance infinite 255 true")
         rcon.cmd(f"effect give {name} minecraft:saturation infinite 255 true")
+        if bots:
+            rcon.cmd(f"gamemode survival {name}")
+            rcon.cmd(f"tp {name} {x:.0f} 200 {z:.0f}")
         rcon.cmd(f"spreadplayers {x:.0f} {z:.0f} 0 1 false {name}")
         rcon.cmd(f"forceload remove {x:.0f} {z:.0f}")
         if kit:
             refused += give_kit(rcon, name, torch=i % 2 == 0)
-        if scenario == "walk":
+        if scenario == "walk" and not bots:  # bots walk by themselves (loadtest_bots.mjs)
             for action in ("sprint", "move forward", "jump continuous"):
                 rcon.cmd(f"player {name} {action}")
         time.sleep(0.5)
@@ -352,7 +407,12 @@ def planned_parking(root: Path, slugs: list[str], parked: Path) -> list[tuple[Pa
 def main(argv=None):
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("root", type=Path, help="an installed server package (the folder with monkey/ and server/)")
-    ap.add_argument("--carpet", type=Path, required=True, help="the Carpet mod jar for the pack's Minecraft version")
+    driver = ap.add_mutually_exclusive_group(required=True)
+    driver.add_argument("--carpet", type=Path, help="the Carpet mod jar for the pack's Minecraft version (Fabric)")
+    driver.add_argument("--bots", action="store_true",
+                        help="join real clients with mineflayer (Paper has no Carpet); needs node and npm")
+    ap.add_argument("--node", default="node", help="--bots: the node to run them with")
+    ap.add_argument("--npm", default="npm", help="--bots: the npm that installs mineflayer")
     ap.add_argument("--players", type=int, default=25)
     ap.add_argument("--scenario", choices=("still", "walk", "explore"), default="still")
     ap.add_argument("--minutes", type=float, default=5)
@@ -388,10 +448,17 @@ def main(argv=None):
     repository = out / "jfr-chunks"
     repository.mkdir(exist_ok=True)
 
-    carpet = server / "mods" / args.carpet.name
-    added_carpet = not carpet.exists()
-    if added_carpet:
-        shutil.copy2(args.carpet, carpet)
+    added_carpet, carpet, bots_proc = False, None, None
+    properties = server / "server.properties"
+    original_properties = properties.read_text(encoding="utf-8")
+    if args.carpet:
+        carpet = server / "mods" / args.carpet.name
+        added_carpet = not carpet.exists()
+        if added_carpet:
+            shutil.copy2(args.carpet, carpet)
+    else:
+        bots_script = install_bots(args.npm, out / "bots")
+        properties.write_text(offline_properties(original_properties), encoding="utf-8")
     moves = planned_parking(root, args.without, root / "loadtest" / "parked")
     proc = None
     try:
@@ -405,7 +472,12 @@ def main(argv=None):
         print(f"started java (pid {proc.pid}); waiting for RCON on {rcon_port}", flush=True)
         rcon = wait_for_rcon(proc, rcon_port, props["rcon.password"], 900)
         names = [f"Load{i:02d}" for i in range(args.players)]
-        kit_refused = spawn_players(rcon, names, args.scenario, args.radius, args.kit)
+        if args.bots:
+            bots_log = open(out / "bots.log", "w", encoding="utf-8")
+            bots_proc = subprocess.Popen(bots_command(args.node, bots_script, port, names, args.scenario),
+                                         cwd=out / "bots", stdin=subprocess.DEVNULL, stdout=bots_log,
+                                         stderr=subprocess.STDOUT)
+        kit_refused = spawn_players(rcon, names, args.scenario, args.radius, args.kit, bots=args.bots)
         print(rcon.cmd("list"), flush=True)
         print(f"warming up {args.warmup} s", flush=True)
         time.sleep(args.warmup)
@@ -438,15 +510,18 @@ def main(argv=None):
         end = datetime.now()
         # ServerCore lowers view and simulation distance while ticks run long, so a good tick time can come at
         # the price of shorter distances: this says where they ended up.
-        servercore = rcon.cmd("servercore status").strip()
+        servercore = rcon.cmd("servercore status").strip() if args.carpet else ""
         spark = ""
         if args.spark:
             seen = (out / "server.log").stat().st_size
             rcon.cmd(f"spark profiler stop --comment {name}")  # uploads the profile
             spark = wait_for_spark_url(out / "server.log", seen)
             print(f"spark profile: {spark or 'no link (see server.log)'}", flush=True)
-        for n in names:
-            rcon.cmd(f"player {n} kill")
+        if bots_proc:
+            bots_proc.terminate()
+        else:
+            for n in names:
+                rcon.cmd(f"player {n} kill")
         with contextlib.suppress(ConnectionError):  # the server can close RCON before it replies
             rcon.cmd("stop")
         proc.wait(timeout=300)
@@ -455,8 +530,11 @@ def main(argv=None):
             proc.kill()
             print(f"killed the server; JFR chunks (with periodic thread dumps) are in {repository}", flush=True)
             proc.wait()
+        if bots_proc and bots_proc.poll() is None:
+            bots_proc.kill()
         if added_carpet:
             carpet.unlink(missing_ok=True)
+        properties.write_text(original_properties, encoding="utf-8")
         for src, dst in moves:
             if dst.exists():
                 shutil.move(dst, src)
@@ -469,7 +547,8 @@ def main(argv=None):
             (out / "perf.txt").write_text(perf_report(text), encoding="utf-8")
             shutil.move(report, out / report.name)
     log_text = (out / "server.log").read_text(encoding="utf-8", errors="replace")
-    summary = {"scenario": args.scenario, "players": args.players, "kit": args.kit, "kit_refused": kit_refused,
+    summary = {"scenario": args.scenario, "players": args.players, "driver": "bots" if args.bots else "carpet",
+               "kit": args.kit, "kit_refused": kit_refused,
                "without": args.without,
                "memory_gb": args.memory_gb, "minutes": args.minutes, "warmup_s": args.warmup,
                **summarize(rows),

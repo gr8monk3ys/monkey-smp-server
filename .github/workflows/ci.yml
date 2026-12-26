@@ -24,6 +24,10 @@ on:
         description: Also boot the server on macOS (macOS minutes cost 10x)
         type: boolean
         default: true
+      loadtest:
+        description: Also run a short load test with bots on Linux (tools/loadtest.py --bots)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -237,6 +241,53 @@ jobs:
             ${{ env.ROOT }}/server/logs/
             ${{ env.ROOT }}/server/crash-reports/
             ${{ env.ROOT }}/smoke-console.log*
+          if-no-files-found: ignore
+
+  loadtest:
+    # Proves the load test works on the Paper build: bots join through ViaBackwards and stay. Only when asked for
+    # (workflow_dispatch with loadtest), as it adds about 15 minutes. The real numbers come from the live machine.
+    name: Load test with bots (Linux)
+    needs: tools
+    if: inputs.loadtest == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MONKEY_IGNORE_SYSTEM_PWSH: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Unzip and install
+        run: |
+          unzip -q dist/MonkeySMP-Server-*.zip -d "$RUNNER_TEMP/monkey"
+          echo "ROOT=$RUNNER_TEMP/monkey/MonkeySMP-Server" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP/monkey/MonkeySMP-Server" && ./monkey/monkey.sh install -AcceptEula -NonInteractive -NoOwner
+      - name: Boot once, so there is a world and RCON
+        shell: pwsh
+        run: ./tests/smoke.ps1 -Root $env:ROOT -MemoryGB 4
+      - name: 10 bots for 2 minutes, walking
+        run: |
+          python3 tools/loadtest.py "$ROOT" --bots --players 10 --scenario walk --minutes 2 --warmup 30 --memory-gb 4 --name ci
+          python3 - "$ROOT/loadtest/ci/summary.json" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          print(s)
+          assert s["driver"] == "bots" and s["samples"] > 0, "no samples"
+          assert s["players_online_min"] == s["players"], f"only {s['players_online_min']} of {s['players']} stayed"
+          PY
+      - name: What the bots saw
+        if: always()
+        run: cat "$ROOT/loadtest/ci/bots.log" || true
+      - name: Upload the results and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: loadtest
+          path: |
+            ${{ env.ROOT }}/loadtest/ci/
+            !${{ env.ROOT }}/loadtest/ci/bots/node_modules/
           if-no-files-found: ignore
 
   docker:

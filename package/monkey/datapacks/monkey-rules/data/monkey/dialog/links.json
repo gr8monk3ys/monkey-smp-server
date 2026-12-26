@@ -21,15 +21,6 @@
       }
     },
     {
-      "label": "Live map",
-      "tooltip": "The world as it is, in your browser",
-      "width": 140,
-      "action": {
-        "type": "minecraft:open_url",
-        "url": "https://map.monkeysmp.lscaturchio.xyz"
-      }
-    },
-    {
       "label": "Rules",
       "tooltip": "The full rulebook on the website",
       "width": 140,

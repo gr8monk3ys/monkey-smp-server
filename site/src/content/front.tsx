@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ItemName } from "@/components/item";
 import { ConfigLink } from "@/components/links";
+import { config } from "@/lib/config";
 
 // The front page's lists, as data: the page (src/app/page.tsx) lays them out. Season 1 relaunch copy, 30 Jan 2027
 // (docs/relaunch/marketing/brand.md has the voice and the taglines).
@@ -12,6 +13,8 @@ export const GAME = "Minecraft Java 26.2";
  * needs the A record that SRV points at, and Geyser's port. */
 export const BEDROCK_ADDRESS = "play.monkeysmp.lscaturchio.xyz";
 export const BEDROCK_PORT = 19132;
+/** False until tools/bedrock_address.py set gives the Bedrock tunnel's name: the pages say it is coming instead. */
+export const BEDROCK_READY = false;
 
 /** How long Season 1 runs, in weeks (docs/relaunch/season-1.md). */
 export const SEASON_WEEKS = 10;
@@ -33,8 +36,10 @@ export const features: { item: ItemName; title: string; text: ReactNode }[] = [
   {
     item: "map",
     title: "Phone, console or PC",
-    text: <>Java and Bedrock play in the same world. Nothing to install, and
-      the <ConfigLink to="MAP_URL">live map</ConfigLink> opens in your browser.</>,
+    text: config.MAP_URL
+      ? <>Java and Bedrock play in the same world. Nothing to install, and
+        the <ConfigLink to="MAP_URL">live map</ConfigLink> opens in your browser.</>
+      : <>Java and Bedrock play in the same world, and there&apos;s nothing to install.</>,
   },
 ];
 
@@ -67,7 +72,9 @@ export const faq: { q: string; a: ReactNode }[] = [
   {
     q: "Can I play on Bedrock, console or phone?",
     a: <>Yes. Bedrock players on phones, consoles and Windows join the same world as Java players: add a server with
-      the address <code>{BEDROCK_ADDRESS}</code> and port <code>{BEDROCK_PORT}</code>. Consoles don&apos;t let you
+      {BEDROCK_READY
+        ? <>the address <code>{BEDROCK_ADDRESS}</code> and port <code>{BEDROCK_PORT}</code></>
+        : <>the address that goes up on this page before the beta</>}. Consoles don&apos;t let you
       add a server directly, so <ConfigLink to="DISCORD_INVITE">ask in the Discord</ConfigLink> how to get in.</>,
   },
   {

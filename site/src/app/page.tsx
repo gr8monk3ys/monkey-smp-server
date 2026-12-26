@@ -11,7 +11,7 @@ import { Plaque } from "@/components/plaque";
 import { Scene } from "@/components/scene";
 import { SeasonMap } from "@/components/season-map";
 import { ServerStatus } from "@/components/status";
-import { BEDROCK_ADDRESS, BEDROCK_PORT, cosmetics, faq, features, GAME, SEASON_WEEKS, shots } from "@/content/front";
+import { BEDROCK_ADDRESS, BEDROCK_PORT, BEDROCK_READY, cosmetics, faq, features, GAME, SEASON_WEEKS, shots } from "@/content/front";
 import prices from "@/content/prices.json";
 import { rules } from "@/content/rules";
 import { weeks } from "@/content/season";
@@ -154,7 +154,9 @@ export default function Home() {
               <h3>Bedrock</h3>
               <ol>
                 <li>Open <b>Play</b>, <b>Servers</b>, then <b>Add Server</b>.</li>
-                <li>Type <code>{BEDROCK_ADDRESS}</code> and port <code>{BEDROCK_PORT}</code></li>
+                {BEDROCK_READY
+                  ? <li>Type <code>{BEDROCK_ADDRESS}</code> and port <code>{BEDROCK_PORT}</code></li>
+                  : <li>The address goes up here before the beta.</li>}
                 <li>On Xbox, PlayStation or Switch there&apos;s no Add Server button, so{" "}
                   <ConfigLink to="DISCORD_INVITE">ask in the Discord</ConfigLink> how to get in.</li>
               </ol>

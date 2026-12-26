@@ -51,12 +51,14 @@ type Cell = { main: string; sub: string; href?: string };
 type Shown = { phase: Phase; state: "online" | "offline" | "quiet"; server: Cell; next: Cell; border: Cell };
 
 /** The three cells for a moment: from a fresh report, a stale one, or none (the quiet fallback). */
-function show(report: Report | null, now: number, launch: number, mapUrl: string): Shown {
+export function show(report: Report | null, now: number, launch: number, mapUrl: string): Shown {
   const age = report ? now - time(report.checked) : Infinity;
   const fresh = age <= STALE_MS;
   const phase = report && fresh ? report.phase : phaseAt(now, launch);
   const opens = shortWhen(new Date(launch));
-  const map: Cell = { main: "On the live map", sub: "Open it to see the edge", href: mapUrl };
+  // With no map (MAP_URL empty), the cell says what it can without sending players to a page that isn't there.
+  const map: Cell = mapUrl ? { main: "On the live map", sub: "Open it to see the edge", href: mapUrl }
+    : { main: "World border", sub: "Shown here once the server is up" };
 
   let server: Cell;
   let state: Shown["state"] = "quiet";
@@ -92,8 +94,9 @@ function show(report: Report | null, now: number, launch: number, mapUrl: string
     border = {
       main: b.growing_to ? `Growing to ${b.growing_to}` : `${b.size} blocks wide`,
       sub: b.growing_to ? `${b.size} wide now`
-        : grow ? `Grows to ${grow.size} ${shortWhen(new Date(grow.at)).split(",")[0]}` : "See it on the live map",
-      href: b.growing_to || grow ? undefined : mapUrl,
+        : grow ? `Grows to ${grow.size} ${shortWhen(new Date(grow.at)).split(",")[0]}`
+          : mapUrl ? "See it on the live map" : "The world's edge",
+      href: b.growing_to || grow || !mapUrl ? undefined : mapUrl,
     };
   }
   return { phase, state, server, next, border };

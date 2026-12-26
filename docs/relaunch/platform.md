@@ -90,14 +90,13 @@ SMP make money?" doc): one small host, month to month, upgraded only when player
 what happens next: **1 Mar** (about 10 online on average and 6 or more paying players covers the host) and **31 Mar**
 (under about 5 online on average: pause after Season 1).
 
-**Decided 21 Dec 2026: Lorenzo's own Linux machine.** He is cancelling the VPS and chose to run Monkey SMP at home,
+**Decided 21 Dec 2026: Lorenzo's own Linux machine.** He cancelled the VPS and chose to run Monkey SMP at home,
 beside the Discord bot. (On 14 Dec the plan was still to stay on the VPS.) The move itself is `deploy/home/move.sh`
-in gr8monk3ys/discord-server; its docs/HOSTING.md, "Moving off the VPS", has the steps and says when the VPS can be
-cancelled. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
+in gr8monk3ys/discord-server; its docs/HOSTING.md, "When the VPS is already gone", has the steps. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
 and the launch, because the machine is shared and one heap is enough for it.
 
-The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what happens while the VPS doesn't
-answer (since 21 Dec) and the machine's own move are in [home-box.md](home-box.md).
+The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what the lost VPS
+leaves to set up again and the machine's own move are in [home-box.md](home-box.md).
 
 What a home machine means for the relaunch:
 
@@ -106,9 +105,8 @@ What a home machine means for the relaunch:
   24 GB of memory and 8 threads: pause them on event nights. The load test on 24 Jan aims at **30 players** with MSPT under about
   40 and gives the real number. `max-players` stays 60; lower it to what the load test carries.
 - **Keep `MEMORY_GB=10`,** as Season I runs today.
-- **It will change networks once during Season 1,** so the server is down while it travels and until it is online
-  again. Give players the dates beforehand. No address changes. The steps are in discord-server's docs/HOSTING.md,
-  "Taking it on the road".
+- **It may be offline for a few days during Season 1.** Give players the dates beforehand. No address changes.
+  The steps are in [home-box.md](home-box.md), "Planned downtime".
 - **If players outgrow it,** the upgrade is a rented host (Reizor's 4-thread plans or the Netcup RS 1000 from
   9 Dec), set up with docs/LIVE.md's steps. That is Lorenzo's call and purchase, after the 1 Mar checkpoint or
   sooner if the server lags with real players.
@@ -154,7 +152,9 @@ and widen it during the season. DNS doesn't change that week: the SRV records al
 Season I runs on the Fabric server until it ends on 23 Jan 2027. No release is tagged and the live server isn't
 touched before then, apart from the move to the home machine. Everything below happens there, in the week above.
 
-1. After 23 Jan: merge the Fabric removal PR, then tag a release (the relaunch build is on `main` since 11 Dec).
+1. After 23 Jan: tag a release (the relaunch build is on `main` since 11 Dec, and the Fabric leftovers went with
+   PR 247 on 22 Dec). On the home box, every command for steps 1 to 5, in order, is in
+   [home-box.md](home-box.md), "Launch steps".
 2. Back up the Season I world and keep it (the archive copy, not the live server).
    - Off-server backups keep running for the new world: `monkey-backup.timer` already sends the whole server folder (world, nether, end and every plugin's data, such as balances, claims, hearts, ranks and auction listings) to the R2 bucket every hour, without jars or BlueMap tiles (docs/LIVE.md, "Backups off the machine").
    - Before the beta, run the restore drill (`monkey-restore-drill.service`) and time it. Then check by hand that the restored copy still has a test player's balance, claim, hearts, rank and an auction listing, because the drill only checks the world and that the server boots. Run it again before the season finale.

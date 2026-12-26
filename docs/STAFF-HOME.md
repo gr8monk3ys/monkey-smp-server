@@ -18,7 +18,7 @@ Someone has to be in the network **and** have a login. Being in the network alon
 
 After Season 1's release is on the box (Sun 24 Jan in the plan, relaunch/platform.md): the scripts come with that
 release. The launch doesn't wait for this. Until then staff work in game and over RCON. The move script
-(`move.sh minecraft`, gr8monk3ys/discord-server) leaves the staff page's jobs off, which is right: step 4 starts them.
+(`move.sh rebuild-minecraft`, gr8monk3ys/discord-server) leaves the staff page's jobs off, which is right: step 4 starts them.
 
 ## Set it up (once, about 15 minutes)
 
@@ -115,7 +115,7 @@ To take someone out, disable their login on the page's Users tab and stop sharin
   look) updates with every deploy.
 - **Backups from the page** need the root helper, as on the old server: `sudo sh
   /srv/monkey/repo/deploy/monkey-staff.sh --install-helper` (docs/LIVE.md, "Root's own copies", first).
-- **On the road to Austin** nothing changes: the page answers again at the same address once the box is online.
+- **When the box changes networks** nothing changes: the page answers again at the same address once the box is online.
 - **Never** run `tailscale funnel` for it: that shows the login page to the whole internet. `--check` says `PROBLEM`
   if it is on.
 - **Turn it off:** the logins and the history stay.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { config, SITE_URL } from "./config";
+import { SITE_URL, target } from "./config";
 import { bodyHtml, CHANGES, entryId, feedEntries, rss } from "./feed";
 
 const SAMPLE = `{/* A comment with <Entry date="2000-01-01" title="Not real"> in it. */}
@@ -35,7 +35,7 @@ test("a body becomes one list, with code, keys, bold and links resolved", () => 
   assert.ok(html.startsWith("<ul><li>") && html.endsWith("</li></ul>"));
   assert.equal(html.match(/<li>/g)?.length, 3);
   assert.match(html, /<kbd>M<\/kbd> for the map, then <code>\/trigger wardrobe<\/code>/);
-  assert.match(html, new RegExp(`<a href="${config.MAP_URL}">the live map</a>`));
+  assert.match(html, new RegExp(`<a href="${target("MAP_URL").href}">the live map</a>`));
   assert.match(html, new RegExp(`<a href="${SITE_URL}/guide">the guide</a>`));
   assert.match(html, /<strong>Update the modpack.<\/strong>/);
 });

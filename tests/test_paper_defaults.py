@@ -42,6 +42,14 @@ def value(name, *keys, folder=None):
     return found
 
 
+def test_griefprevention_lets_more_than_three_new_players_share_an_address():
+    # GriefPrevention kicks a new player (no logs picked up, no claim) when 3 other new players from the same address
+    # are online. On launch night everyone is new, so through a tunnel without proxy protocol only 3 could play, and
+    # a household or school group of 4 is turned away ("too many players logged in with your IP address"). 0 is off.
+    gp = "plugins/GriefPreventionData/config.yml"
+    assert value(gp, "GriefPrevention", "MaxPlayersPerIpAddress") == "0"
+
+
 def test_the_connection_throttle_is_off():
     # Bukkit reads it from settings:, so a top-level key would be ignored and the 4000 ms default would stay.
     assert value("bukkit.yml", "connection-throttle") is None

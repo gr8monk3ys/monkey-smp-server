@@ -166,3 +166,69 @@ def test_kit_fills_real_slots_and_only_some_hold_a_torch():
     slots = [c.split()[4] for c in commands]
     assert len(slots) == len(set(slots)) and {"hotbar.0", "armor.chest", "weapon.offhand"} <= set(slots)
     assert not any(" weapon.offhand " in c for c in loadtest.kit_commands("Load01", torch=False))
+
+
+# The Paper build has no Carpet: --bots joins real clients (mineflayer) instead.
+
+PROPS = "motd=Monkey SMP\nonline-mode=true\nwhite-list=true\nenforce-whitelist=true\nenforce-secure-profile=true\n"
+
+
+def test_offline_properties_let_the_bots_in_and_change_nothing_else():
+    out = loadtest.offline_properties(PROPS)
+    assert loadtest.read_properties_text(out) == {
+        "motd": "Monkey SMP", "online-mode": "false", "white-list": "false", "enforce-whitelist": "false",
+        "enforce-secure-profile": "false"}
+    # a setting that isn't there yet is added, not skipped
+    assert "online-mode=false" in loadtest.offline_properties("motd=x\n")
+
+
+def test_bots_command_names_every_bot_and_the_scenario(tmp_path):
+    cmd = loadtest.bots_command("node", tmp_path / "bots.mjs", 25599, ["Load00", "Load01"], "walk")
+    assert cmd[:2] == ["node", str(tmp_path / "bots.mjs")]
+    assert cmd[2:] == ["--port", "25599", "--scenario", "walk", "Load00", "Load01"]
+
+
+class FakeRcon:
+    def __init__(self, online=()):
+        self.sent, self.online = [], set(online)
+
+    def cmd(self, command):
+        self.sent.append(command)
+        if command == "list":
+            return f"There are {len(self.online)} of a max of 30 players online: " + ", ".join(sorted(self.online))
+        if command.startswith("execute if loaded"):
+            return "Test passed"
+        return ""
+
+
+def test_a_bot_is_waited_for_then_moved_not_spawned(monkeypatch):
+    monkeypatch.setattr(loadtest, "SPAWN_TIMEOUT_S", 1)
+    rcon = FakeRcon(online={"Load00"})
+    loadtest.spawn_players(rcon, ["Load00"], "still", 500, kit=False, bots=True)
+    assert not any(c.startswith("player ") for c in rcon.sent)  # Carpet's command: not on Paper
+    assert "tp Load00 500 200 0" in rcon.sent
+    assert any(c.startswith("effect give Load00 minecraft:resistance") for c in rcon.sent)
+
+
+def test_a_bot_that_never_joins_is_skipped(monkeypatch):
+    monkeypatch.setattr(loadtest, "wait_for", lambda check, timeout_s=0: check())
+    rcon = FakeRcon()
+    loadtest.spawn_players(rcon, ["Load00"], "still", 500, kit=False, bots=True)
+    assert not any(c.startswith("tp ") or c.startswith("effect ") for c in rcon.sent)
+
+
+PAPER_GLOBAL = """proxies:
+  bungee-cord:
+    online-mode: true
+  proxy-protocol: true
+  velocity:
+    enabled: false
+"""
+
+
+def test_the_bots_connect_straight_so_proxy_protocol_is_off():
+    out = loadtest.without_proxy_protocol(PAPER_GLOBAL)
+    assert "  proxy-protocol: false\n" in out
+    assert out.replace("proxy-protocol: false", "proxy-protocol: true") == PAPER_GLOBAL
+    already_off = "proxies:\n  proxy-protocol: false\n"
+    assert loadtest.without_proxy_protocol(already_off) == already_off

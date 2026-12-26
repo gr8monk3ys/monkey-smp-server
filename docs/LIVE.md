@@ -6,7 +6,7 @@ How the always-on copy of Monkey SMP runs: one Linux machine running the Docker 
 step with this repo by `deploy/monkey-deploy.sh`. Since the move of December 2026 that is the owner's own machine,
 and players come in through playit.gg. It was a rented VPS before.
 
-**The move is still under way (23 December 2026):** the VPS is off, and the server doesn't run at home yet. This page
+**The move is still under way (23 December 2026):** the VPS is cancelled, and the server doesn't run at home yet. This page
 describes how it runs once the move is done. Delete this paragraph then.
 
 **Where this page says "the VPS", read "the live machine".** The folders, the `monkey` user and the timers came over

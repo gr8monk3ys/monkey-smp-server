@@ -5,8 +5,8 @@ places once during Season 1, so it is offline for a few days in week 2.
 
 Three other places already cover parts of this:
 
-- **The move itself:** `deploy/home/move.sh` in gr8monk3ys/discord-server, with its docs/HOSTING.md, "Moving off
-  the VPS".
+- **The move itself:** `deploy/home/move.sh` in gr8monk3ys/discord-server, with its docs/HOSTING.md, "When the
+  VPS is already gone".
 - **What changes for the server at home:** [LIVE.md](../LIVE.md), at the top.
 - **The tunnels:** [platform.md](platform.md), "Players come in through playit.gg". That covers Java and
   Bedrock (NetherNet), and proxy protocol so that hearts and `ban-ip` work.
@@ -14,40 +14,36 @@ Three other places already cover parts of this:
 This page adds what those leave open: the dates, a rehearsal before Season I ends, the check that decides
 whether the box is ready, what happens if it isn't, the gaps still to close, and the drive.
 
-## The VPS stopped answering on 21 Dec
+## The VPS is gone
 
-The VPS has not answered since about 7:49 PM PT on 21 Dec. Its SSH and web timed out, and a public status
-check timed out on the Minecraft port on 22 Dec. The cause is unknown, and nothing has been changed on it.
-Until it answers again, plan as if it won't:
+The VPS stopped answering on 21 Dec and was cancelled on 23 Dec, before anything was copied off it. So the box is set
+up from backups instead of a copy:
 
 - **There is no rented fallback.** The box is plan A, and only a new rented host could stand in for it. That
   would be Lorenzo's purchase. The Netcup RS 1000 from 9 Dec (re-priced 13 Dec at €23.33 a month on a
   one-month term, before backups) is the one already written up, set up with LIVE.md's steps, and it would need ordering by **Mon 18 Jan** to be ready for 24 Jan.
-- **`move.sh` needs the VPS.** `look`, `copy`, `switch` (the Discord bot) and `last-copy` read from it, and
-  `minecraft` starts from the copy `last-copy` made. How the bot moves without the VPS is the discord-server
-  thread's to work out. If it is gone for
-  good, the box is set up with LIVE.md's "Set up" steps instead. The settings `/etc/monkey-*.env` were only on
-  the VPS (RCON password, R2 keys, Discord webhooks), so they get made again: the R2 keys come from Lorenzo's
-  Cloudflare account, the webhooks from Discord.
+- **Two commands replace the copy,** both in discord-server's `deploy/home/move.sh` (its docs/HOSTING.md, "When the VPS
+  is already gone"): `move.sh rebuild` for the Discord bot, `move.sh rebuild-minecraft` for Season I. `look`, `copy`,
+  `switch`, `last-copy` and `minecraft` need the VPS, so they no longer work. `check` and `players` still do.
 - **Season I's world is in R2.** `monkey-backup.timer` sent the server folder there every hour, so the newest
-  copy is from about 21 Dec, 7 PM PT. Restoring it on the box lets Season I finish on 23 Jan, and keeps the
-  world for the archive (cutover step 2). Reading it needs the restic password, which LIVE.md's setup said to
-  keep in a password manager as well as on the VPS. If the VPS doesn't come back, the move
-  thread restores from R2 instead of `move.sh copy`.
-- **Season 1 doesn't need the VPS.** It starts on a new world, from a release, so none of the launch hangs on
-  the VPS coming back. Only Season I's last weeks and the copied settings do.
-
-If the VPS does come back, the plan below runs as written, with `move.sh`.
+  copy is from about 21 Dec, 7 PM PT. `move.sh rebuild-minecraft` puts it on the box with the newest release, so
+  Season I can finish on 23 Jan and its world is there for the archive (cutover step 2). It needs the restic password,
+  which LIVE.md's setup said to keep in a password manager as well as on the VPS.
+- **The settings in `/etc/monkey-*.env` were only on the VPS.** The command asks for a new R2 key from
+  Lorenzo's Cloudflare account. The RCON password is in the server folder it restores. The Discord webhooks are made
+  again in Discord when they are wanted.
+- **Season 1 doesn't need any of it.** It starts on a new world, from a release, so none of the launch hangs on
+  Season I coming back.
 
 ## The plan, by date
 
 | When | What | Who |
 |---|---|---|
-| By Fri 15 Jan | Make a playit.gg account. If the VPS is back, move the Discord bot, and Season I if wanted (the discord-server PR's steps). | Lorenzo |
+| By Fri 15 Jan | Make a playit.gg account. Set up the Discord bot with `move.sh rebuild`, and Season I if wanted with `move.sh rebuild-minecraft`. | Lorenzo |
 | Sat 16 or Sun 17 Jan | **Rehearsal** on the box (below). | Lorenzo runs the commands |
 | **Mon 18 Jan** | **Go or no-go** on the box, by the checks below. On a no-go: order a rented host that day, or move the launch. | Claude reads the results; the purchase or the new date is Lorenzo's |
 | By Fri 22 Jan | A PR with what the build still needs: the throttle setting, the status fix and the Bedrock address everywhere ("Gaps to close"). It merges on 24 Jan, before the release is published, so the beta has it. | Claude |
-| Sat 23 Jan, after the finale | Season I ends. If it still runs on the VPS: `move.sh last-copy`, then `move.sh minecraft`. Either way, archive Season I's world that same night (cutover step 2). `move.sh minecraft` turns `monkey-deploy.timer` back on, and a release keeps `server/`, so the world has to be archived before any release is published. | Lorenzo |
+| Sat 23 Jan, after the finale | Season I ends, if it was brought back. Archive its world that same night (cutover step 2). `move.sh rebuild-minecraft` turns `monkey-deploy.timer` on, and a release keeps `server/`, so the world has to be archived before any release is published. | Lorenzo |
 | Sun 24 Jan | platform.md's cutover on the box: the release (his yes), the tunnels' Season 1 settings, a new world, Chunky, the load test and the restore drill. | Lorenzo's yes for the release |
 | Mon 25 to Thu 28 Jan | Closed beta, whitelisted. It is the first real test of the home connection and the tunnels: watch ping and MSPT with the testers on, and check that hearts move. | testers |
 | Fri 29 Jan | Wipe: deploy again with the launch seed, pre-generate, whitelist off. | |
@@ -118,8 +114,8 @@ What `move.sh`, PR 249 and the Season 1 build don't yet cover together. 1 to 3 g
 3. **The Bedrock address in the places PR 249 leaves alone:** `site/src/content/front.tsx`, README.md,
    PRODUCT.md, GLOSSARY.md, docs/MODRINTH.md and the posts in `launch-kit/` and `marketing/`. The server lists
    go live Fri 15 Jan with Season I's address, so on 24 Jan they get the new one too.
-4. **Staff work without the staff page.** `move.sh minecraft` leaves `monkey-staff`, `monkey-panel` and
-   `monkey-staff-helper` off, so until a web tunnel exists staff work in game and over RCON
+4. **Staff work without the staff page.** `move.sh rebuild-minecraft` leaves `monkey-staff`, `monkey-panel` and
+   `monkey-staff-helper` off, so until [the staff page at home](../STAFF-HOME.md) is set up staff work in game and over RCON
    (`docker compose exec -T monkey monkey rcon "..."` in `/srv/monkey/MonkeySMP-Server/docker`).
 
 ## The machine's move

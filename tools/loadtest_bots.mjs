@@ -24,24 +24,35 @@ const VERSION = "26.1";
 const log = (name, what) => console.log(`${new Date().toISOString()} ${name} ${what}`);
 const bots = [];
 
-function join(name) {
+const RETRIES = 5;
+const RETRY_GAP_MS = 5000;
+let stopping = false;
+
+// A bot that is turned away before it is in the world tries again a few times, as a player would.
+function join(name, attempt = 1) {
   const bot = mineflayer.createBot({ host: "127.0.0.1", port, username: name, auth: "offline", version: VERSION,
     hideErrors: true });
   bots.push(bot);
+  let spawned = false;
   bot.once("spawn", () => {
-    log(name, "joined");
+    spawned = true;
+    log(name, attempt > 1 ? `joined on try ${attempt}` : "joined");
     if (scenario === "walk") {
       for (const control of ["forward", "sprint", "jump"]) bot.setControlState(control, true);
     }
   });
   bot.on("kicked", (reason) => log(name, `kicked: ${JSON.stringify(reason).slice(0, 200)}`));
   bot.on("error", (err) => log(name, `error: ${err.message}`));
-  bot.on("end", (reason) => log(name, `left: ${reason}`));
+  bot.on("end", (reason) => {
+    log(name, `left: ${reason}`);
+    if (!spawned && !stopping && attempt < RETRIES) setTimeout(() => join(name, attempt + 1), RETRY_GAP_MS);
+  });
 }
 
 names.forEach((name, i) => setTimeout(() => join(name), i * JOIN_GAP_MS));
 
 const stop = () => {
+  stopping = true;
   for (const bot of bots) bot.quit();
   setTimeout(() => process.exit(0), 2000);
 };

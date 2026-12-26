@@ -277,6 +277,9 @@ jobs:
           assert s["driver"] == "bots" and s["samples"] > 0, "no samples"
           assert s["players_online_min"] == s["players"], f"only {s['players_online_min']} of {s['players']} stayed"
           PY
+      - name: What the bots saw
+        if: always()
+        run: cat "$ROOT/loadtest/ci/bots.log" || true
       - name: Upload the results and logs
         if: always()
         uses: actions/upload-artifact@v7

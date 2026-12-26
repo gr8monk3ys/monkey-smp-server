@@ -7,7 +7,8 @@ Bedrock can't follow the SRV record Java uses, so players type the host name (an
 written out in the site, the marketing art and a dozen docs and posts. At home (docs/LIVE.md) it becomes the name
 playit.gg gives the Bedrock tunnel, which isn't known until that tunnel exists, so the move PR fills a few files with
 the placeholder BEDROCK-ADDRESS-TBD. `set` replaces the old address and the placeholder in every file in MANAGED,
-changes the port on the lines that name the address, and records both here, so the next change starts from them.
+changes the port on the lines that name the address, records both here, so the next change starts from them, and
+sets the site's BEDROCK_READY, so the pages show the address instead of saying it is coming.
 
 The A record `play.monkeysmp.lscaturchio.xyz` in the hosting docs (docs/LIVE.md, docs/PROMOTION.md's DNS table) is a
 DNS name, not what players type, so those lines are left alone. Stdlib only.
@@ -26,6 +27,8 @@ HERE = "tools/bedrock_address.py"
 # Every file players read the address in. "table" means only its table rows ("| ..."): platform.md's prose also
 # names the placeholder, as an instruction, which must stay. "ports" also changes the port on lines without the
 # address: SHARING.md's message template has a "Port:" blank of its own.
+SITE = "site/src/content/front.tsx"
+READY = re.compile(r"^(export const BEDROCK_READY = )false;", re.M)
 MANAGED = {
     "site/src/content/front.tsx": "all",
     "marketing/season1/art.py": "all",
@@ -102,6 +105,9 @@ def set_address(root: Path, new: str, port: int | None = None) -> list[str]:
             continue
         text = path.read_text(encoding="utf-8")
         updated = rewrite(text, scope, old, new, old_port, port)
+        if name == SITE:
+            # The site shows the address only once it is real (BEDROCK_READY); until then it says it's coming.
+            updated = READY.sub(r"\1true;", updated)
         if updated != text:
             path.write_text(updated, encoding="utf-8", newline="")
             changed.append(name)

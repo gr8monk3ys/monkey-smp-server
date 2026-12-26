@@ -5,7 +5,7 @@ import { Scene } from "@/components/scene";
 import { pageMetadata } from "@/lib/seo";
 
 // Until the cutover, the one page on this site about Season 1: people who find the new marketing land here, and
-// Season I players learn what happens after their finale. The relaunch site replaces it on 23 Jan.
+// Season I players learn what happens next. The relaunch site replaces it once Season 1 is on.
 export const metadata: Metadata = pageMetadata({
   title: "Season 1: a free economy lifesteal SMP for Java and Bedrock · Monkey SMP",
   description: "Monkey SMP's Season 1 opens Saturday 30 January 2027, 5 PM Pacific: a fresh world, free to play, "
@@ -50,9 +50,8 @@ export default function SeasonOne() {
 
         <section id="season-one">
           <h2>If you play Season I</h2>
-          <p className="note">Season I carries on as it is until its finale on Saturday 23 January. After that, its
-            world closes, and Season 1 starts on a new world a week later, where everyone, old players and new,
-            starts from nothing.</p>
+          <p className="note">Season I&apos;s server has closed. Season 1 starts on a new world on Saturday 30 January,
+            where everyone, old players and new, starts from nothing.</p>
           <p className="note">The Discord is where the address, the rules and the launch news go first.</p>
         </section>
       </main>

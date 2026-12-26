@@ -10,7 +10,8 @@ OLD, NEW = "play.monkeysmp.lscaturchio.xyz", "monkey.example-tunnel.gg"
 def fake_repo(tmp_path):
     """A few of the managed files, as they read on main, plus one file that only names the A record."""
     files = {
-        "site/src/content/front.tsx": f'export const BEDROCK_ADDRESS = "{OLD}";\nexport const BEDROCK_PORT = 19132;\n',
+        "site/src/content/front.tsx": f'export const BEDROCK_ADDRESS = "{OLD}";\nexport const BEDROCK_PORT = 19132;\n'
+                                      "export const BEDROCK_READY = false;\n",
         "marketing/season1/art.py": f'BEDROCK = os.environ.get("MONKEY_BEDROCK", "{OLD}")\nBEDROCK_PORT = "19132"\n',
         "README.md": f"- **Bedrock Edition**: address\n  `{OLD}`, port `19132`.\nJava uses port 25565.\n",
         "docs/relaunch/launch-kit/socials.md": f"> Bedrock: {OLD} port 19132\n",
@@ -118,3 +119,15 @@ def test_the_real_repo_is_in_step():
     # the tunnel exists (`check` still lists it).
     assert ba.problems(REPO.root, placeholder=False) == []
     assert ba.HOST.match(ba.ADDRESS) and 1 <= ba.PORT <= 65535
+
+
+def test_set_tells_the_site_the_address_is_real(tmp_path):
+    # Until `set` runs, the site says the address is coming instead of showing one that leads nowhere.
+    root = fake_repo(tmp_path)
+    ba.set_address(root, NEW)
+    assert "export const BEDROCK_READY = true;" in read(root, "site/src/content/front.tsx")
+
+
+def test_the_site_waits_for_set():
+    front = (REPO.root / "site/src/content/front.tsx").read_text(encoding="utf-8")
+    assert re.search(r"^export const BEDROCK_READY = (true|false);$", front, flags=re.M)

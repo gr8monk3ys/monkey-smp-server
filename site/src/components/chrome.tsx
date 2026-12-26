@@ -15,18 +15,9 @@ function NavLink({ item, current }: { item: NavItem; current?: boolean }) {
     : <a href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
 }
 
-/** The strip above the nav until the cutover: Season I is still running here, and Season 1 is what people arriving
- * from the new marketing are looking for. The front page has the opening date in full, so there it says the other half:
- * what the address leads to today. Remove it once Season 1 is on. */
+/** The strip above the nav until Season 1 is on: the opening date, for people arriving from the new marketing.
+ * Remove it once Season 1 is on. */
 function NextSeason({ here }: { here: Here }) {
-  if (here === "home") {
-    return (
-      <p className="next-season">
-        <strong>Until 23 Jan the server is still Season I,</strong> with the old
-        modpack. <a href="/season-1">What&apos;s changing</a>
-      </p>
-    );
-  }
   return (
     <p className="next-season">
       <strong>Season 1 opens Sat 30 Jan, 5 PM PT:</strong> a fresh world, free to play, Java and Bedrock, no
@@ -45,7 +36,7 @@ export function Canopy({ here = "elsewhere" }: { here?: Here }) {
     { label: "Store", href: `${front}#store` },
     { label: "Rules", href: here === "home" ? "#rules" : "/guide/rules" },
     { label: "Guide", href: "/guide", at: "guide" },
-    { label: "Map", to: "MAP_URL" },
+    ...(config.MAP_URL ? [{ label: "Map", to: "MAP_URL" as const }] : []),
     { label: "News", href: "/changes", at: "changes" },
   ];
   return (
@@ -76,7 +67,7 @@ export function Footer({ here = "elsewhere" }: { here?: Here }) {
       items: [
         { label: "How to join", href: `${front}#join` },
         { label: "Store", to: "STORE_URL" },
-        { label: "Live map", to: "MAP_URL" },
+        ...(config.MAP_URL ? [{ label: "Live map", to: "MAP_URL" as const }] : []),
         { label: "Questions", href: `${front}#faq` },
       ],
     },

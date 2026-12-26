@@ -459,7 +459,9 @@ def main(argv=None):
     repository = out / "jfr-chunks"
     repository.mkdir(exist_ok=True)
 
-    added_carpet, carpet, bots_proc = False, None, None
+    # Planned first: it can refuse (an unknown --without), and nothing has been changed yet to put back.
+    moves = planned_parking(root, args.without, root / "loadtest" / "parked")
+    added_carpet, carpet, bots_proc, bots_log = False, None, None, None
     properties, paper_global = server / "server.properties", server / "config" / "paper-global.yml"
     original_properties = properties.read_text(encoding="utf-8")
     original_paper = paper_global.read_text(encoding="utf-8") if paper_global.exists() else None
@@ -473,7 +475,6 @@ def main(argv=None):
         properties.write_text(offline_properties(original_properties), encoding="utf-8")
         if original_paper is not None:
             paper_global.write_text(without_proxy_protocol(original_paper), encoding="utf-8")
-    moves = planned_parking(root, args.without, root / "loadtest" / "parked")
     proc = None
     try:
         for src, dst in moves:
@@ -546,6 +547,10 @@ def main(argv=None):
             proc.wait()
         if bots_proc and bots_proc.poll() is None:
             bots_proc.kill()
+        if bots_proc:
+            bots_proc.wait()
+        if bots_log:
+            bots_log.close()
         if added_carpet:
             carpet.unlink(missing_ok=True)
         properties.write_text(original_properties, encoding="utf-8")

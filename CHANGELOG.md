@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [4.0.0] - 2027-01-24
+
+Season 1: Paper 26.2 with plugins on a new world, in place of the Fabric modpack server. Players need nothing but
+Minecraft (Java, or Bedrock through Geyser); older Java versions join through ViaVersion and ViaBackwards.
+
 ### Changed
 
 - **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of

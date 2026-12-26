@@ -90,14 +90,13 @@ SMP make money?" doc): one small host, month to month, upgraded only when player
 what happens next: **1 Mar** (about 10 online on average and 6 or more paying players covers the host) and **31 Mar**
 (under about 5 online on average: pause after Season 1).
 
-**Decided 21 Dec 2026: Lorenzo's own Linux machine.** The VPS was shut down for good on 23 Dec and chose to run Monkey SMP at home,
+**Decided 21 Dec 2026: Lorenzo's own Linux machine.** He cancelled the VPS and chose to run Monkey SMP at home,
 beside the Discord bot. (On 14 Dec the plan was still to stay on the VPS.) The move itself is `deploy/home/move.sh`
-in gr8monk3ys/discord-server; its docs/HOSTING.md, "Moving off the VPS", has the steps and says when the VPS can be
-cancelled. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
+in gr8monk3ys/discord-server; its docs/HOSTING.md, "When the VPS is already gone", has the steps. Season 1 launches on the machine Season I moves to, and the beta stays in the days between Season I's end
 and the launch, because the machine is shared and one heap is enough for it.
 
-The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what happens while the VPS doesn't
-answer (since 21 Dec) and the machine's own move are in [home-box.md](home-box.md).
+The dates, a rehearsal on 16 or 17 Jan, the go or no-go on **Mon 18 Jan**, what the lost VPS
+leaves to set up again and the machine's own move are in [home-box.md](home-box.md).
 
 What a home machine means for the relaunch:
 

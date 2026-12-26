@@ -5,8 +5,8 @@ for good on 23 Dec. The machine may also go offline for a few days during Season
 
 Three other places already cover parts of this:
 
-- **Bringing Season I back, if he wants it:** gr8monk3ys/discord-server owns that (its docs/HOSTING.md): a
-  restore of the newest encrypted backup onto the box, which needs the restic password Lorenzo holds.
+- **The move itself:** `deploy/home/move.sh` in gr8monk3ys/discord-server, with its docs/HOSTING.md, "When the
+  VPS is already gone". It sets up the Discord bot, and brings Season I back if Lorenzo wants it.
 - **What changes for the server at home:** [LIVE.md](../LIVE.md), at the top.
 - **The tunnels:** [platform.md](platform.md), "Players come in through playit.gg". That covers Java and
   Bedrock (NetherNet), and proxy protocol so that hearts and `ban-ip` work.
@@ -16,29 +16,34 @@ whether the box is ready, what happens if it isn't, the gaps still to close, and
 
 ## The VPS is gone
 
-It stopped answering on 21 Dec and was shut down for good on 23 Dec. So:
+The VPS stopped answering on 21 Dec and was cancelled on 23 Dec, before anything was copied off it. So the box is set
+up from backups instead of a copy:
 
 - **There is no rented fallback.** The box is plan A, and only a new rented host could stand in for it. That
   would be Lorenzo's purchase. The Netcup RS 1000 from 9 Dec (re-priced 13 Dec at €23.33 a month on a
   one-month term, before backups) is the one already written up, set up with LIVE.md's steps, and it would need
   ordering by **Mon 18 Jan** to be ready for 24 Jan.
-- **`move.sh` can't copy anything.** Its `look`, `copy`, `switch` and `last-copy` read from the VPS. The box is
-  set up with LIVE.md's "Set up" steps instead, and the settings `/etc/monkey-*.env` (RCON password, R2 keys,
-  Discord webhooks) are made again: the R2 keys from Lorenzo's Cloudflare account, the webhooks from Discord.
-- **Season I is over unless Lorenzo restores it.** Its newest copy is the encrypted backup in R2. The
-  discord-server thread owns that restore. "Launch steps", 1, covers both cases.
-- **Season 1 doesn't need the VPS.** It starts on a new world, from a release.
+- **Two commands replace the copy,** both in discord-server's `deploy/home/move.sh` (its docs/HOSTING.md, "When the VPS
+  is already gone"): `move.sh rebuild` for the Discord bot, `move.sh rebuild-minecraft` for Season I. `look`, `copy`,
+  `switch`, `last-copy` and `minecraft` need the VPS, so they no longer work. `check` and `players` still do.
+- **Season I is over unless Lorenzo brings it back.** Its newest copy, from about 21 Dec, 7 PM PT, is the
+  encrypted backup in R2. `move.sh rebuild-minecraft` puts it on the box, which needs the restic password Lorenzo
+  keeps in his password manager. "Launch steps", 1, covers both cases.
+- **The settings in `/etc/monkey-*.env` were only on the VPS.** `move.sh rebuild-minecraft` asks for a new R2 key from
+  Lorenzo's Cloudflare account, and the RCON password is in the server folder it restores. Without Season I, LIVE.md's
+  "Set up" makes them. The Discord webhooks are made again in Discord when they are wanted.
+- **Season 1 doesn't need any of it.** It starts on a new world, from a release.
 
 ## The plan, by date
 
 | When | What | Who |
 |---|---|---|
 | Any time | Make the empty public repo `monkey-smp-status` (step 1 of "The website's status at home" in [LIVE.md](../LIVE.md)). | Lorenzo |
-| By Fri 15 Jan | Make a playit.gg account, and set the box up with LIVE.md's "Set up" steps (the discord-server thread's restore first, if Season I comes back). | Lorenzo |
+| By Fri 15 Jan | Make a playit.gg account. Set up the Discord bot with `move.sh rebuild`, and Season I if wanted with `move.sh rebuild-minecraft`. Without Season I, set the box up with LIVE.md's "Set up" steps 1 to 4 ("Launch steps", 1). | Lorenzo |
 | Sat 16 or Sun 17 Jan | **Rehearsal** on the box (below). | Lorenzo runs the commands |
 | **Mon 18 Jan** | **Go or no-go** on the box, by the checks below. On a no-go: order a rented host that day, or move the launch. | Claude reads the results; the purchase or the new date is Lorenzo's |
 | Mon 18 to Fri 22 Jan | The release PR: the Bedrock tunnel's name everywhere (`python3 tools/bedrock_address.py set NAME`), the version and its CHANGELOG section, and a load test that works on Paper ("Still open", 1). A draft until his yes. | Claude |
-| Sat 23 Jan | Season I's end. If it was restored on the box, put its folder aside that night ("Launch steps", 1) before any release is published. If not, nothing to do. | Lorenzo |
+| Sat 23 Jan | Season I's end. If it was brought back, put its folder aside that night ("Launch steps", 1) before any release is published. If not, nothing to do. | Lorenzo |
 | Sun 24 Jan | "Launch steps" 2 to 9: the release (his yes), a clean Season 1 folder, the tunnels' Season 1 settings, spawn, Chunky, the load test, the restore drill and the live player count. | Lorenzo, with Claude reading results |
 | Mon 25 to Thu 28 Jan | Closed beta, whitelisted. It is the first real test of the home connection and the tunnels: watch ping and MSPT with the testers on, and check that hearts move. | testers |
 | Fri 29 Jan | Wipe: deploy again with the launch seed, pre-generate, whitelist off. | |
@@ -98,7 +103,7 @@ over Season I's Fabric folder never has been.
 
 1. **Sat 23 Jan: Season I.**
 
-   **If Season I was restored on the box,** put it aside after its last evening:
+   **If Season I was brought back** (`move.sh rebuild-minecraft`), put it aside after its last evening:
 
    ```bash
    systemctl stop monkey-deploy.timer monkey-backup.timer
@@ -129,7 +134,7 @@ over Season I's Fabric folder never has been.
 7. **The load test** ("Still open", 1) and the **restore drill**:
    `systemctl start monkey-restore-drill && journalctl -u monkey-restore-drill -n 40`.
 8. **The live player count:** steps 2 to 5 of LIVE.md's "The website's status at home".
-9. **Bans:** if Season I was restored, its `banned-players.json` and `banned-ips.json` are in the folder from
+9. **Bans:** if Season I was brought back, its `banned-players.json` and `banned-ips.json` are in the folder from
    step 1. Copy them into `server/` before the beta if they should carry over.
 
 ## Still open
@@ -142,7 +147,7 @@ Bedrock address in one command (PR 254) are merged.
    needs fake players that work on Paper before 22 Jan, or the beta's real players are the only load test.
 2. **The Bedrock address goes in before the tag.** `tools/bedrock_address.py set NAME` changes the site and the
    docs, so it runs in the release PR, as soon as the rehearsal gives the NetherNet tunnel's name.
-3. **Staff work without the staff page until it has its own setup.** `move.sh minecraft` leaves `monkey-staff`,
+3. **Staff work without the staff page until it has its own setup.** `move.sh rebuild-minecraft` leaves `monkey-staff`,
    `monkey-panel` and `monkey-staff-helper` off. docs/STAFF-HOME.md (PR 256) runs it over Tailscale; until then
    staff work in game and over RCON (`docker compose exec -T monkey monkey rcon "..."` in
    `/srv/monkey/MonkeySMP-Server/docker`).

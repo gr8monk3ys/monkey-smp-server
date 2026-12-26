@@ -148,7 +148,7 @@ Bedrock address in one command (PR 254) are merged.
 2. **The Bedrock address goes in before the tag.** `tools/bedrock_address.py set NAME` changes the site and the
    docs, so it runs in the release PR, as soon as the rehearsal gives the NetherNet tunnel's name.
 3. **Staff work without the staff page until it has its own setup.** `move.sh rebuild-minecraft` leaves `monkey-staff`,
-   `monkey-panel` and `monkey-staff-helper` off. docs/STAFF-HOME.md (PR 256) runs it over Tailscale; until then
+   `monkey-panel` and `monkey-staff-helper` off. [The staff page at home](../STAFF-HOME.md) runs it over Tailscale; until then
    staff work in game and over RCON (`docker compose exec -T monkey monkey rcon "..."` in
    `/srv/monkey/MonkeySMP-Server/docker`).
 

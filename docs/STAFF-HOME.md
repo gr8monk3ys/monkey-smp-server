@@ -115,7 +115,7 @@ To take someone out, disable their login on the page's Users tab and stop sharin
   look) updates with every deploy.
 - **Backups from the page** need the root helper, as on the old server: `sudo sh
   /srv/monkey/repo/deploy/monkey-staff.sh --install-helper` (docs/LIVE.md, "Root's own copies", first).
-- **On the road to Austin** nothing changes: the page answers again at the same address once the box is online.
+- **After the box has been offline** nothing changes: the page answers again at the same address once it is back.
 - **Never** run `tailscale funnel` for it: that shows the login page to the whole internet. `--check` says `PROBLEM`
   if it is on.
 - **Turn it off:** the logins and the history stay.

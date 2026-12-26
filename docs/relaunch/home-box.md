@@ -1,60 +1,51 @@
-# Season 1 on the Linux box: dates, checks and the drive
+# Season 1 on the Linux box: dates, checks and downtime
 
-On 21 Dec 2026 Lorenzo chose to cancel the VPS and run Monkey SMP on his own Linux machine. That machine changes
-places once during Season 1, so it is offline for a few days in week 2.
+On 21 Dec 2026 Lorenzo chose to cancel the VPS and run Monkey SMP on his own Linux machine. The VPS was shut down
+for good on 23 Dec. The machine may also go offline for a few days during Season 1 ("Planned downtime").
 
 Three other places already cover parts of this:
 
-- **The move itself:** `deploy/home/move.sh` in gr8monk3ys/discord-server, with its docs/HOSTING.md, "Moving off
-  the VPS".
+- **Bringing Season I back, if he wants it:** gr8monk3ys/discord-server owns that (its docs/HOSTING.md): a
+  restore of the newest encrypted backup onto the box, which needs the restic password Lorenzo holds.
 - **What changes for the server at home:** [LIVE.md](../LIVE.md), at the top.
 - **The tunnels:** [platform.md](platform.md), "Players come in through playit.gg". That covers Java and
   Bedrock (NetherNet), and proxy protocol so that hearts and `ban-ip` work.
 
 This page adds what those leave open: the dates, a rehearsal before Season I ends, the check that decides
-whether the box is ready, what happens if it isn't, the gaps still to close, and the drive.
+whether the box is ready, what happens if it isn't, the gaps still to close, and planned downtime.
 
-## The VPS stopped answering on 21 Dec
+## The VPS is gone
 
-The VPS has not answered since about 7:49 PM PT on 21 Dec. Its SSH and web timed out, and a public status
-check timed out on the Minecraft port on 22 Dec. The cause is unknown, and nothing has been changed on it.
-Until it answers again, plan as if it won't:
+It stopped answering on 21 Dec and was shut down for good on 23 Dec. So:
 
 - **There is no rented fallback.** The box is plan A, and only a new rented host could stand in for it. That
   would be Lorenzo's purchase. The Netcup RS 1000 from 9 Dec (re-priced 13 Dec at €23.33 a month on a
-  one-month term, before backups) is the one already written up, set up with LIVE.md's steps, and it would need ordering by **Mon 18 Jan** to be ready for 24 Jan.
-- **`move.sh` needs the VPS.** `look`, `copy`, `switch` (the Discord bot) and `last-copy` read from it, and
-  `minecraft` starts from the copy `last-copy` made. How the bot moves without the VPS is the discord-server
-  thread's to work out. If it is gone for
-  good, the box is set up with LIVE.md's "Set up" steps instead. The settings `/etc/monkey-*.env` were only on
-  the VPS (RCON password, R2 keys, Discord webhooks), so they get made again: the R2 keys come from Lorenzo's
-  Cloudflare account, the webhooks from Discord.
-- **Season I's world is in R2.** `monkey-backup.timer` sent the server folder there every hour, so the newest
-  copy is from about 21 Dec, 7 PM PT. Restoring it on the box lets Season I finish on 23 Jan, and keeps the
-  world for the archive (cutover step 2). Reading it needs the restic password, which LIVE.md's setup said to
-  keep in a password manager as well as on the VPS. If the VPS doesn't come back, the move
-  thread restores from R2 instead of `move.sh copy`.
-- **Season 1 doesn't need the VPS.** It starts on a new world, from a release, so none of the launch hangs on
-  the VPS coming back. Only Season I's last weeks and the copied settings do.
-
-If the VPS does come back, the plan below runs as written, with `move.sh`.
+  one-month term, before backups) is the one already written up, set up with LIVE.md's steps, and it would need
+  ordering by **Mon 18 Jan** to be ready for 24 Jan.
+- **`move.sh` can't copy anything.** Its `look`, `copy`, `switch` and `last-copy` read from the VPS. The box is
+  set up with LIVE.md's "Set up" steps instead, and the settings `/etc/monkey-*.env` (RCON password, R2 keys,
+  Discord webhooks) are made again: the R2 keys from Lorenzo's Cloudflare account, the webhooks from Discord.
+- **Season I is over unless Lorenzo restores it.** Its newest copy is the encrypted backup in R2. The
+  discord-server thread owns that restore. "Launch steps", 1, covers both cases.
+- **Season 1 doesn't need the VPS.** It starts on a new world, from a release.
 
 ## The plan, by date
 
 | When | What | Who |
 |---|---|---|
-| By Fri 15 Jan | Make a playit.gg account. If the VPS is back, move the Discord bot, and Season I if wanted (the discord-server PR's steps). | Lorenzo |
+| Any time | Make the empty public repo `monkey-smp-status` (step 1 of "The website's status at home" in [LIVE.md](../LIVE.md)). | Lorenzo |
+| By Fri 15 Jan | Make a playit.gg account, and set the box up with LIVE.md's "Set up" steps (the discord-server thread's restore first, if Season I comes back). | Lorenzo |
 | Sat 16 or Sun 17 Jan | **Rehearsal** on the box (below). | Lorenzo runs the commands |
 | **Mon 18 Jan** | **Go or no-go** on the box, by the checks below. On a no-go: order a rented host that day, or move the launch. | Claude reads the results; the purchase or the new date is Lorenzo's |
-| By Fri 22 Jan | A PR with what the build still needs: the throttle setting, the status fix and the Bedrock address everywhere ("Gaps to close"). It merges on 24 Jan, before the release is published, so the beta has it. | Claude |
-| Sat 23 Jan, after the finale | Season I ends. If it still runs on the VPS: `move.sh last-copy`, then `move.sh minecraft`. Either way, archive Season I's world that same night (cutover step 2). `move.sh minecraft` turns `monkey-deploy.timer` back on, and a release keeps `server/`, so the world has to be archived before any release is published. | Lorenzo |
-| Sun 24 Jan | platform.md's cutover on the box: the release (his yes), the tunnels' Season 1 settings, a new world, Chunky, the load test and the restore drill. | Lorenzo's yes for the release |
+| Mon 18 to Fri 22 Jan | The release PR: the Bedrock tunnel's name everywhere (`python3 tools/bedrock_address.py set NAME`), the version and its CHANGELOG section, and a load test that works on Paper ("Still open", 1). A draft until his yes. | Claude |
+| Sat 23 Jan | Season I's end. If it was restored on the box, put its folder aside that night ("Launch steps", 1) before any release is published. If not, nothing to do. | Lorenzo |
+| Sun 24 Jan | "Launch steps" 2 to 9: the release (his yes), a clean Season 1 folder, the tunnels' Season 1 settings, spawn, Chunky, the load test, the restore drill and the live player count. | Lorenzo, with Claude reading results |
 | Mon 25 to Thu 28 Jan | Closed beta, whitelisted. It is the first real test of the home connection and the tunnels: watch ping and MSPT with the testers on, and check that hearts move. | testers |
 | Fri 29 Jan | Wipe: deploy again with the launch seed, pre-generate, whitelist off. | |
 | Sat 30 Jan, 5 PM PT | Launch. | |
-| Sun 31 Jan | Tell players about the drive (below). | Claude drafts, Lorenzo posts |
+| A week before any downtime | Tell players ("Planned downtime"). | Claude drafts, Lorenzo posts |
 
-**No release before Season I ends.** Wherever Season I runs on 23 Jan, it deploys the newest published release.
+**No release before 23 Jan.** If Season I is restored on the box, the deploy timer would put the newest release onto its world.
 
 ### The rehearsal (Sat 16 or Sun 17 Jan)
 
@@ -99,58 +90,88 @@ The box is ready if all of these hold:
 On a no-go, the launch needs a rented host (ordered that day, Lorenzo's purchase) or a later date. Both are his
 call on 18 Jan.
 
-## Gaps to close before the beta
+## Launch steps (Sat 23 and Sun 24 Jan)
 
-What `move.sh`, PR 249 and the Season 1 build don't yet cover together. 1 to 3 go in the PR due 22 Jan.
+Run as root on the box, in this order. The folder is `/srv/monkey/MonkeySMP-Server`, as LIVE.md sets it
+up. A clean Season 1 folder is what CI and the rehearsal boot, so it is what has been tested: an upgrade in place
+over Season I's Fabric folder never has been.
 
-1. **Java joins refused at launch.** Through the Java tunnel without proxy protocol, players share one
-   address, and Paper turns away a second join from the same address within 4 seconds (`connection-throttle`
-   under `settings:` in `bukkit.yml`, 4000 ms by default, which our `bukkit.yml` doesn't set). Proxy protocol
-   fixes it. If proxy protocol doesn't work and the rehearsal shows refused joins, add `settings:` with
-   `connection-throttle: -1` under it to `package/monkey/defaults/bukkit.yml`. At 5 PM on launch day, many
-   players join in the same few seconds. (Bedrock players come in through Geyser inside the server, so this
-   limit probably doesn't reach them; the beta shows it.)
-2. **The website's live status.** At home nothing serves `status.json` (LIVE.md's table). The fix that needs
-   no open port is for `monkey-status` to publish the file somewhere public on a timer, the way Front Desk
-   pushes its site data to a git branch, and for `site/config.json`'s `STATUS_URL` to read it from there.
-   Until then, the site's live section has nothing to show. The live map and the staff page need a web tunnel
-   and wait until after launch.
-3. **The Bedrock address in the places PR 249 leaves alone:** `site/src/content/front.tsx`, README.md,
-   PRODUCT.md, GLOSSARY.md, docs/MODRINTH.md and the posts in `launch-kit/` and `marketing/`. The server lists
-   go live Fri 15 Jan with Season I's address, so on 24 Jan they get the new one too.
-4. **Staff work without the staff page.** `move.sh minecraft` leaves `monkey-staff`, `monkey-panel` and
-   `monkey-staff-helper` off, so until a web tunnel exists staff work in game and over RCON
-   (`docker compose exec -T monkey monkey rcon "..."` in `/srv/monkey/MonkeySMP-Server/docker`).
+1. **Sat 23 Jan: Season I.**
 
-## The machine's move
+   **If Season I was restored on the box,** put it aside after its last evening:
 
-The box is off for the whole drive. With a day to set up and
-however long the new internet takes, plan for up to four days in all. The dates aren't set yet. The best gap in Season 1 is **after King of the Hill I (Sat 6 Feb) and before the
-border opens (Sat 13 Feb)**: off from Sun 7 Feb, back online by Thu 11 Feb.
+   ```bash
+   systemctl stop monkey-deploy.timer monkey-backup.timer
+   cd /srv/monkey/MonkeySMP-Server/docker && docker compose stop
+   mkdir -p /srv/monkey/seasons/season-I && mv /srv/monkey/MonkeySMP-Server/server /srv/monkey/seasons/season-I/server
+   sh /opt/monkey/deploy/monkey-backup.sh --restic backup --tag season-I-final /srv/monkey/seasons/season-I/server
+   ```
 
-- **Before leaving:** follow docs/HOSTING.md, "Taking it on the road". It takes one more backup to R2, stops
-  Minecraft so the world is saved, copies the settings to an encrypted USB disk, and shuts the machine down.
-- **Publish no release during the drive.** The deploy check runs a minute after the box boots, and a
-  release published on the road goes live in the next deploy window, before anyone has looked at the box.
-  The daily and weekly timers with `Persistent=true` (backup, border, day, logs, report, standings, updates
-  and week) also catch up on a missed run at the first boot, several at once.
-- **On arrival:** on any connection with internet, start the containers and run `move.sh check`. No address or
-  DNS record changes. If the disk is encrypted, nothing starts until someone types its password, after a
-  power cut too.
-- **Internet:** book the new installation for the arrival day. A phone hotspot works with playit.gg, but
-  only for a handful of players, within its data allowance.
-- **The game:** nothing needs pausing. No one can play while the server is off, so hearts, claims and balances
-  stay as they were. Saturday events stay at 6 PM Pacific: the event scripts work out Pacific time
-  themselves (`tools/season_calendar.py`), and the daily and weekly timers name their own time zone.
-- **What players are told,** a week ahead (Sun 31 Jan, in announcements and on the site's Season 1 strip):
-  "Monkey SMP is moving house with its owner. The server is offline from Sun 7 Feb and back by Thu 11 Feb.
-  Nothing is lost: the world is saved and backed up, and no one can raid or be raided while it's off.
-  Saturday's border opening goes ahead as planned." Then a post when it's back.
+   The last line puts one more copy in R2, tagged, so the archive doesn't rest on the box's disk alone. The hourly
+   backup stays off until step 3: with no world it would fail every hour and post that it does.
 
-**If a rented host stands in during the drive** (only if Lorenzo has one by then, from the no-go above or the
-VPS coming back): restore the newest backup there, start the playit.gg agent there with the same key
-(LIVE.md's "Fallback" row), and do the same in reverse on arrival. Every address stays the same, and the
-outages are two of about an hour instead of up to four days.
+   **If it wasn't,** Season I's last copy stays in R2 as it is. Set the box up with LIVE.md's "Set up" steps 1 to 4
+   any time before, and leave out step 5 (the first deploy): before 24 Jan it would install Season I's release.
+   Launch step 3 is that first deploy. Nothing to do on 23 Jan.
+2. **Sun 24 Jan: the release.** Claude merges the release PR and pushes its tag on Lorenzo's yes; the release
+   workflow publishes it once CI passes, within the hour.
+3. **Deploy it now,** not in the 4 AM window: `systemctl start monkey-deploy.timer monkey-backup.timer`, then
+   `runuser -u monkey -- sh /srv/monkey/repo/deploy/monkey-deploy.sh --now`. With no `server/` the install makes a
+   new one and a new world. On a box's first deploy it stops once to ask for `docker/.env` (LIVE.md, "Set up",
+   step 5: `EULA=TRUE`, `OWNER`, `MEMORY_GB=10`, `TZ=America/Los_Angeles`); fill it in and run the same command
+   again. `OWNER` becomes the admin.
+4. **The tunnels' Season 1 settings** (platform.md, "Players come in through playit.gg"): the NetherNet settings in
+   `server/plugins/Geyser-Spigot/config.yml`, then proxy protocol v2 on the Java tunnel and
+   `proxies.proxy-protocol: true` in `server/config/paper-global.yml` at the same time, then
+   `docker compose restart`. Join from Java and from Bedrock on mobile data.
+5. **Spawn:** platform.md, "Building spawn", then the WorldGuard safe zone.
+6. **Chunky** (LIVE.md, step 6), overnight if it must.
+7. **The load test** ("Still open", 1) and the **restore drill**:
+   `systemctl start monkey-restore-drill && journalctl -u monkey-restore-drill -n 40`.
+8. **The live player count:** steps 2 to 5 of LIVE.md's "The website's status at home".
+9. **Bans:** if Season I was restored, its `banned-players.json` and `banned-ips.json` are in the folder from
+   step 1. Copy them into `server/` before the beta if they should carry over.
+
+## Still open
+
+What the build doesn't cover yet. The join throttle (PR 251), the website's status (PR 253) and setting the
+Bedrock address in one command (PR 254) are merged.
+
+1. **The load test needs Carpet, a Fabric mod.** `tools/loadtest.py` and `deploy/monkey-loadtest.sh` spawn
+   Carpet's fake players, and the Paper build has no Carpet, so the 24 Jan load test can't run as written. It
+   needs fake players that work on Paper before 22 Jan, or the beta's real players are the only load test.
+2. **The Bedrock address goes in before the tag.** `tools/bedrock_address.py set NAME` changes the site and the
+   docs, so it runs in the release PR, as soon as the rehearsal gives the NetherNet tunnel's name.
+3. **Staff work without the staff page until it has its own setup.** `move.sh minecraft` leaves `monkey-staff`,
+   `monkey-panel` and `monkey-staff-helper` off. docs/STAFF-HOME.md (PR 256) runs it over Tailscale; until then
+   staff work in game and over RCON (`docker compose exec -T monkey monkey rcon "..."` in
+   `/srv/monkey/MonkeySMP-Server/docker`).
+
+## Planned downtime
+
+If the box has to be offline for a few days during the season (moved, rewired, repaired), plan for it like this.
+Pick a gap between two Saturday events; the dates go to players, not into this repo.
+
+- **Before it goes off:** follow docs/HOSTING.md in gr8monk3ys/discord-server, "Taking it on the road". It takes one
+  more backup to R2, stops Minecraft so the world is saved, copies the settings to an encrypted USB disk, and shuts
+  the machine down.
+- **Publish no release while it's off.** The deploy check runs a minute after the box boots, and a release
+  published meanwhile goes live in the next deploy window, before anyone has looked at the box. The daily and
+  weekly timers with `Persistent=true` (backup, border, day, logs, report, standings, updates and week) also catch
+  up on a missed run at the first boot, several at once.
+- **When it's back:** on any connection with internet, start the containers and run `move.sh check`. No address or
+  DNS record changes. If the disk is encrypted, nothing starts until someone types its password, after a power cut
+  too.
+- **Internet:** a phone hotspot works with playit.gg, but only for a handful of players, within its data allowance.
+- **The game:** nothing needs pausing. No one can play while the server is off, so hearts, claims and balances stay
+  as they were. Saturday events keep their time: the event scripts work out Pacific time themselves
+  (`tools/season_calendar.py`), and the daily and weekly timers name their own time zone.
+- **What players are told,** a week ahead, in announcements and on the site's Season 1 strip: "Monkey SMP is
+  offline from DAY and back by DAY. Nothing is lost: the world is saved and backed up, and no one can raid or be
+  raided while it's off." Then a post when it's back.
+- **If a rented host stands in:** restore the newest backup there, start the playit.gg agent there with the same
+  key (LIVE.md's "Fallback" row), and do the same in reverse afterwards. Every address stays the same, and the
+  outages are two of about an hour instead of days.
 
 ## What this does to the hobby plan's numbers
 

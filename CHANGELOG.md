@@ -17,6 +17,10 @@
 - **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of
   what you'd ask, instead of 46 pages of plugin names), the server-list line, the shop's menus and the host's READ ME
   described the old factions server or came as the plugins ship them.
+- **Plugin updates, taken as pinned** (`check_updates.py --apply`): Chunky 1.5.120 to 1.5.123, EssentialsX and its Spawn
+  2.22.0 to 2.22.1, FancyNpcs 2.12.1 to 2.13.1, floodgate 2.2.5 build 141 to 143, LPC 4.4.0 to 4.5.0, UltraCosmetics
+  3.16 to 3.17, VaultUnlocked 2.21.0 to 2.21.1, ViaVersion and ViaBackwards 5.13.0 to 5.13.2. CoreProtect stays on
+  24.1: 25.0 changes its storage and needs a trial against a copy of the live database first.
 
 ### Added
 

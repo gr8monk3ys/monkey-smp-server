@@ -90,13 +90,13 @@
     {
       "slug": "chunky",
       "project_id": "fALzjamp",
-      "version": "1.5.120",
-      "version_id": "IGu4woND",
-      "file": "Chunky-Paper-1.5.120.jar",
-      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/IGu4woND/Chunky-Paper-1.5.120.jar",
+      "version": "1.5.123",
+      "version_id": "OHR5NWjD",
+      "file": "Chunky-Paper-1.5.123.jar",
+      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/OHR5NWjD/Chunky-Paper-1.5.123.jar",
       "size": 405400,
       "hashes": {
-        "sha512": "27437952d829682fd8b066244ce1de236f13ebc7d6bdb8ae766bcc7b9bb440dd661c6a00971b080531066d61b03fc921011a5b32e5dcf517ae95911b09ee4182"
+        "sha512": "d2ee350960d494c1f58e4469aae2fef9cb5ee8f4649440ad1bff7e39c06666d6e246a5f06726264314fb07d5afdcf84de46a2d9809974a54403fba29be4a8fdc"
       }
     },
     {
@@ -150,49 +150,49 @@
     {
       "slug": "essentialsx",
       "project_id": "hXiIvTyT",
-      "version": "2.22.0",
-      "version_id": "nY6VN1XH",
-      "file": "EssentialsX-2.22.0.jar",
-      "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/nY6VN1XH/EssentialsX-2.22.0.jar",
-      "size": 4861125,
+      "version": "2.22.1",
+      "version_id": "B0EYVC8h",
+      "file": "EssentialsX-2.22.1.jar",
+      "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/B0EYVC8h/EssentialsX-2.22.1.jar",
+      "size": 4825842,
       "hashes": {
-        "sha512": "472ecf71924801723643ca6e1f9931297de5aa0874a544f8a719e2e2f7c81af81ef7bcbd38b6e43f0260a9dae6abe42c97907e70e2430e326ff8cff12ebd61cf"
+        "sha512": "fcba6507224594fe50113675878ec0fcbf22eb9bc9d2aac4187fab29c87fae67774df34a6963152a83fc166e48927ea3fce117a7980992b355d31a0ef636d829"
       }
     },
     {
       "slug": "essentialsx-spawn",
       "project_id": "sYpvDxGJ",
-      "version": "2.22.0",
-      "version_id": "lc5JHiNJ",
-      "file": "EssentialsXSpawn-2.22.0.jar",
-      "url": "https://cdn.modrinth.com/data/sYpvDxGJ/versions/lc5JHiNJ/EssentialsXSpawn-2.22.0.jar",
-      "size": 18661,
+      "version": "2.22.1",
+      "version_id": "FLW2BHfp",
+      "file": "EssentialsXSpawn-2.22.1.jar",
+      "url": "https://cdn.modrinth.com/data/sYpvDxGJ/versions/FLW2BHfp/EssentialsXSpawn-2.22.1.jar",
+      "size": 18670,
       "hashes": {
-        "sha512": "7097478ec02bc46e1dce326520e7dd0cf38bcce0f7810c1c89cfcc2fef8a88a7dc27c5a946d1256abad589185c5015c615e2cb4eab181ea7362428fac581b964"
+        "sha512": "95c7c68de0984a66b14ca261cac36d13146bf9faae23b1b5e9f94dbcb08fc919aa9dd6ed69f1b914611b99134c613ff6b32927e10b930e8543c17246ca28d4cc"
       }
     },
     {
       "slug": "fancynpcs",
       "project_id": "EeyAn23L",
-      "version": "2.12.1",
-      "version_id": "LigxTtVw",
-      "file": "FancyNpcs-2.12.1.jar",
-      "url": "https://cdn.modrinth.com/data/EeyAn23L/versions/LigxTtVw/FancyNpcs-2.12.1.jar",
-      "size": 6754124,
+      "version": "2.13.1",
+      "version_id": "CS2OAZwQ",
+      "file": "FancyNpcs-2.13.1.jar",
+      "url": "https://cdn.modrinth.com/data/EeyAn23L/versions/CS2OAZwQ/FancyNpcs-2.13.1.jar",
+      "size": 7570518,
       "hashes": {
-        "sha512": "a370600889f7c08058fc0a7ead3549382efa6e17d3f95f7224822921e3899260d51ad6fe0fb3fe36fa4f61903698de27d1e4ce9804e9ee716733b55f5251ea07"
+        "sha512": "fc2d995a6f493e88d8826af97ecc9e2cef0f712171c1151c7dd5d5009f4cc5722f6a153edc4dbf6b7f71762d3ea20f330a82cf3bbe1fe42f5ceda4b8d8fab17c"
       }
     },
     {
       "slug": "floodgate",
       "geysermc": "floodgate",
       "version": "2.2.5",
-      "build": 141,
+      "build": 143,
       "file": "floodgate-spigot.jar",
-      "url": "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/141/downloads/spigot",
-      "size": 11561096,
+      "url": "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/143/downloads/spigot",
+      "size": 11561378,
       "hashes": {
-        "sha256": "21570aff9ce17d6983928e8552777760e1ede5050026b04c686b0ae112e6fd7e"
+        "sha256": "139e2cf7fbe5cc58f2533c1fc560395cbf1b7cd304667c6b19537e1486c628f1"
       }
     },
     {
@@ -246,13 +246,13 @@
     {
       "slug": "lpc-chat",
       "project_id": "LOlAU5yB",
-      "version": "4.4.0",
-      "version_id": "ujzZ1xJ4",
-      "file": "LPC-4.4.0.jar",
-      "url": "https://cdn.modrinth.com/data/LOlAU5yB/versions/ujzZ1xJ4/LPC-4.4.0.jar",
-      "size": 776625,
+      "version": "4.5.0",
+      "version_id": "heGYR2Ip",
+      "file": "LPC-4.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/LOlAU5yB/versions/heGYR2Ip/LPC-4.5.0.jar",
+      "size": 806686,
       "hashes": {
-        "sha512": "4631e38de169c83670c1e5666e3977b5393a529401627f739d810f35442ae56a5ba99c88cc2ae3a225d672f200d8fa21425a6fceb201954256780c2ab74abd13"
+        "sha512": "803718d8dd34887a87cf40f6d87eb5f09c5e16b8cb28350f30a6d25e3a6aab5a9f0b74130748f85dbb7174b8b98a37b810be1bb956a8a27811a23ddc16635b6f"
       }
     },
     {
@@ -306,49 +306,49 @@
     {
       "slug": "ultracosmetics",
       "project_id": "GLJ7ZGMW",
-      "version": "3.16-RELEASE",
-      "version_id": "G1eCU6gD",
-      "file": "UltraCosmetics-3.16-RELEASE.jar",
-      "url": "https://cdn.modrinth.com/data/GLJ7ZGMW/versions/G1eCU6gD/UltraCosmetics-3.16-RELEASE.jar",
-      "size": 5199227,
+      "version": "3.17-RELEASE",
+      "version_id": "k2E4xS5R",
+      "file": "UltraCosmetics-3.17-RELEASE.jar",
+      "url": "https://cdn.modrinth.com/data/GLJ7ZGMW/versions/k2E4xS5R/UltraCosmetics-3.17-RELEASE.jar",
+      "size": 4487641,
       "hashes": {
-        "sha512": "f2898d1390beebee936883cea76e55c377e14dfbfdfd266d480bdbfe3304b05584208d5165fbdb75bee5189815d69d4d986fb8eafea9b62a73bb2c31228f1a39"
+        "sha512": "23adbfd97acdb372ad59a2fd13e349a1bf604d31a746479300a3c9fffc93ec75335cecec5e15440ed6a9b578bc276895cf4ea92b069b70888ef8f77caa7d24bd"
       }
     },
     {
       "slug": "vaultunlocked",
       "project_id": "ayRaM8J7",
-      "version": "2.21.0",
-      "version_id": "m3BBeOb5",
-      "file": "VaultUnlocked-2.21.0.jar",
-      "url": "https://cdn.modrinth.com/data/ayRaM8J7/versions/m3BBeOb5/VaultUnlocked-2.21.0.jar",
-      "size": 216827,
+      "version": "2.21.1",
+      "version_id": "PekMzpZA",
+      "file": "VaultUnlocked-2.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/ayRaM8J7/versions/PekMzpZA/VaultUnlocked-2.21.1.jar",
+      "size": 216887,
       "hashes": {
-        "sha512": "d8ddfaf782f07b1d77e27a0b7e3292f4e92c840915743e245eb7b44e850d6934f0cf0a4ceb2b3d372c65d5988c15cd2b60077677fc0ef1043d28b8804b1275df"
+        "sha512": "0ae5ffb3dd6e5adfb0e98791d8c28a2e2e3f9a380ac775f0affa8aade681c08ec34be5f9a150ba43cea343b2d40faf9402830769b0b85817fdeda883bf76f62e"
       }
     },
     {
       "slug": "viabackwards",
       "project_id": "NpvuJQoq",
-      "version": "5.13.0",
-      "version_id": "LXAcsvtV",
-      "file": "ViaBackwards-5.13.0.jar",
-      "url": "https://cdn.modrinth.com/data/NpvuJQoq/versions/LXAcsvtV/ViaBackwards-5.13.0.jar",
-      "size": 1440114,
+      "version": "5.13.2",
+      "version_id": "dEwi3U1a",
+      "file": "ViaBackwards-5.13.2.jar",
+      "url": "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar",
+      "size": 1442227,
       "hashes": {
-        "sha512": "d4eafb0f69c1d342dc88b56779526faf92c0873ed801b5d87f342d62eab3eecf81c4e658650a9ddd61e2854a0f8480675b1b7c7ca70d66e145fb7addb8a269d8"
+        "sha512": "6ac2e023ece0e9b2d4a5400fe2ca48a899a5049b5a446e2bdcc0b4e3b9d5f7167b47e546f5ca755e54dbb3ae1265ecf85f75350c5da915bd7ff38fde3749c33b"
       }
     },
     {
       "slug": "viaversion",
       "project_id": "P1OZGk5p",
-      "version": "5.13.0",
-      "version_id": "pUWEudRB",
-      "file": "ViaVersion-5.13.0.jar",
-      "url": "https://cdn.modrinth.com/data/P1OZGk5p/versions/pUWEudRB/ViaVersion-5.13.0.jar",
-      "size": 6597425,
+      "version": "5.13.2",
+      "version_id": "kKCCUxhD",
+      "file": "ViaVersion-5.13.2.jar",
+      "url": "https://cdn.modrinth.com/data/P1OZGk5p/versions/kKCCUxhD/ViaVersion-5.13.2.jar",
+      "size": 6612292,
       "hashes": {
-        "sha512": "9d43d3664a01412a8013b227f5e2df8b0d52c13028ed527fc246ab2805a53b37afa51257dd9df92ae6a4905c6330c27cc4526bc526457f5378bb5ddbd311e636"
+        "sha512": "0d296ca31012ebe50d35c34a218be10291d1f670c7ae2b63a5adcb817fdb2607b0a6e3a880c6c7da3ce59e6ebfae5e8fc0649a0e5a8953046ecba3a4e1da0db2"
       }
     },
     {

@@ -126,9 +126,9 @@ over Season I's Fabric folder never has been.
    step 5: `EULA=TRUE`, `OWNER`, `MEMORY_GB=10`, `TZ=America/Los_Angeles`); fill it in and run the same command
    again. `OWNER` becomes the admin.
 4. **The tunnels' Season 1 settings** (platform.md, "Players come in through playit.gg"): the NetherNet settings in
-   `server/plugins/Geyser-Spigot/config.yml`, then proxy protocol v2 on the Java tunnel and
-   `proxies.proxy-protocol: true` in `server/config/paper-global.yml` at the same time, then
-   `docker compose restart`. Join from Java and from Bedrock on mobile data.
+   `server/plugins/Geyser-Spigot/config.yml`, then `python3 tools/tunnel_addresses.py on` and proxy protocol v2 on
+   the Java tunnel at the same time, then `docker compose restart`. Join from Java and from Bedrock on mobile data,
+   and run `python3 tools/tunnel_addresses.py check`.
 5. **Spawn:** platform.md, "Building spawn", then the WorldGuard safe zone.
 6. **Chunky** (LIVE.md, step 6), overnight if it must.
 7. **The load test** ("Still open", 1) and the **restore drill**:

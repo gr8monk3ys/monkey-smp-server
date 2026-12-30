@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- **Proxy Protocol for the tunnel is one command** (`tools/tunnel_addresses.py on`, `off`, `check`): it sets Paper and
+  Geyser together. The steps for 24 January named Paper alone, which would have kept every Bedrock player out. `check`
+  says whether players show addresses of their own, because hearts don't move between two that share one.
 - **More than three new players can join from one address.** GriefPrevention kicked a new player when three other
   new players from the same address were online: on launch night, everyone behind the tunnel without proxy protocol,
   and any household or school group of four. Its `MaxPlayersPerIpAddress` is now off (it is copied only into a server

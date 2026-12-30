@@ -127,12 +127,20 @@ let the beta prove them:
    include a private token: never commit it. The console says "Registered with the external signaling service".
    Then put the tunnel's name in every place that says `BEDROCK-ADDRESS-TBD` or `play.monkeysmp`.
 3. **Players' own addresses.** Behind the tunnel all players share one address. LifeStealZ's `antiAlt` would then
-   refuse every heart ("same IP"), and one `ban-ip` would ban everyone. Set the Java tunnel's "Proxy Protocol" to
-   version 2 and `proxies.proxy-protocol: true` in `server/config/paper-global.yml` together: with only one of them,
-   nobody can join. Check that Geyser's own connection still works (`use-proxy-protocol` in its config), that
-   `/seen` or the log shows different addresses for two testers, and that a kill between them moves a heart. Leave
-   proxy protocol off on the NetherNet tunnel, as playit.gg says; so two Bedrock players may still count as one
-   address, and if they do, set `antiAlt.enabled: false` and watch for alts by hand.
+   refuse every heart ("same IP"), and one `ban-ip` would ban everyone. Three settings fix that, and they go together:
+
+   - Paper's and Geyser's, both with one command: `python3 tools/tunnel_addresses.py on` (as `monkey`, in
+     `/srv/monkey/repo`; add another `server/` folder for a rehearsal). Paper then refuses every connection without the
+     header, Geyser's own too, so Geyser has to send one (`use-haproxy-protocol` under `advanced: java:`) or no Bedrock
+     player can join.
+   - The Java tunnel's "Proxy Protocol" on playit.gg, to version 2. With it and Paper out of step, no Java player can
+     join.
+
+   Restart the server, have two people join from two networks, and run `python3 tools/tunnel_addresses.py check`: it
+   says whether the settings agree, whether the running server has them, and whether the players show addresses of
+   their own, for Java and Bedrock apart. Then try a kill between the two. Leave proxy protocol off on the NetherNet
+   tunnel, as playit.gg says; so two Bedrock players may still count as one address (`check` says so), and if they do,
+   set `antiAlt.enabled: false` in `server/plugins/LifeStealZ/config.yml` and watch for alts by hand.
 
 ### The week of the switch (Sat 23 Jan to Sat 30 Jan)
 

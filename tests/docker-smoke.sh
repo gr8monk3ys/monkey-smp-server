@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Boots the server zip's Docker setup (MonkeySMP-Server/docker) the way a VPS owner would:
 # unzip, set EULA in docker/.env, docker compose up -d, wait for "Done", run a console command,
-# docker compose stop, and check it ran as the folder's owner and saved the world on the way down.
+# docker compose stop, and check it ran as the folder's owner and saved the world on the way down. In between it turns
+# Proxy Protocol on, as behind the tunnel at home (tools/tunnel_addresses.py), and restarts.
 #
 #   tests/docker-smoke.sh dist/MonkeySMP-Server-2.3.0.zip [work-dir]
 #   MEMORY_GB=4 TIMEOUT_MINUTES=30 tests/docker-smoke.sh ...
@@ -15,6 +16,7 @@ zip="$1"
 work="${2:-$(mktemp -d)}"
 timeout_min="${TIMEOUT_MINUTES:-30}"
 memory="${MEMORY_GB:-4}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-monkey-docker-smoke}"
 
 mkdir -p "$work"
@@ -74,6 +76,20 @@ if [ "$reached" = yes ]; then
     if [ "$(id -u)" != 0 ] && [ "${java_uid:-0}" = 0 ]; then echo "java runs as root"; fail=1; fi
     if [ "$(stat -c %u "$log")" != "$(stat -c %u "$root")" ]; then
         echo "server files belong to uid $(stat -c %u "$log"), the release folder to $(stat -c %u "$root")"; fail=1
+    fi
+
+    echo "--- Proxy Protocol, as behind the tunnel: on, restart, and only a connection with its header gets an answer"
+    tunnel() { python3 "$repo/tools/tunnel_addresses.py" "$1" "$root/server" --port "${GAME_PORT:-25565}"; }
+    if tunnel on; then
+        docker compose restart
+        deadline=$(( $(date +%s) + timeout_min * 60 ))
+        until said=$(tunnel check) && grep -q 'and only that way' <<<"$said"; do
+            [ "$(date +%s)" -lt "$deadline" ] || { fail=1; break; }
+            sleep 10
+        done
+        echo "$said"
+    else
+        fail=1
     fi
 fi
 

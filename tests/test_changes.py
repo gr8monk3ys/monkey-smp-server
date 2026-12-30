@@ -23,6 +23,13 @@ def test_the_player_changelog_is_newest_first():
     assert all("date" in e for e in found[1:])
 
 
+def test_every_entry_shows_on_the_page():
+    # An entry pasted inside the comment at the top (it names <Entry ...> as an example) would never show.
+    mdx = PAGE.read_text(encoding="utf-8")
+    shown = re.sub(r"\{/\*.*?\*/\}", "", mdx, flags=re.S)
+    assert mdx.count("</Entry>") == shown.count("</Entry>"), "an entry sits inside an MDX comment"
+
+
 def test_entries_are_read_the_way_the_page_has_them():
     mdx = ('{/* <Entry label="Next update" title="x"> */}\n<Entry label="Next update" title="Soon">\n\n- a\n\n'
            '</Entry>\n\n<Entry date="2026-10-29" title="Old">\n</Entry>\n')

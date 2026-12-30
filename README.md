@@ -1,156 +1,101 @@
-# Monkey SMP
+<h1><img src="marketing/logo/png/logo-704w.png" width="352" alt="Monkey SMP"></h1>
 
-[![CI](https://github.com/gr8monk3ys/monkey-smp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/gr8monk3ys/monkey-smp-server/actions/workflows/ci.yml)
+A free Minecraft survival server with an economy and lifesteal: kill a player and you take one of their hearts. Java and Bedrock share one world, with nothing to install. Season 1 opens **Saturday 30 January 2027 at 5 PM Pacific** and runs ten weeks.
 
-A modded Minecraft Java **factions server** with PvP and roleplay: parties, alliances and land claims,
-new structures and dungeons (Moog's, Dungeons and Taverns), rebuilt villages (Grand Capitals), and new mobs. It is packaged so that
-**anyone can host it from one download on Windows, macOS or Linux** (double-click on Windows), run it
-**with Docker**, or **put it on an online Minecraft host** with one upload. No Java install and no port
-forwarding needed.
+[playmonkeysmp.com](https://playmonkeysmp.com) · [Discord](https://playmonkeysmp.com/discord) · [Run your own](#run-your-own)
+
+![The plaza at spawn: market stalls, a pool with a red heart over it, and a stone monkey's head behind](site/public/img/in-game-plaza-1600.webp)
+
+*Spawn, filmed in the game. The two players are stand-ins. The whole build comes out of a Python script, [`tools/spawn.py`](tools/spawn.py).*
+
+## The season
+
+- **Hearts.** Everyone starts with 10 and can hold 20. Only a player kill moves one. Dying to a creeper costs you nothing.
+- **Out, but not for long.** At 0 hearts you're gone for 24 hours, then back with 3. A friend can bring you back sooner.
+- **Money.** Everyone starts at $0. Sell to the server shop or undercut each other in the auction house. The shop never sells anything that wins fights.
+- **Claims** stop thieves. They don't stop fights.
+- **Three hours of protection** for every new player, counted only while you're online.
+- **An ending.** The border opens twice, then closes for a two-hour finale in a ring 256 blocks wide. Then the world locks.
+- **Free means free.** The store, once it opens, sells cosmetics only. No money, no hearts, no gear.
 
 | | |
 |---|---|
-| Minecraft | Java Edition **26.2** |
-| Server | [Fabric](https://fabricmc.net) (loader pinned in the manifest) |
-| Server mods | 175: Open Parties and Claims, LuckPerms, Ledger, BlueMap, Simple Voice Chat, Dungeons and Taverns, Grand Capitals, Crazy Chambers, Sulfur Caves Plus, Naturalist, Strength SMP, ServerCore, ... |
-| Joining | a plain Java client with no mods, or Bedrock through Geyser ([docs/PLAYERS.md](docs/PLAYERS.md)) |
-| Players | about 10 at full speed on a 2017 desktop CPU, 25 on a current fast one ([measured](docs/ADMIN.md#how-many-players)) |
+| ![A huge jungle tree with wooden decks and a staircase round its trunk](site/public/img/in-game-tree-800.webp) | ![A stone monkey's head at dusk with lit eyes and a red road through its open mouth](site/public/img/in-game-gate-800.webp) |
+| The Heart Tree. You can climb it. | The way out, just after sunset. |
 
-1.x releases were a Paper 26.1.2 server with Towns & Nations; see [ADR-0005](docs/adr/0005-fabric-with-the-full-mod-list.md).
+## Join
 
-## Downloads: who gets what
+- **Java Edition:** Multiplayer > Add Server, address `monkeysmp.lscaturchio.xyz`. It runs 26.2, and recent older versions can join too.
+- **Bedrock Edition** (phones, consoles, Windows): the address goes up on [the site](https://playmonkeysmp.com) before the opening.
 
-Every [release](https://github.com/gr8monk3ys/monkey-smp-server/releases/latest) has one file for the **host**,
-`MonkeySMP-Server-<version>.zip`, and `SHA256SUMS.txt` with its SHA-256. It runs the server on Windows, macOS or
-Linux (or with Docker), or prepares it for an online host. Players download nothing from here: they join with
-a plain Minecraft client, Java or Bedrock ([Play on it](#play-on-it)).
-[docs/SHARING.md](docs/SHARING.md) has copy-paste messages to send.
+The site has the [guide](https://playmonkeysmp.com/guide) and the [rules](https://playmonkeysmp.com/guide/rules).
 
-## Run it on your own computer (Windows, macOS, Linux)
+## Run your own
 
-Download **`MonkeySMP-Server-<version>.zip`** from the [latest release](https://github.com/gr8monk3ys/monkey-smp-server/releases/latest)
-and unzip it somewhere permanent (e.g. Documents). The computer needs 16 GB of RAM or more (12 GB is enough for a few players).
+This repo is the whole server, packaged so anyone can host it. The download is under 1 MB because it holds no Minecraft, no Java and no plugins. On first start it fetches Paper, a Java runtime and 26 plugins from their official sources, and checks each file against a pinned hash. Every copy comes out the same, down to the world seed.
+
+> [!IMPORTANT]
+> Season 1 isn't on the [releases page](https://github.com/gr8monk3ys/monkey-smp-server/releases) yet. Releases up to 3.6.0 are the old factions servers, a different game. Until Season 1's release, build the zip from `main` with Python 3.11 or newer:
+>
+> `python tools/build.py`
+
+Unzip it somewhere permanent. The computer needs 8 GB of RAM, or 16 GB if you also play on it.
 
 | | Start | Stop |
 |---|---|---|
-| **Windows** 10/11 | double-click **`Start Server.bat`** | type `stop` in its window, or `Stop Server.bat` |
-| **macOS** (Intel or Apple Silicon) | double-click **`Start Server.command`** (first time: right-click > Open), or `sh start.sh` in Terminal | type `stop`, or `sh stop.sh` |
-| **Linux** (x64 or arm64) | `sh start.sh` in the folder | type `stop`, or `sh stop.sh` |
+| **Windows** 10/11 | double-click `Start Server.bat` | type `stop` in its window, or `Stop Server.bat` |
+| **macOS** | double-click `Start Server.command`, or `sh start.sh` | type `stop`, or `sh stop.sh` |
+| **Linux** (x64, arm64) | `sh start.sh` | type `stop`, or `sh stop.sh` |
+| **Docker** | in `docker/`: `cp .env.example .env`, set `EULA=TRUE` and `OWNER`, then `docker compose up -d` | `docker compose down` |
 
-Then follow [`READ ME FIRST.txt`](package/READ%20ME%20FIRST.txt). The other launchers come in pairs too:
-`Add Player.bat` / `sh add-player.sh NAME`, `Backup World.bat` / `sh backup.sh`,
-`Prepare for Hosting.bat` / `sh prepare-for-hosting.sh`.
+The first start downloads about 500 MB, asks you to agree to the Minecraft EULA, and asks for your Minecraft name, which becomes the admin. [`READ ME FIRST.txt`](package/READ%20ME%20FIRST.txt) covers the rest in plain language: friends, backups, building spawn, hosting.
 
-The first start downloads about 400 MB (Java for your system, the Fabric launcher and the Minecraft
-server, 175 mods) straight from their official sources and checks every file's SHA-256/512 hash before
-using it. It then asks you
-to agree to the Minecraft EULA and for your Minecraft name, which becomes the admin. Friends join through
-[playit.gg](https://playit.gg) (steps in the READ ME).
+<details>
+<summary>macOS and Linux requirements, ports, and hosting companies</summary>
 
-On macOS and Linux the `.sh` launchers run the same installer as Windows, under PowerShell 7: if `pwsh`
-isn't installed they first download a pinned, hash-checked portable copy from Microsoft (about 70 MB)
-into the folder. Besides that they only need `curl` (or `wget`), `tar` and `sha256sum` (or `shasum`),
-which every Mac and nearly every Linux has ([ADR-0007](docs/adr/0007-one-installer-on-every-platform.md)).
+**macOS and Linux.** The `.sh` launchers run the same installer as Windows, under PowerShell 7. If `pwsh` isn't installed they first download a pinned, hash-checked portable copy from Microsoft (about 70 MB) into the folder. Besides that they only need `curl` (or `wget`), `tar` and `sha256sum` (or `shasum`) ([ADR-0007](docs/adr/0007-one-installer-on-every-platform.md)). The first time on a Mac, right-click `Start Server.command` and choose Open.
 
-## Run it with Docker
+**Ports.** Open 25565/tcp for Java players and 19132/udp for Bedrock players. Without a public address, friends can join through [playit.gg](https://playit.gg); the steps are in the READ ME.
 
-On a Linux VPS, or anything else with Docker:
+**Docker.** The release folder is mounted into the container, so the world and `backups/` live there exactly as with a native run.
 
-```sh
-unzip MonkeySMP-Server-<version>.zip
-cd MonkeySMP-Server/docker
-# in .env: EULA=TRUE and OWNER=<your Minecraft name>, optionally MEMORY_GB=6
-docker compose up -d
-docker compose logs -f      # watch it start (Ctrl+C stops watching, not the server)
-docker compose down         # stop it; the world is saved
-```
+**Your own Linux VPS.** Run it natively (`sh start.sh` inside `screen` or `tmux`) or with Docker.
 
-The image holds no Minecraft, Java or mods. The release folder is mounted into the container, and the
-same installer downloads everything into it on first start, so the world and `backups/` live in that
-folder exactly as with a native run. Open 25565/tcp (Java players) and 19132/udp (Bedrock players) in the firewall.
+**Minecraft hosts** (Shockbyte, Apex, BisectHosting, any Pterodactyl panel) only take a finished server:
 
-## Run it online (hosting company or VPS)
+1. Run `Prepare for Hosting.bat` (Windows) or `sh prepare-for-hosting.sh` (macOS, Linux) on your computer.
+2. It installs everything, then writes `exports/MonkeySMP-<version>-hosting.zip`: the finished server plus `start.sh`, `start.bat`, `docker-compose.yml` and `HOSTING.txt`.
+3. Extract that zip into the panel's server root and follow `HOSTING.txt`.
 
-- **Your own Linux VPS:** run the release on it directly, natively (`sh start.sh` inside `screen` or
-  `tmux`) or with Docker as above. No bundle needed.
-- **Minecraft hosts** (Shockbyte, Apex, BisectHosting, any Pterodactyl panel) only take a finished server:
-  1. Unzip the release on your computer and run **`Prepare for Hosting.bat`** (Windows) or
-     `sh prepare-for-hosting.sh` (macOS, Linux).
-  2. It installs everything as above, then writes `exports/MonkeySMP-<version>-hosting.zip`: the finished
-     server plus `start.sh`, `start.bat`, `docker-compose.yml` and `HOSTING.txt`.
-  3. Extract that zip into the panel's server root, pick the Fabric launcher jar and Java 25, start.
-     `HOSTING.txt` inside has the step-by-step.
+The bundle is built from the official downloads on your own computer, so nothing is redistributed ([ADR-0006](docs/adr/0006-online-hosting-via-a-bundle-built-on-the-hosts-pc.md)).
 
-The bundle is built from the official downloads on your own computer, so nothing is redistributed
-([ADR-0006](docs/adr/0006-online-hosting-via-a-bundle-built-on-the-hosts-pc.md)).
+</details>
 
-## Play on it
+## How it holds together
 
-Players need no mods, no modpack and no installer:
-
-- **Java Edition:** **Multiplayer > Add Server**, address `monkeysmp.lscaturchio.xyz`.
-- **Bedrock Edition** (phones, consoles, Windows): **Servers > Add Server**, address
-  `play.monkeysmp.lscaturchio.xyz`, port `19132`.
-
-Step by step: [docs/PLAYERS.md](docs/PLAYERS.md).
-
-Admins: [docs/ADMIN.md](docs/ADMIN.md). The live server: [docs/LIVE.md](docs/LIVE.md), and when something breaks
-there, [docs/RUNBOOK.md](docs/RUNBOOK.md).
-
-## How it works
-
-```
-package/                    <- exactly what goes in the release zip
-  Start Server.bat          <- double-click launchers for a Windows host
-  Stop Server.bat, Backup World.bat, Add Player.bat, Prepare for Hosting.bat
-  start.sh, stop.sh, backup.sh, add-player.sh, prepare-for-hosting.sh   <- the same for macOS/Linux
-  Start Server.command      <- double-click launcher for macOS (runs start.sh)
-  READ ME FIRST.txt         <- plain-language guide for the host
-  docker/                   <- Dockerfile + compose.yaml that run this folder in a container
-  monkey/
-    monkey.ps1              <- entry script every launcher ends up in (Windows PowerShell 5.1 or PowerShell 7)
-    monkey.sh               <- macOS/Linux bootstrap: finds or downloads pwsh, then runs monkey.ps1
-    Monkey.psm1             <- the installer module: install, start/stop, backup, RCON, hosting export
-    manifest.json           <- every download, pinned by URL + size + hash (Java once per platform)
-    pwsh.lock               <- the portable PowerShell 7 builds monkey.sh may download, pinned the same way
-    defaults/               <- first-run configs (server.properties, server icon, LuckPerms ranks, BlueMap)
-    patches/                <- small fixes applied inside downloaded mods
-tools/                      <- maintainer scripts (Python, stdlib only)
-tests/                      <- pytest + Pester unit tests, smoke tests (Windows, Linux, macOS, Docker)
-```
-
-- **Nothing third-party is committed or re-uploaded.** The release zip is ~100 KB of scripts and configs;
-  jars are fetched from Adoptium, Fabric and Modrinth (PowerShell from Microsoft) on the host's machine ([ADR-0002](docs/adr/0002-download-and-verify-instead-of-redistributing.md)).
-- **Installs are idempotent.** `monkey.ps1 install` skips files that already match the manifest,
-  replaces outdated ones, and removes mods that were dropped from the manifest. Config defaults are only
-  copied when the file doesn't exist yet, so the host's edits are never overwritten.
-- **The world seed is pinned**, so every copy (local or hosted) generates the same terrain.
+- **One manifest.** [`manifest.json`](package/monkey/manifest.json) pins every download by URL, size and hash. Nothing third-party is committed or re-uploaded ([ADR-0002](docs/adr/0002-download-and-verify-instead-of-redistributing.md)).
+- **Installs repeat safely.** Files that match the manifest are skipped, outdated ones replaced, dropped ones removed. Your config edits are never overwritten.
+- **CI plays host.** It unzips the release as a user would, boots it on Windows, natively on Linux and in Docker, checks that every plugin loads, and stops it cleanly. macOS is booted for releases.
 - **No secrets in the repo.** The RCON password is generated on each machine at first install.
-- **The installer understands both Fabric and Paper manifests**, and refuses to install a release over a
-  world from the other kind.
 
-## CI/CD
+| Folder | What's in it |
+|---|---|
+| [`package/`](package) | exactly what ships in the zip: launchers, installer, manifest, first-run configs, our data packs |
+| [`tools/`](tools) | maintainer scripts, Python standard library only |
+| [`site/`](site) | playmonkeysmp.com, a static Next.js site |
+| [`staff-ui/`](staff-ui), [`deploy/`](deploy) | the staff page, and the live server's units and scripts |
+| [`marketing/`](marketing) | logo, art, and the rig that films the server on GitHub's runners |
+| [`docs/`](docs) | [running it](docs/ADMIN.md), [the live server](docs/LIVE.md), [the runbook](docs/RUNBOOK.md), [the Season 1 plan](docs/relaunch/season-1.md), [decisions](docs/adr) |
 
-| Workflow | When | What |
-|---|---|---|
-| [CI](.github/workflows/ci.yml) | every push and PR | ruff + pytest + manifest validation; PSScriptAnalyzer + Pester; on **Windows**: build the release zip, unzip, export a hosting bundle, install, boot the server, check every mod loads, stop; on **Linux**: the same boot natively with `start.sh` (PowerShell bootstrap included), the release folder with `docker compose`, and the hosting bundle with `docker compose`, each checked to start and shut down cleanly |
-| [CI](.github/workflows/ci.yml) on **macOS** | releases and manual runs | boots the release natively on macOS (left out of pushes and PRs: macOS runners are slow and scarce) |
-| [Release](.github/workflows/release.yml) | tag `v*.*.*` | runs CI (including macOS), then publishes the server zip and `SHA256SUMS.txt` as a GitHub release (if Actions can't run, [docs/MAINTAINING.md](docs/MAINTAINING.md#releasing-without-actions) does it by hand) |
-| [Check for updates](.github/workflows/updates.yml) | weekly | re-verifies every pinned download (and that each patch still fits) and opens/updates an issue listing newer Fabric/mod builds |
-
-## Maintaining
-
-See [docs/MAINTAINING.md](docs/MAINTAINING.md): updating mods, snapshotting a live server into the
-manifest, cutting a release. Domain terms are in [GLOSSARY.md](GLOSSARY.md), decisions in [docs/adr/](docs/adr/).
+## Work on it
 
 ```bash
-pip install pytest ruff tzdata   # tzdata: Windows has no time zone database of its own
-python -m pytest -q && python -m ruff check tools tests && python tools/validate.py
-python tools/build.py          # -> dist/
+uv run python tools/checks.py   # lint, tests, manifest, data packs, shell, site (the site needs bun)
+python tools/build.py           # the release zip, in dist/
 ```
+
+[docs/MAINTAINING.md](docs/MAINTAINING.md) covers updating plugins and cutting a release. Terms are in [GLOSSARY.md](GLOSSARY.md).
 
 ## License
 
-The scripts, configs and docs in this repo are MIT licensed (see [LICENSE](LICENSE)). Minecraft, Fabric,
-the mods, datapacks and resource packs are separate projects under their own licenses; this repo
-only links to them.
+The scripts, configs and docs here are [MIT](LICENSE). Minecraft, Paper and the plugins are separate projects under their own licenses; this repo only links to them.

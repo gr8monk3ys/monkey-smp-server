@@ -98,15 +98,15 @@ class Upstream:
             return {}
         return {p["id"]: p for p in self.http.get_json(f"{MODRINTH}/projects?ids={json_query(ids)}")}
 
-    def modrinth_versions(self, project_id: str, mc: str, loaders) -> list[dict]:
-        """Every version of a project for one Minecraft version and loader set (any channel)."""
-        query = f"game_versions={json_query([mc])}&loaders={json_query(list(loaders))}"
+    def modrinth_versions(self, project_id: str, mc: str | None, loaders) -> list[dict]:
+        """Every version of a project for one Minecraft version (None: for any) and loader set, on any channel."""
+        query = (f"game_versions={json_query([mc])}&" if mc else "") + f"loaders={json_query(list(loaders))}"
         return self.http.get_json(f"{MODRINTH}/project/{project_id}/version?{query}")
 
     def newest_release(self, project_id: str, mc: str, loaders) -> dict | None:
         return self.newest(project_id, mc, loaders, ("release",))
 
-    def newest(self, project_id: str, mc: str, loaders, channels) -> dict | None:
+    def newest(self, project_id: str, mc: str | None, loaders, channels) -> dict | None:
         """The newest version on one of `channels` ("release", "beta", "alpha"), or None."""
         found = [v for v in self.modrinth_versions(project_id, mc, loaders) if v["version_type"] in channels]
         return max(found, key=lambda v: v["date_published"]) if found else None

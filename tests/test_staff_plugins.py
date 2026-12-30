@@ -107,13 +107,14 @@ def test_the_list_shows_the_plugins(paper):
 
 def test_the_owner_turns_off_and_removes_a_plugin_and_an_admin_cannot(paper):
     plugins = paper.root / "plugins"
+    shop = (plugins / "Shop.jar").read_bytes()      # a jar made again later holds another time
     off = {"file": "Mine.jar", "enabled": False, "confirm": "Mine.jar"}
     assert paper.call("POST", "/api/mod-toggle", off, headers=as_role("admin"))[0] == 403
     code, done = paper.call("POST", "/api/mod-toggle", off)
     assert code == 200 and (plugins / "Mine.jar.disabled").exists() and not done["pinned"]
     code, done = paper.call("POST", "/api/mod-remove", {"file": "Shop.jar", "confirm": "Shop.jar"})
     assert code == 200 and done["pinned"] and done["kept_in"].startswith("plugins-removed/")
-    assert (paper.root / done["kept_in"] / "Shop.jar").read_bytes() == plugin_bytes()
+    assert (paper.root / done["kept_in"] / "Shop.jar").read_bytes() == shop
     assert (plugins / "Shop" / "config.yml").read_text() == SHOP                  # its settings stay
     log = actions(paper)
     assert "mod-disable Mine.jar" in log and "mod-remove Shop.jar, kept in plugins-removed/" in log

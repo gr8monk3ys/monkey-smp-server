@@ -167,7 +167,8 @@ def find_updates(manifest: dict, upstream: Upstream, lock_text: str | None = Non
                     updates.append(found)
                 continue
             try:
-                versions = upstream.modrinth_versions(e["project_id"], mc, LOADERS[kind])
+                versions = upstream.modrinth_versions(e["project_id"], entries.minecraft(e["slug"], mc),
+                                                      LOADERS[kind])
             except urllib.error.HTTPError as err:
                 if err.code != 404:
                     raise

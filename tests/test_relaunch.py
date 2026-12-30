@@ -29,9 +29,8 @@ def _serve(http, versions_by_slug, known=None):
     http.add("GET", f"{MODRINTH}/projects?ids={json_query(sorted(versions_by_slug))}",
              [{"id": f"id-{s}", "slug": s} for s in known])
     for slug, versions in versions_by_slug.items():
-        url = (f"{MODRINTH}/project/id-{slug}/version?game_versions={json_query([MC])}"
-               f"&loaders={json_query(LOADERS['plugin'])}")
-        http.add("GET", url, versions)
+        game = "" if slug == "geyser" else f"game_versions={json_query([MC])}&"
+        http.add("GET", f"{MODRINTH}/project/id-{slug}/version?{game}loaders={json_query(LOADERS['plugin'])}", versions)
 
 
 def test_paper_replaces_fabric_and_empties_mods_and_datapacks():

@@ -14,6 +14,9 @@
 
 ### Changed
 
+- **Bedrock players on today's version can join again.** Geyser 2.11.3-b1254 to 2.13.0-b1359. The old build is from before
+  Bedrock 26.60, which came out on 27 October, and the update check missed the newer ones: it only asked for builds that
+  name our Minecraft version, and Geyser's newest don't.
 - **Everything a player reads on the way in is Season 1's own.** The rules you accept when you join, `/help` (one page of
   what you'd ask, instead of 46 pages of plugin names), the server-list line, the shop's menus and the host's READ ME
   described the old factions server or came as the plugins ship them.

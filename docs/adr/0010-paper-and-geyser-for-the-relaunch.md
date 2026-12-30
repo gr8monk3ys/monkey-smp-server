@@ -30,7 +30,9 @@ installer fails on the download rather than installing something else; the fallb
 `relaunch.py` keeps checking (`CANDIDATES`). A CurseForge pin would be a new decision.
 
 Geyser itself stays on Modrinth, but GeyserMC publishes every build there as `beta`, so `entries.PRERELEASE_OK`
-lets Geyser take beta builds. Every other plugin is pinned from `release` builds only.
+lets Geyser take beta builds. Every other plugin is pinned from `release` builds only. Its pin also ignores the server's
+Minecraft version (`entries.ANY_MINECRAFT`): Bedrock players update on their own, a Geyser from before their version
+turns them away, and GeyserMC doesn't tag its newest builds with every Minecraft version they run on.
 
 ## Considered Options
 

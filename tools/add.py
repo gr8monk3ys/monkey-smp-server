@@ -36,7 +36,8 @@ def add(manifest: dict, kind: str, slugs: list[str], upstream: Upstream) -> tupl
         p = projects[slug]
         if slug in have or p["id"] in have:
             continue
-        v = upstream.newest(p["id"], manifest["minecraft"], LOADERS[kind], entries.channels(slug))
+        v = upstream.newest(p["id"], entries.minecraft(slug, manifest["minecraft"]), LOADERS[kind],
+                            entries.channels(slug))
         if not v:
             problems.append(f"{slug}: no stable {kind} release for Minecraft {manifest['minecraft']}")
             continue

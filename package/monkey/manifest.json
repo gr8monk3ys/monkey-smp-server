@@ -198,13 +198,13 @@
     {
       "slug": "geyser",
       "project_id": "wKkoqHrH",
-      "version": "2.11.3-b1254",
-      "version_id": "PTtZDeXf",
+      "version": "2.13.0-b1359",
+      "version_id": "PKLEkYdu",
       "file": "Geyser-Spigot.jar",
-      "url": "https://cdn.modrinth.com/data/wKkoqHrH/versions/PTtZDeXf/Geyser-Spigot.jar",
-      "size": 49981143,
+      "url": "https://cdn.modrinth.com/data/wKkoqHrH/versions/PKLEkYdu/Geyser-Spigot.jar",
+      "size": 54188563,
       "hashes": {
-        "sha512": "ee134e1b7378c76abda4b409cfc547192971c5abc7832109e7a6ff7cce40e1c92ecd3e9215c7759736eadfb47a652f7189d1b6af270d62fba327c2075b1c6c25"
+        "sha512": "403547946a950fecfd1fb605037ea1cb39139de91652450433b3965914ca9b1d9e46afd884dc7105855f0f601a844deda80f5965dba8078f03b6f8c825f5927b"
       }
     },
     {

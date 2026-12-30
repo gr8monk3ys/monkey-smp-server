@@ -144,6 +144,19 @@ def _only_plugin(up, paper_manifest, pinned_version, listed):
     return m
 
 
+def test_geyser_updates_whatever_minecraft_version_its_build_names(up, paper_manifest):
+    # Its newest builds don't name our Minecraft version. Asked for that one, the check called a September build the
+    # newest for three months, and Bedrock players on a newer version were turned away.
+    old = _version("b1254", "2.11.3-b1254", "beta", "2026-09-15T00:00:00Z", b"geyser 1254")
+    new = _version("b1359", "2.13.0-b1359", "beta", "2026-12-29T00:00:00Z", b"geyser 1359")
+    m = make_manifest(up, paper_manifest, paper=74)
+    m["plugins"], m["datapacks"] = [entries.added("plugin", "geyser", old)], []
+    url = f"{MODRINTH}/project/{old['project_id']}/version?loaders={json_query(LOADERS['plugin'])}"
+    up.http.add("GET", url, [new, old])
+    (update,) = check_updates.find_updates(m, up)
+    assert (update.slug, update.newest) == ("geyser", "2.13.0-b1359")
+
+
 def test_same_file_listed_under_a_new_version_id_is_not_an_update(up, paper_manifest):
     pinned_v = _version("old-id", "6.2.0", "release", "2026-09-10T00:00:00Z", b"tab 6.2.0")
     relisted = _version("new-id", "6.2.0", "release", "2026-09-17T00:00:00Z", b"tab 6.2.0")

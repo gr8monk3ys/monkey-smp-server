@@ -13,7 +13,7 @@ install, so a config shipped there is the starting point and the live file is th
 
 | Plugin | Modrinth slug | What it does | Config owner | 26.3 status |
 |---|---|---|---|---|
-| Geyser | `geyser` | Bedrock players join the Java server | platform | 2.12.1-b1308 (beta channel, see below) |
+| Geyser | `geyser` | Bedrock players join the Java server | platform | 2.13.0-b1359 (beta channel, see below) |
 | Floodgate | GeyserMC download API | Bedrock players join with their Xbox account, no Java account | platform | 2.2.5 build 141 |
 | LuckPerms | `luckperms` | groups and permissions | ranks (groups), platform (storage) | 5.5.71 |
 | EssentialsX | `essentialsx` | homes, warps, /tpa, kits, and the Vault economy | economy | **no 26.3 release yet** |

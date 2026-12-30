@@ -64,6 +64,16 @@ MODRINTH_KEYS = ("project_id", "version_id")
 # recommends, so a release-only rule could never pin them. Adding one is a decision, not a routine edit.
 PRERELEASE_OK = {"geyser": ("release", "beta"), "floodgate": ("release", "beta")}
 
+# Projects whose builds don't follow the server's Minecraft version (check_updates.py, relaunch.py, add.py). Geyser
+# plays as the newest Java client and ViaVersion lets that onto an older server, so GeyserMC tags its builds with only
+# some versions. Asked for 26.2, Modrinth's newest is from September 2026 and turns today's Bedrock players away.
+ANY_MINECRAFT = {"geyser"}
+
+
+def minecraft(slug: str, mc: str) -> str | None:
+    """The Minecraft version to ask Modrinth for, or None for every version."""
+    return None if slug in ANY_MINECRAFT else mc
+
 
 def channels(slug: str) -> tuple[str, ...]:
     """The Modrinth version types (`version_type`) a project may be pinned from."""

@@ -85,7 +85,7 @@ def pin_stack(manifest: dict, slugs, upstream: Upstream) -> tuple[dict, list[dic
             continue
         slug = p["slug"]
         allowed = entries.channels(slug)
-        v = upstream.newest(p["id"], mc, LOADERS["plugin"], allowed)
+        v = upstream.newest(p["id"], entries.minecraft(slug, mc), LOADERS["plugin"], allowed)
         channel = None
         if not v and slug in BORROW:
             v = upstream.newest(p["id"], BORROW[slug], LOADERS["plugin"], allowed)

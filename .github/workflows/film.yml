@@ -23,7 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 9.5.1
       - run: sudo apt-get update -q && sudo apt-get install -qy xvfb mesa-vulkan-drivers libgl1-mesa-dri ffmpeg x11-utils
